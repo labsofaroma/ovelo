@@ -1,0 +1,41 @@
+/* A new observation tints its figure once. No figure is animated through values nobody observed. */
+.up {
+  animation: tick-up 900ms ease-out;
+}
+.down {
+  animation: tick-down 900ms ease-out;
+}
+.changed {
+  animation: tick-changed 900ms ease-out;
+}
+@keyframes tick-up {
+  from {
+    color: var(--ovelo-up);
+  }
+}
+@keyframes tick-down {
+  from {
+    color: var(--ovelo-down);
+  }
+}
+@keyframes tick-changed {
+  from {
+    opacity: 0.45;
+  }
+}
+.dot {
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .up,
+  .down,
+  .changed,
+  .dot {
+    animation: none;
+  }
+}

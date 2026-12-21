@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   AssetAvatar,
-  Change,
   Table,
   TableBody,
   TableCaption,
@@ -10,8 +9,9 @@ import {
   TableHeader,
   TableRow,
 } from "@ovelo/ui";
+import { LiveFeed } from "../../live/components/LiveFeed";
+import { LiveChange, LiveCompact } from "../../live/components/LiveFigures";
 import { NextAvatarImage } from "../../shared/components/NextAvatarImage";
-import { changeProp, formatCompactUsd } from "../../shared/fixed";
 import { formatObservedAt } from "../../shared/freshness";
 import { routes } from "../../shared/routes";
 import { WatchToggle } from "../../watchlist/components/WatchToggle";
@@ -27,7 +27,10 @@ export interface MarketTableProps {
   watchable?: boolean;
 }
 
-/** Server-rendered market table. Only the per-row watch star is a client island. */
+/**
+ * Server-rendered market table; its figures follow the live feed. Rows keep the order they were
+ * sorted in, so nothing moves under a finger.
+ */
 export function MarketTable({
   rows,
   asOf,
@@ -36,6 +39,7 @@ export function MarketTable({
 }: MarketTableProps) {
   return (
     <div className="overflow-hidden rounded-tile border border-line">
+      <LiveFeed mints={rows.map((row) => row.mint)} />
       <Table>
         <TableCaption className="border-t border-line px-4 py-3 text-left text-caption text-muted">
           {caption} Snapshot {formatObservedAt(asOf) ?? "time unavailable"}.
@@ -99,21 +103,13 @@ export function MarketTable({
                 <PriceCell row={row} />
               </TableCell>
               <TableCell className="text-right">
-                <Change percent={changeProp(row.change24h)} />
+                <LiveChange row={row} />
               </TableCell>
               <TableCell className="text-right text-muted max-md:hidden">
-                {row.volume24h ? (
-                  formatCompactUsd(row.volume24h)
-                ) : (
-                  <span className="text-muted">Not observed</span>
-                )}
+                <LiveCompact row={row} field="volume24h" />
               </TableCell>
               <TableCell className="text-right text-muted max-lg:hidden">
-                {row.marketCap ? (
-                  formatCompactUsd(row.marketCap)
-                ) : (
-                  <span className="text-muted">Not observed</span>
-                )}
+                <LiveCompact row={row} field="marketCap" />
               </TableCell>
               <TableCell className="max-lg:hidden">
                 <CatalogSourceBadge row={row} />

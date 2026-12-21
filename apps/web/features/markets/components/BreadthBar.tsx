@@ -1,3 +1,4 @@
+import { Tick } from "../../live/components/Tick";
 import type { Pulse } from "../schema";
 
 /**
@@ -13,7 +14,9 @@ export function BreadthBar({ pulse }: { pulse: Pulse }) {
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="text-caption font-medium text-muted">Breadth</span>
         <strong className="font-display text-title font-medium tabular-nums text-ink">
-          {advancingPct === null ? "Unavailable" : `${advancingPct}%`}
+          <Tick
+            text={advancingPct === null ? "Unavailable" : `${advancingPct}%`}
+          />
         </strong>
         {advancingPct === null ? null : (
           <span className="text-small text-muted">advancing</span>
@@ -26,7 +29,7 @@ export function BreadthBar({ pulse }: { pulse: Pulse }) {
             ? `${pulse.advancing} up, ${pulse.declining} down, ${pulse.unchanged} flat, of ${of} assets with 24h data`
             : "No asset has 24h change data"
         }
-        className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-raised"
+        className="flex h-2 w-full gap-0.5 [&>span]:transition-[width] [&>span]:duration-500 overflow-hidden rounded-full bg-raised"
       >
         {of > 0 ? (
           <>
@@ -53,7 +56,9 @@ export function BreadthBar({ pulse }: { pulse: Pulse }) {
           <div key={label} className="flex items-center gap-1.5">
             <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
             <dt>{label}</dt>
-            <dd className="font-semibold tabular-nums text-ink">{count}</dd>
+            <dd className="font-semibold tabular-nums text-ink">
+              <Tick text={String(count)} />
+            </dd>
           </div>
         ))}
       </dl>

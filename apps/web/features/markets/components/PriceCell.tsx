@@ -1,5 +1,9 @@
+"use client";
+
+import { Tick } from "../../live/components/Tick";
+import { useLiveRow } from "../../live/store";
 import { formatUsd } from "../../shared/fixed";
-import { PRICE_SOURCE_LABEL, REFERENCE_SOURCE_LABEL } from "../labels";
+import { livePriceSource, REFERENCE_SOURCE_LABEL } from "../labels";
 import type { MarketRow } from "../schema";
 import { BrandLogos } from "../../shared/components/BrandLogo";
 
@@ -7,19 +11,22 @@ import { BrandLogos } from "../../shared/components/BrandLogo";
  * Token price with its source, or the honest "no token price" state. An underlying-share
  * reference quote is shown only as a separately labelled line, never as the token price.
  */
-export function PriceCell({ row }: { row: MarketRow }) {
+export function PriceCell({ row: rendered }: { row: MarketRow }) {
+  const row = useLiveRow(rendered);
   return (
     <span className="flex flex-col items-end gap-0.5">
       {row.price ? (
         <>
-          <span className="font-semibold text-ink">{formatUsd(row.price)}</span>
+          <span className="font-semibold text-ink">
+            <Tick text={formatUsd(row.price)} value={row.price} />
+          </span>
           {row.priceSource ? (
             <span className="inline-flex items-center gap-1 text-micro text-muted">
               <BrandLogos
-                text={PRICE_SOURCE_LABEL[row.priceSource]}
+                text={livePriceSource(row.priceSource).label}
                 size={12}
               />
-              {PRICE_SOURCE_LABEL[row.priceSource]}
+              {livePriceSource(row.priceSource).label}
             </span>
           ) : null}
         </>

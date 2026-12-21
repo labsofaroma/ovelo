@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   AssetAvatar,
-  Change,
   Table,
   TableBody,
   TableCaption,
@@ -10,10 +9,12 @@ import {
   TableHeader,
   TableRow,
 } from "@ovelo/ui";
+import { LiveFeed } from "../../live/components/LiveFeed";
+import { LiveChange } from "../../live/components/LiveFigures";
 import { PriceCell } from "../../markets/components/PriceCell";
 import { NextAvatarImage } from "../../shared/components/NextAvatarImage";
 import type { BasketSummary, MarketRow } from "../../markets/schema";
-import { changeProp, formatBps } from "../../shared/fixed";
+import { formatBps } from "../../shared/fixed";
 import { formatObservedAt } from "../../shared/freshness";
 import { routes } from "../../shared/routes";
 
@@ -34,6 +35,7 @@ export function AllocationTable({
   const listedBps = basket.members.reduce((sum, m) => sum + m.weightBps, 0);
   return (
     <div className="flex flex-col gap-4">
+      <LiveFeed mints={basket.members.map((member) => member.mint)} />
       <div className="overflow-hidden rounded-tile border border-line">
         <Table>
           <TableCaption className="px-4 pb-3 text-left">
@@ -117,7 +119,11 @@ export function AllocationTable({
                     )}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Change percent={changeProp(row?.change24h ?? null)} />
+                    {row ? (
+                      <LiveChange row={row} />
+                    ) : (
+                      <span className="text-muted">Not observed</span>
+                    )}
                   </TableCell>
                 </TableRow>
               );

@@ -3,9 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Callout, Section, Stack, cn } from "@ovelo/ui";
-import { PRICE_SOURCE_LABEL } from "@/features/markets/labels";
-import { formatUsd } from "@/features/shared/fixed";
-import { formatObservedAt } from "@/features/shared/freshness";
+import { LivePriceDetail } from "@/features/live/components/LiveObserved";
 import { v1Metadata } from "@/features/shared/metadata";
 import { routes } from "@/features/shared/routes";
 import { linkButtonSmall, pageContainer } from "@/features/shared/styles";
@@ -115,9 +113,6 @@ function StockBody({
       ? research.data
       : null;
   const tradable = !row.tradingHalted && row.verified;
-  const observed = row.priceObservedAt
-    ? formatObservedAt(row.priceObservedAt)
-    : null;
   return (
     <Stack>
       <StockHeader row={row} />
@@ -178,23 +173,7 @@ function StockBody({
       {tradable ? (
         <StickyBuyBar
           label={`Buy ${row.symbol}`}
-          detail={
-            row.price && row.priceSource && observed ? (
-              <>
-                <span className="tabular-nums text-ink">
-                  {formatUsd(row.price)}
-                </span>
-                <span>
-                  {PRICE_SOURCE_LABEL[row.priceSource]} ·{" "}
-                  <time dateTime={row.priceObservedAt ?? undefined}>
-                    {observed}
-                  </time>
-                </span>
-              </>
-            ) : (
-              <span>No token price observed</span>
-            )
-          }
+          detail={<LivePriceDetail row={row} />}
         />
       ) : null}
     </Stack>

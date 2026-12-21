@@ -1,17 +1,11 @@
-import {
-  Section,
-  StatTile,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@ovelo/ui";
+import { Section, Tabs, TabsContent, TabsList, TabsTrigger } from "@ovelo/ui";
+import { LiveFeed } from "../../live/components/LiveFeed";
+import { LiveStatus } from "../../live/components/LiveStatus";
 import { AsOf } from "../../shared/components/AsOf";
-import { formatCompactUsd, plural } from "../../shared/fixed";
 import { STALE_AFTER_MS } from "../../shared/freshness";
-import type { MarketsView } from "../schema";
-import { BreadthBar } from "./BreadthBar";
+import type { MarketsView, Pulse } from "../schema";
 import { MoverCards } from "./MoverCards";
+import { PulseFigures } from "./PulseFigures";
 
 const RANKINGS = [
   { id: "topVolume", label: "Most traded" },
@@ -21,14 +15,18 @@ const RANKINGS = [
 
 /**
  * Observed token-market movers and breadth across the catalog (lib/sdk `getMarketPulse`). Not an
- * index and not a sentiment score: every count says how many assets it covers. Server-rendered;
- * only the ranking tabs are a client island (the @ovelo/ui Tabs primitive).
+ * index and not a sentiment score: every count says how many assets it covers. The server renders
+ * the snapshot; the cards and figures then follow the live feed (features/live).
  */
 export function PulseStrip({ view }: { view: MarketsView }) {
   const { pulse } = view;
   const rowsBySymbol = new Map(view.rows.map((row) => [row.symbol, row]));
+  // Only the ranked rows cross to the browser, never the whole catalog.
+  const rowsOf = (movers: Pulse["gainers"]) =>
+    movers.flatMap((mover) => rowsBySymbol.get(mover.symbol) ?? []);
   return (
     <Tabs defaultValue="topVolume">
+      <LiveFeed pulse />
       <Section
         eyebrow="Last 24 hours"
         title="Market pulse"
@@ -47,39 +45,17 @@ export function PulseStrip({ view }: { view: MarketsView }) {
           {RANKINGS.map(({ id }) => (
             <TabsContent key={id} value={id} className="pt-0">
               <MoverCards
+                ranking={id}
                 movers={pulse[id]}
-                rowsBySymbol={rowsBySymbol}
+                rows={rowsOf(pulse[id])}
                 empty="No asset met the liquidity filter."
               />
             </TabsContent>
           ))}
           <div className="flex flex-col gap-5 border-t border-line pt-5">
-            <BreadthBar pulse={pulse} />
-            <div className="grid gap-3 sm:grid-cols-3">
-              <StatTile
-                label="Assets with a token price"
-                value={`${pulse.pricedAssets} of ${pulse.totalAssets}`}
-              />
-              <StatTile
-                label={`24h token volume (${plural(pulse.volumeCoveredAssets, "asset")})`}
-                value={
-                  pulse.volume24h
-                    ? formatCompactUsd(pulse.volume24h)
-                    : "Unavailable"
-                }
-              />
-              <StatTile
-                label="Tradable listings"
-                value={pulse.tradableAssets}
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <p className="text-caption text-muted">
-                Breadth covers {plural(pulse.coveredAssets, "asset")} with 24h
-                data out of {pulse.totalAssets}. Movers exclude listings with
-                under $1,000 pool liquidity or a token price more than 15% away
-                from the underlying share.
-              </p>
+            <PulseFigures pulse={pulse} />
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <LiveStatus />
               <AsOf
                 observedAt={view.asOf}
                 source={view.sources.join(", ") || null}
