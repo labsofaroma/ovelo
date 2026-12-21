@@ -1,4 +1,4 @@
-import { Badge, Button, NetworkBadge, Section } from "@ovelo/ui";
+import { Badge, Button, NetworkBadge, Section, cn } from "@ovelo/ui";
 import { ShieldCheck } from "lucide-react";
 import { useId, useState } from "react";
 // --- M9 compliance gate (additive) ---
@@ -18,6 +18,7 @@ import {
   selectClass,
 } from "./TicketParts";
 import { TradeStatus } from "./TradeStatus";
+import { BrandLogos } from "../../shared/components/BrandLogo";
 
 const CHANNELS = [
   ["live", "Mainnet spot purchase"],
@@ -124,18 +125,25 @@ export function TradeTicket({
                   >
                     Pay with
                   </label>
-                  <select
-                    id={ids.funding}
-                    value={funding}
-                    onChange={(e) => setFunding(e.target.value)}
-                    className={selectClass}
-                  >
-                    {FUNDING_TOKENS.map((token) => (
-                      <option key={token.mint} value={token.mint}>
-                        {token.symbol}
-                      </option>
-                    ))}
-                  </select>
+                  <span className="relative flex">
+                    <BrandLogos
+                      text={symbol}
+                      size={20}
+                      className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2"
+                    />
+                    <select
+                      id={ids.funding}
+                      value={funding}
+                      onChange={(e) => setFunding(e.target.value)}
+                      className={cn(selectClass, "pl-11")}
+                    >
+                      {FUNDING_TOKENS.map((token) => (
+                        <option key={token.mint} value={token.mint}>
+                          {token.symbol}
+                        </option>
+                      ))}
+                    </select>
+                  </span>
                 </div>
               ) : null}
             </div>

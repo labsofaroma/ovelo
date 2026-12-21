@@ -4,6 +4,7 @@ import { formatUnits } from "@ovelo/ui/format";
 import { FUNDING_TOKENS } from "../../trade/schema";
 import { portfolioCopy } from "../copy";
 import type { ActivityItem } from "../schema";
+import { BrandLogo, BrandLogos } from "../../shared/components/BrandLogo";
 
 const a = portfolioCopy.activity;
 
@@ -34,7 +35,7 @@ export function ActivityList({
             <span className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-raised-2 text-muted">
               <Icon className="size-4" aria-hidden />
             </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
               <span className="truncate text-small font-medium text-ink">
                 {item.kind === "basket"
                   ? `Basket ${item.basket ?? ""}`.trim()
@@ -42,6 +43,11 @@ export function ActivityList({
               </span>
               <span className="text-caption text-muted tabular-nums">
                 Paid{" "}
+                <BrandLogos
+                  text={token?.symbol}
+                  size={14}
+                  className="mr-0.5 align-[-0.2em]"
+                />
                 {token
                   ? `${formatUnits(BigInt(item.amountIn), token.decimals, { fractionDigits: token.decimals }).text} ${token.symbol}`
                   : `${item.amountIn} raw units`}{" "}
@@ -62,6 +68,7 @@ export function ActivityList({
                 target="_blank"
                 rel="noreferrer"
               >
+                <BrandLogo brand="solscan" size={14} />
                 {a.solscan}
                 <ExternalLink className="size-3" aria-hidden />
               </a>

@@ -9,6 +9,7 @@ import { dashboardCopy as copy } from "../copy";
 import type { DashboardBasket } from "../dashboard-schema";
 import { creatorRoutes } from "../routes";
 import { volumeText } from "./CreatorUsage";
+import { BrandLogo } from "../../shared/components/BrandLogo";
 
 /** One basket on the dashboard: usage by period, Blink share, versions, and actions. */
 export function BasketDashboardCard({
@@ -149,6 +150,7 @@ export function BasketDashboardCard({
               rel="noopener noreferrer"
               href={`https://twitter.com/intent/tweet?url=${share}`}
             >
+              <BrandLogo brand="x" size={14} />
               {copy.shareX}
             </a>
             <a
@@ -157,6 +159,7 @@ export function BasketDashboardCard({
               rel="noopener noreferrer"
               href={`https://t.me/share/url?url=${share}`}
             >
+              <BrandLogo brand="telegram" />
               {copy.shareTelegram}
             </a>
           </>

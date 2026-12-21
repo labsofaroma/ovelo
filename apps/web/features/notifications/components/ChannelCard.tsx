@@ -9,6 +9,7 @@ import {
   type SubscriptionView,
 } from "../schema";
 import type { useNotifications } from "../useNotifications";
+import { BrandLogos } from "../../shared/components/BrandLogo";
 
 type Events = (typeof NOTIFY_EVENTS)[number][];
 type Actions = ReturnType<typeof useNotifications>["actions"];
@@ -50,7 +51,10 @@ export function ChannelCard({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-semibold">{name}</p>
+          <p className="flex items-center gap-2 font-semibold">
+            <BrandLogos text={name} size={18} />
+            {name}
+          </p>
           <p className="text-muted">{settingsCopy.channelHint[channel]}</p>
         </div>
         <Badge

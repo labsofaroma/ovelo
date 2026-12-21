@@ -8,6 +8,7 @@ import {
   type ChartProvider,
   type ChartProviderId,
 } from "../token-charts";
+import { BrandLogo } from "../../shared/components/BrandLogo";
 
 /** The frame covers a skeleton until the provider's document has loaded. */
 function ChartFrame({
@@ -62,7 +63,12 @@ export function TokenChart({ mint, symbol }: { mint: string; symbol: string }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TabsList aria-label="Chart provider">
             {CHART_PROVIDERS.map((p) => (
-              <TabsTrigger key={p.id} value={p.id}>
+              <TabsTrigger
+                key={p.id}
+                value={p.id}
+                className="inline-flex items-center gap-2"
+              >
+                <BrandLogo brand={p.id} />
                 {p.label}
               </TabsTrigger>
             ))}
@@ -73,6 +79,7 @@ export function TokenChart({ mint, symbol }: { mint: string; symbol: string }) {
             rel="noreferrer"
             className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2 text-caption font-medium text-ink underline-offset-4 hover:underline focus-ring"
           >
+            <BrandLogo brand={provider.id} size={14} />
             Open on {provider.label}
             <ExternalLink aria-hidden="true" className="size-3" />
           </a>

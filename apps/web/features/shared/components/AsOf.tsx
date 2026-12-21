@@ -1,6 +1,7 @@
 import { cn } from "@ovelo/ui";
 import { classifyFreshness, formatObservedAt } from "../freshness";
 import { StaleBadge } from "./StaleBadge";
+import { BrandLogos } from "./BrandLogo";
 
 export interface AsOfProps {
   /** ISO timestamp of the observation; null renders the honest "not observed" state. */
@@ -47,7 +48,11 @@ export function AsOf({
       </span>
       {source ? (
         <span>
-          · Source:{" "}
+          ·{" "}
+          <span className="mr-1.5 inline-flex gap-1 align-[-0.2em]">
+            <BrandLogos text={source} size={14} />
+          </span>
+          Source:{" "}
           {sourceUrl ? (
             <a
               className="rounded-badge text-ink underline decoration-border-strong underline-offset-4 hover:decoration-current focus-ring"

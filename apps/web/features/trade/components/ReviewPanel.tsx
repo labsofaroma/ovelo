@@ -6,6 +6,7 @@ import { usd } from "../../caps/config";
 // --- M9 compliance gate (additive) ---
 import { RiskDisclosure } from "../../compliance/components/RiskDisclosure";
 import type { DisclosureSurface } from "../../compliance/disclosures";
+import { BrandLogos } from "../../shared/components/BrandLogo";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Which disclosure a live quote needs: stock, curated basket or creator basket (UUID id). */
@@ -29,11 +30,14 @@ function Row({
   label,
   value,
   first = false,
+  logo,
 }: {
   label: string;
   value: string;
   /** Starts a leg: a divider above (dl > div > dt|dd stays valid, axe definition-list). */
   first?: boolean;
+  /** Names the service or token whose logo goes before the value. */
+  logo?: string;
 }) {
   return (
     <div
@@ -41,6 +45,7 @@ function Row({
     >
       <dt className="text-muted">{label}</dt>
       <dd className="text-right font-medium tabular-nums text-ink [overflow-wrap:anywhere]">
+        <BrandLogos text={logo} className="mr-1.5 align-[-0.2em]" />
         {value}
       </dd>
     </div>
@@ -86,10 +91,12 @@ export function ReviewPanel({
           <>
             <Row
               label="Source"
+              logo={quote.quote.source}
               value={`${quote.quote.source} route, simulated on mainnet`}
             />
             <Row
               label="You pay (max)"
+              logo={quote.quote.inputSymbol}
               value={`${units(quote.quote.maxDebit, quote.quote.inputDecimals)} ${quote.quote.inputSymbol || "funding token"}`}
             />
             {quote.quote.legs.map((leg) => (
@@ -159,7 +166,11 @@ export function ReviewPanel({
           </>
         ) : (
           <>
-            <Row label="Source" value="Jupiter Price V3 (observed prices)" />
+            <Row
+              label="Source"
+              logo="Jupiter"
+              value="Jupiter Price V3 (observed prices)"
+            />
             <Row label="Practice amount" value={`$${quote.amountUsd}`} />
             {quote.legs.map((leg) => (
               <Row

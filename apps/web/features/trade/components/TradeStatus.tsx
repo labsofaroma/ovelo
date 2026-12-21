@@ -1,6 +1,7 @@
 import { Badge, Button } from "@ovelo/ui";
 import { ExternalLink } from "lucide-react";
 import type { FlowState } from "../flow";
+import { BrandLogo } from "../../shared/components/BrandLogo";
 
 /** In-flight and final states. "Unknown" is never shown as failed: it may have landed. */
 const explorer = (signature: string) => `https://solscan.io/tx/${signature}`;
@@ -17,6 +18,7 @@ function Signatures({ signatures }: { signatures: readonly string[] }) {
             target="_blank"
             rel="noreferrer"
           >
+            <BrandLogo brand="solscan" size={14} className="mr-0.5" />
             View transaction {signature.slice(0, 8)}… on Solscan
             <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
           </a>

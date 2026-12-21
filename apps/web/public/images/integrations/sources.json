@@ -1,5 +1,103 @@
 {
-  "jupiter.png": { "page": "https://jup.ag/", "asset": "https://jup.ag/svg/jupiter-logo.png", "role": "Swap routing" },
-  "pyth.png": { "page": "https://www.pyth.network/", "asset": "https://framerusercontent.com/images/wbVGNRExoWHr9jEjGPdn4Bn8ZA.png", "role": "Reference feeds where available" },
-  "note": "Source identification, not a partnership or endorsement claim."
+  "jupiter.png": {
+    "page": "https://jup.ag/",
+    "asset": "https://jup.ag/svg/jupiter-logo.png",
+    "role": "Swap routing"
+  },
+  "pyth.png": {
+    "page": "https://www.pyth.network/",
+    "asset": "https://framerusercontent.com/images/wbVGNRExoWHr9jEjGPdn4Bn8ZA.png",
+    "role": "Reference feeds where available"
+  },
+  "solana.webp": {
+    "page": "https://solana.com/",
+    "asset": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/solana.svg",
+    "role": "Network",
+    "edit": "Filled with the brand gradient"
+  },
+  "solscan.webp": {
+    "page": "https://solscan.io/",
+    "asset": "https://www.google.com/s2/favicons?domain=solscan.io&sz=256",
+    "role": "Explorer"
+  },
+  "xstocks.webp": {
+    "page": "https://xstocks.fi/",
+    "asset": "https://xstocks.fi/favicon.svg",
+    "role": "Issuer"
+  },
+  "prestocks.webp": {
+    "page": "https://prestocks.com/",
+    "asset": "https://prestocks.com/icon.svg",
+    "role": "Issuer"
+  },
+  "backpack.webp": {
+    "page": "https://backpack.app/",
+    "asset": "https://backpack.exchange/favicon/favicon-bb988748.svg",
+    "role": "Issuer and wallet",
+    "edit": "Filled with the red of https://icons.llama.fi/backpack.jpg"
+  },
+  "phantom.webp": {
+    "page": "https://phantom.com/",
+    "asset": "https://phantom.com/_web_platform_assets/favicon.svg",
+    "role": "Wallet"
+  },
+  "solflare.webp": {
+    "page": "https://solflare.com/",
+    "asset": "https://www.solflare.com/wp-content/themes/solflare-web-2024/static/ui/favicon/favicon.svg",
+    "role": "Wallet"
+  },
+  "walletconnect.webp": {
+    "page": "https://walletconnect.com/",
+    "asset": "https://walletconnect.com/icon.png",
+    "role": "Wallet connection"
+  },
+  "dexscreener.webp": {
+    "page": "https://dexscreener.com/",
+    "asset": "https://www.google.com/s2/favicons?domain=dexscreener.com&sz=256",
+    "role": "Token chart"
+  },
+  "gmgn.webp": {
+    "page": "https://gmgn.ai/",
+    "asset": "https://www.google.com/s2/favicons?domain=gmgn.ai&sz=256",
+    "role": "Token chart"
+  },
+  "yahoo-finance.webp": {
+    "page": "https://finance.yahoo.com/",
+    "asset": "https://www.google.com/s2/favicons?domain=finance.yahoo.com&sz=256",
+    "role": "Company research"
+  },
+  "pumpfun.webp": {
+    "page": "https://pump.fun/",
+    "asset": "https://www.google.com/s2/favicons?domain=pump.fun&sz=256",
+    "role": "Footer entry"
+  },
+  "x.webp": {
+    "page": "https://x.com/",
+    "asset": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/x.svg",
+    "role": "Social channel",
+    "edit": "White for the dark theme"
+  },
+  "github.webp": {
+    "page": "https://github.com/",
+    "asset": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/github.svg",
+    "role": "Repository",
+    "edit": "White for the dark theme"
+  },
+  "discord.webp": {
+    "page": "https://discord.com/",
+    "asset": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/discord.svg",
+    "role": "Social channel",
+    "edit": "Filled with the brand colour #5865F2"
+  },
+  "telegram.webp": {
+    "page": "https://telegram.org/",
+    "asset": "https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg",
+    "role": "Social channel and notifications"
+  },
+  "linkedin.webp": {
+    "page": "https://www.linkedin.com/",
+    "asset": "https://static.licdn.com/aero-v1/sc/h/akt4ae504epesldzj74dzred8",
+    "role": "Social channel"
+  },
+  "note": "Source identification, not a partnership or endorsement claim. The webp files are 96 x 96."
 }

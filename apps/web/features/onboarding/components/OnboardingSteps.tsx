@@ -12,6 +12,7 @@ import {
 } from "../../wallet/onboarding";
 import { onboardingCopy as copy } from "../copy";
 import type { useOnboarding } from "../useOnboarding";
+import { BrandLogos } from "../../shared/components/BrandLogo";
 
 export type Suggestion = { id: string; name: string; tokens: number };
 
@@ -69,6 +70,7 @@ export function OnboardingSteps({
                           size: "sm",
                         })}
                       >
+                        <BrandLogos text={g.name} />
                         Install {g.name}
                         <ExternalLink className="size-3.5" aria-hidden />
                       </a>
@@ -87,6 +89,7 @@ export function OnboardingSteps({
                             size: "sm",
                           })}
                         >
+                          <BrandLogos text={g.name} />
                           Open in {g.name}
                         </a>
                       </li>

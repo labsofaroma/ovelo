@@ -7,6 +7,7 @@ import {
 } from "../../markets/labels";
 import type { MarketRow } from "../../markets/schema";
 import type { ResearchView } from "../schema";
+import { BrandLogos } from "../../shared/components/BrandLogo";
 
 const KIND = {
   equity: "Equity",
@@ -16,11 +17,12 @@ const KIND = {
 } as const;
 
 const linkClass =
-  "focus-ring inline-flex w-fit items-center gap-1 rounded-full text-small font-medium text-ink underline-offset-4 hover:underline";
+  "focus-ring inline-flex w-fit items-center gap-1.5 rounded-full text-small font-medium text-ink underline-offset-4 hover:underline";
 
 function SourceLink({ href, children }: { href: string; children: string }) {
   return (
     <a href={href} target="_blank" rel="noreferrer" className={linkClass}>
+      <BrandLogos text={children} />
       {children}
       <ExternalLink aria-hidden="true" className="size-3" />
     </a>
@@ -68,12 +70,18 @@ export function StockFacts({
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-small">
             <dt className="text-muted">Token price source</dt>
-            <dd className="text-ink">{priceSource ?? "Not observed"}</dd>
+            <dd className="inline-flex items-center gap-1.5 text-ink">
+              <BrandLogos text={priceSource} />
+              {priceSource ?? "Not observed"}
+            </dd>
           </div>
           {row.reference ? (
             <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-small">
               <dt className="text-muted">Share reference source</dt>
-              <dd className="text-ink">
+              <dd className="inline-flex items-center gap-1.5 text-ink">
+                <BrandLogos
+                  text={REFERENCE_SOURCE_LABEL[row.reference.source]}
+                />
                 {REFERENCE_SOURCE_LABEL[row.reference.source]}
               </dd>
             </div>

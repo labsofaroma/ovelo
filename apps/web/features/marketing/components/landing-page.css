@@ -893,6 +893,9 @@
 }
 .lp .lp-s77,
 .lp.lp-s77 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-family: var(--lp-font-display), Helvetica, Arial, sans-serif;
   font-size: 24px;
   letter-spacing: -0.02em;

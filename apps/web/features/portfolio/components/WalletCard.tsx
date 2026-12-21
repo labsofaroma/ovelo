@@ -1,6 +1,7 @@
 import { ExternalLink, Wallet2 } from "lucide-react";
 import { Section, buttonClassName } from "@ovelo/ui";
 import { portfolioCopy } from "../copy";
+import { BrandLogo } from "../../shared/components/BrandLogo";
 
 const w = portfolioCopy.wallet;
 
@@ -29,6 +30,7 @@ export function WalletCard({ address }: { address: string }) {
             className: "w-fit",
           })}
         >
+          <BrandLogo brand="solscan" />
           {w.explorer}
           <ExternalLink className="size-3.5" aria-hidden />
         </a>

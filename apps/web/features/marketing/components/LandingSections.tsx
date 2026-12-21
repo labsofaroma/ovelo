@@ -1,3 +1,5 @@
+import { BrandLogo } from "../../shared/components/BrandLogo";
+
 /** "Built with", "Research, build and automate" and the tools grid. Copy and product facts only. */
 export function LandingSections() {
   return (
@@ -5,10 +7,22 @@ export function LandingSections() {
       <section className="lp-s74">
         <p className="lp-s75">Built with</p>
         <ul className="lp-logo-row lp-fade-up lp-s76" aria-label="Built with">
-          <li className="lp-s77">Solana</li>
-          <li className="lp-s77">Jupiter</li>
-          <li className="lp-s77">xStocks</li>
-          <li className="lp-s77">Pyth</li>
+          <li className="lp-s77">
+            <BrandLogo brand="solana" size={28} />
+            Solana
+          </li>
+          <li className="lp-s77">
+            <BrandLogo brand="jupiter" size={28} />
+            Jupiter
+          </li>
+          <li className="lp-s77">
+            <BrandLogo brand="xstocks" size={28} />
+            xStocks
+          </li>
+          <li className="lp-s77">
+            <BrandLogo brand="pyth" size={28} />
+            Pyth
+          </li>
         </ul>
       </section>
       <section className="lp-s78" id="how-it-works">

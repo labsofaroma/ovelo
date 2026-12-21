@@ -10,12 +10,15 @@ import {
   type FooterItem,
 } from "../content/footer";
 import styles from "./LandingFooter.module.css";
+import { BrandLogos } from "../../shared/components/BrandLogo";
 
 function Item({ item, pill = false }: { item: FooterItem; pill?: boolean }) {
   const shape = pill ? styles.pill : styles.link;
+  const logo = <BrandLogos text={item.label} size={pill ? 18 : 16} />;
   if (!item.href)
     return (
       <span className={`${shape} ${styles.soon}`}>
+        {logo}
         {item.label} <span className={styles.tag}>Soon</span>
       </span>
     );
@@ -27,6 +30,7 @@ function Item({ item, pill = false }: { item: FooterItem; pill?: boolean }) {
         target="_blank"
         rel="noopener noreferrer"
       >
+        {logo}
         {item.label}
       </a>
     );

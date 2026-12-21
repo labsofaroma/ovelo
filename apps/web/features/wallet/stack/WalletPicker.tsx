@@ -11,6 +11,7 @@ import { CLUSTER_LABEL } from "../cluster";
 import { onboardingCopy } from "../../onboarding/copy";
 import { routes } from "../../shared/routes";
 import { solNeededNote, WALLET_INSTALL_GUIDES } from "../onboarding";
+import { BrandLogos } from "../../shared/components/BrandLogo";
 
 /**
  * Wallet chooser built from packages/ui (no wallet-adapter-react-ui and its global CSS). Lists
@@ -53,7 +54,9 @@ export function WalletPicker({
                   // Wallet icons are data URIs supplied by the wallet itself.
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={option.icon} alt="" width={20} height={20} />
-                ) : null}
+                ) : (
+                  <BrandLogos text={option.name} size={20} />
+                )}
                 {option.name === "WalletConnect" ? (
                   <span className="flex flex-col items-start">
                     <span>WalletConnect</span>
@@ -85,8 +88,9 @@ export function WalletPicker({
                   href={guide.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline"
+                  className="inline-flex items-center gap-1.5 underline"
                 >
+                  <BrandLogos text={guide.name} />
                   Install {guide.name}
                 </a>
               </li>

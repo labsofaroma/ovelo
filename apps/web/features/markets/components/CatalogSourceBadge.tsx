@@ -1,6 +1,7 @@
 import { Badge } from "@ovelo/ui";
 import { ISSUER_LABEL } from "../labels";
 import type { MarketRow } from "../schema";
+import { BrandLogos } from "../../shared/components/BrandLogo";
 
 export interface CatalogSourceBadgeProps {
   row: Pick<MarketRow, "issuer" | "sourceUrl" | "verified" | "tradingHalted">;
@@ -20,6 +21,7 @@ export function CatalogSourceBadge({
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       <Badge tone="neutral">
+        <BrandLogos text={issuer} size={14} />
         {linked ? (
           <a
             href={row.sourceUrl}
