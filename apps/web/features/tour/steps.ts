@@ -13,7 +13,7 @@ export type TourStep = {
 /**
  * The guided tour, in order: every product page, one idea each. `stockPath` is a real listing
  * found when the tour starts; without one (market data unavailable) the stock steps are left out.
- * Wording follows PRODUCT.md: no figures, no promises, mainnet and paper always told apart.
+ * Wording follows PRODUCT.md: no figures, no promises.
  */
 export function tourSteps(stockPath: string | null): TourStep[] {
   return [
@@ -51,8 +51,8 @@ export function tourSteps(stockPath: string | null): TourStep[] {
             id: "trade",
             path: stockPath,
             target: "#trade",
-            title: "Buy or practice",
-            body: "A mainnet spot purchase uses real funds, and you review and sign it in your wallet. Paper practice uses observed prices and moves no money.",
+            title: "Buy from your wallet",
+            body: "A mainnet spot purchase uses real funds, and you review and sign it in your wallet.",
           },
         ]
       : []),
