@@ -1,6 +1,6 @@
 # Architecture
 
-Ovelo v1 as built (M9, Phase B; M11 launch features on branch `m11-launch`). Own tokenized stocks on Solana from your own wallet: research, buy single names or themed baskets (mainnet spot through Jupiter), practise on paper, and try recurring plans on devnet. The server prepares and checks transactions; **wallets sign them**; no user key ever reaches the server.
+Ovelo v1 as built (M9, Phase B; M11 launch features on branch `m11-launch`). Own tokenized stocks on Solana from your own wallet: research, buy single names or themed baskets (mainnet spot through Jupiter), and try recurring plans on devnet. The server prepares and checks transactions; **wallets sign them**; no user key ever reaches the server.
 
 ## Repository
 
@@ -9,7 +9,7 @@ Ovelo v1 as built (M9, Phase B; M11 launch features on branch `m11-launch`). Own
 | `apps/web` | Next.js 15 App Router (React 19, TypeScript strict with `noUncheckedIndexedAccess`). Pages in two root route groups, `(app)` and `(marketing)`; the versioned API under `/api/v1`; `middleware.ts` |
 | `apps/web/features/<feature>` | All product code: `markets`, `stock`, `baskets`, `trade`, `portfolio`, `watchlist`, `creators`, `invest`, `compliance`, `beta`, `caps`, `wallet`, `account`, `marketing`, `shared`, and (M11) `notifications`, `onboarding`. Server modules in `server/` or `server.ts` (`import "server-only"`) |
 | `apps/web/server` | Server infrastructure: validated env (`env.schema.ts`), RPC (`rpc.ts`), auth tokens (`auth/`), Postgres (`db/`), Redis, rate limits, CSP, errors, telemetry, the 410 rule (`gone.ts`), the trading switch |
-| `apps/web/lib/sdk` | Chain, market and basket helpers: catalog and sources, research, Jupiter, Pyth, basket math, paper trading |
+| `apps/web/lib/sdk` | Chain, market and basket helpers: catalog and sources, research, Jupiter, Pyth, basket math |
 | `apps/keeper` | The recurring-plan keeper, triggered by QStash ([keeper-operations.md](./keeper-operations.md)); devnet today, mainnet at M12 ([keeper-mainnet.md](./keeper-mainnet.md)) |
 | `packages/contracts` | Ovelo Guard v1, the Anchor program for recurring plans, with its LiteSVM suite ([ovelo-guard-v1.md](./ovelo-guard-v1.md), [CONTRACT-V1-SPEC.md](./CONTRACT-V1-SPEC.md)). Devnet only until M12 |
 | `packages/guard` | `@ovelo/guard`: the Codama-generated client, builders and decoders for Ovelo Guard v1, plus the Pyth and Jupiter pieces the app and the keeper share |
@@ -20,7 +20,7 @@ Ovelo v1 as built (M9, Phase B; M11 launch features on branch `m11-launch`). Own
 
 All server-rendered (RSC) with small client islands; every page is dynamic because each response carries a fresh CSP nonce. Market and research data come from the Next data cache (tagged, refreshed by `POST /api/v1/revalidate`), never the disk.
 
-`/` landing · `/markets` · `/stock/[symbol]` · `/baskets` · `/basket/[id]` (curated slug or creator basket UUID) · `/basket/new` (builder) · `/watchlist` · `/portfolio` (activity at `#activity`, P&L) · `/get-started` · `/creators` · `/creators/dashboard` · `/invest` (devnet) · `/settings` · `/privacy` · `/terms` · `/restricted`. Every page says which mode it shows: **mainnet spot purchase**, **devnet recurring test** or **paper practice** ([PRODUCT.md](../PRODUCT.md)). Old URLs (`/v1/*`, `/landing`, `/app`, `/sip`, `/basket/builder`, `/orders`) redirect 308 (`apps/web/redirects.mjs`); the removed prototype APIs answer 410 `GONE`.
+`/` landing · `/markets` · `/stock/[symbol]` · `/baskets` · `/basket/[id]` (curated slug or creator basket UUID) · `/basket/new` (builder) · `/watchlist` · `/portfolio` (activity at `#activity`, P&L) · `/get-started` · `/creators` · `/creators/dashboard` · `/invest` (devnet) · `/settings` · `/privacy` · `/terms` · `/restricted`. Every page says which mode it shows: **mainnet spot purchase** or **devnet recurring test** ([PRODUCT.md](../PRODUCT.md)). Old URLs (`/v1/*`, `/landing`, `/app`, `/sip`, `/basket/builder`, `/orders`) redirect 308 (`apps/web/redirects.mjs`); the removed prototype APIs answer 410 `GONE`.
 
 ## A request, end to end
 
@@ -78,7 +78,7 @@ The gates every route must have are pinned in `server/route-gates.test.ts` (a ne
 | Postgres (Neon, Drizzle; migrations through `0009`) | `creators`, `invites`, `baskets`, `basket_allocations`, `basket_versions` (insert-only), `receipts`, `plans_index`, `terms_acceptances`, `beta_invites`, `beta_access`, `trade_cap_days`, `trade_cap_reservations`, M11's `notification_subscriptions`, `notification_events`, `notifications` (deliveries), `purchase_channels`, `fee_share_ledger` (plus `portfolio_snapshots`, unused) |
 | Upstash Redis (eviction off) | rate limits, trade idempotency and records, single-use challenge nonces (creators, terms, beta, M11 wallet challenges), keeper leases and dead letters, M11 fill cache (30 days) |
 | Next data cache | market snapshots and research, tagged and revalidated; an outage is never cached |
-| Browser | theme, consent, watchlist (mints), paper account and drafts, the onboarding funnel's first-time flags (after consent only), the push service worker (`/notify-sw.js`); session tokens stay in memory |
+| Browser | theme, consent, watchlist (mints), basket drafts, the onboarding funnel's first-time flags (after consent only), the push service worker (`/notify-sw.js`); session tokens stay in memory |
 
 ## Observability
 

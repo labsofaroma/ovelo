@@ -2,7 +2,7 @@
 
 _Branch `phase-a-beta`. REWRITE-PLAN §7.3 **W2**. Nothing here is deployed._
 
-During Phase A (`beta.<domain>`), mainnet buying is open only to invited wallets. Browsing, research, paper practice and the devnet `/v1/invest` beta stay open to everyone. Phase B switches the gate off with one variable.
+During Phase A (`beta.<domain>`), mainnet buying is open only to invited wallets. Browsing, research and the devnet `/v1/invest` beta stay open to everyone. Phase B switches the gate off with one variable.
 
 ## 1. Configuration
 

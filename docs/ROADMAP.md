@@ -84,7 +84,7 @@ _Done in place, with no separate package._
 - [ ] zod-validated API routes with stable error codes (no `error.message` sent to clients).
 - [ ] Security headers: CSP with nonces, an explicit `connect-src`, HSTS preload. Turnstile on the faucet and creator routes.
 - [ ] Sentry, structured logs and a real `/api/health` (RPC lag, Redis, Jupiter, Pyth).
-- [ ] Playwright E2E: landing → connect → paper trade → devnet recurring plan → close + revoke.
+- [ ] Playwright E2E: landing → connect → devnet recurring plan → close + revoke.
 - [ ] Lighthouse CI budgets. Lazy-load GSAP and wallet adapters.
 
 ### Phase 5: Launch features (weeks 8–12)

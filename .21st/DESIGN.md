@@ -41,7 +41,7 @@ Reference-led landing page direction, 7 October 2026. The 21st root scanner does
 
 ### Must
 
-- Clearly distinguish mainnet spot purchases, devnet wallet recurring and paper practice.
+- Clearly distinguish mainnet spot purchases and devnet wallet recurring.
 - Use actual observed market/research data and basket allocations resolved by `lib/sdk`.
 - Preserve unavailable and stale data, dates, source links and direct wallet ownership.
 - Support mobile navigation, light/dark themes, keyboard interaction and reduced motion.

@@ -15,7 +15,7 @@ Counsel decided the level of enforcement (**per P1**): IP geo-blocking at every 
 | Never blocked | Action `/confirm` callback; plan close (`prepare-close`, `plans/submit`); terms routes; all GETs | Receipts for sent transactions are never lost, and a user can always exit a plan. |
 | **Terms acceptance** | `POST /api/v1/compliance/terms/{challenge,accept}`; checked in the quote route and the Action POST | The wallet signs (signMessage) a message naming the terms version and the SHA-256 of their canonical text (the M5 challenge pattern, purpose `terms`, 5-minute single-use nonce, origin-bound). Stored in `terms_acceptances` (migration `0004`; renumber if M8 adds one first) with the exact signed message and the trusted country. A quote needs an acceptance of the **current version and hash**: a version bump, or an edit of the text, requires every wallet to accept again. Refusal: **403** `TERMS_REQUIRED`; the Action's message points to the site. |
 | **Risk disclosure** | `features/compliance/components/RiskDisclosure.tsx` in the trade `ReviewPanel` and (Phase A) the invest `ReviewPanel` | Wraps the confirm controls of every live review (stock, basket, creator basket) and of the devnet plan review (`surface="recurring-devnet"`), so the "Sign and buy" and "Sign and create" buttons cannot exist without it. No collapse, dismiss or "don't show again". The Action description carries the same text. |
-| UI states | `TradeComplianceGate` in the trade ticket | Restricted or unknown location: an honest notice, no quote button; paper practice and browsing remain. Allowed but no terms: the terms step. `GET /api/v1/compliance/status` drives it. |
+| UI states | `TradeComplianceGate` in the trade ticket | Restricted or unknown location: an honest notice, no quote button; browsing remains. Allowed but no terms: the terms step. `GET /api/v1/compliance/status` drives it. |
 | Browse | middleware → `/v1/restricted` | Only if `OVELO_COMPLIANCE_BROWSE=block`; default is browse-only. Terms and privacy stay readable. |
 
 **Country source.** Only `x-vercel-ip-country`, and only behind the trusted proxy (`VERCEL=1` or `OVELO_TRUST_PROXY=true`, the same rule as the client IP in `server/request-guard.ts`). Without a trusted proxy the header is ignored (anyone can send it) and the country is unknown.
@@ -50,7 +50,7 @@ Mainnet trading for a restricted country cannot be configured open (the schema a
 3. **Risk disclosure** text per surface (stock, basket, creator basket, Action, devnet recurring): `features/compliance/disclosures.ts`, all placeholder; bump `DISCLOSURE_VERSION`.
 4. **Final restricted-country list**, and whether sub-national regions (for example Crimea, Donetsk, Luhansk) must be blocked; that needs `x-vercel-ip-country-region` and is not implemented.
 5. **Blocked-state and notice-page wording** (`JurisdictionNotice.tsx`, `/v1/restricted`, the `JURISDICTION_RESTRICTED` and `TERMS_REQUIRED` messages).
-6. Whether **paper practice** and **browsing** stay open to restricted visitors (defaults: yes).
+6. Whether **browsing** stays open to restricted visitors (default: yes).
 7. Whether the devnet test surfaces (plans, faucet) need the gate at all (default: blocked).
 
 ## 5. Limits (stated plainly)

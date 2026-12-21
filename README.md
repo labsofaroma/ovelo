@@ -1,6 +1,6 @@
 # Ovelo
 
-A self-custody interface for tokenized securities on Solana. You can research stocks, buy single xStocks or stock baskets through Jupiter on **mainnet**, practise with paper trading, and test recurring investing (SIP/DCA) on **devnet** through the Ovelo Guard program.
+A self-custody interface for tokenized securities on Solana. You can research stocks, buy single xStocks or stock baskets through Jupiter on **mainnet**, and test recurring investing (SIP/DCA) on **devnet** through the Ovelo Guard program.
 
 > ⚠️ This repository is the **prototype**. Ovelo v1 is being rebuilt from the ground up; see [docs/ROADMAP.md](docs/ROADMAP.md). Recurring investing here is devnet-only and uses valueless test tokens.
 
