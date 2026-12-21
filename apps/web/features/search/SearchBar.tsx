@@ -17,6 +17,7 @@ import { routes } from "../shared/routes";
 import { fetchSearch } from "./client";
 import { searchCopy as copy } from "./copy";
 import { MAX_QUERY, type SearchHit, type SearchResponse } from "./schema";
+import { BrandLogos } from "../shared/components/BrandLogo";
 
 const DEBOUNCE_MS = 160;
 
@@ -204,7 +205,10 @@ export function SearchBar({ className }: { className?: string }) {
                     {hit.name}
                   </span>
                 </span>
-                <span className="shrink-0 text-right text-caption text-muted">
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-right text-caption text-muted">
+                  {hit.notice ? null : (
+                    <BrandLogos text={ISSUER_LABEL[hit.issuer]} size={14} />
+                  )}
                   {hit.notice ?? ISSUER_LABEL[hit.issuer]}
                 </span>
               </li>
