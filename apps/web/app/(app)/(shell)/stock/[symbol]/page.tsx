@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { Callout, Section, Stack, cn } from "@ovelo/ui";
+import { Callout, Section, cn } from "@ovelo/ui";
 import { LivePriceDetail } from "@/features/live/components/LiveObserved";
 import { v1Metadata } from "@/features/shared/metadata";
 import { routes } from "@/features/shared/routes";
@@ -53,7 +53,7 @@ export default async function StockPage({ params }: Props) {
       id="main-content"
       className={cn(
         pageContainer,
-        "flex flex-col gap-4 py-6 pb-24 md:gap-5 md:px-8 lg:pb-20",
+        "flex flex-col gap-3 pb-24 md:px-8 lg:pb-12",
       )}
     >
       <nav
@@ -114,16 +114,18 @@ function StockBody({
       : null;
   const tradable = !row.tradingHalted && row.verified;
   return (
-    <Stack>
-      <StockHeader row={row} />
-      <div className="grid grid-cols-1 gap-4 md:gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+    // Source order is the phone order: chart, ticket, research. On wide screens the ticket and the
+    // token facts are a right-hand column that stays in view while the left one scrolls.
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_23rem] xl:grid-rows-[auto_1fr]">
+      <div className="flex min-w-0 flex-col gap-4">
+        <StockHeader row={row} />
         {page.hasPool !== false ? (
           <TokenChart mint={row.mint} symbol={row.symbol} />
         ) : history ? (
           <PriceHistory
             data={history}
             underlyingSymbol={row.underlyingSymbol}
-            note={`This is the share price, not the ${row.symbol} token price. DexScreener lists no Solana pool for ${row.symbol}, so there is no token chart.`}
+            note={`This is the ${row.underlyingSymbol} share price, not the ${row.symbol} token price. DexScreener lists no Solana pool for ${row.symbol}, so there is no token chart.`}
           />
         ) : (
           <Section title="No price chart yet">
@@ -133,49 +135,56 @@ function StockBody({
             </p>
           </Section>
         )}
-        {tradable ? (
-          <TradeIsland
-            layout="panel"
-            title={`Buy ${row.symbol}`}
-            target={{
-              kind: "spot",
-              mint: row.mint,
-              legs: [
-                {
-                  mint: row.mint,
-                  symbol: row.symbol,
-                  name: row.name,
-                  weightBps: 10_000,
-                },
-              ],
-            }}
-          />
-        ) : (
-          <TradeUnavailable
-            name={row.symbol}
-            reason={
-              row.tradingHalted
-                ? "The issuer has paused trading for this asset."
-                : "This listing is not verified by its issuer, so it cannot be bought here."
-            }
-          />
-        )}
       </div>
-      <StockFacts
-        row={row}
-        research={research.state === "ok" ? research.data : null}
-      />
-      <ResearchSections
-        research={research}
-        underlyingSymbol={row.underlyingSymbol}
-        showHistory={!history}
-      />
+      <div className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+        {/* Below the 4rem app bar; a tall order review scrolls inside the column. */}
+        <div className="flex flex-col gap-4 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:rounded-panel xl:[scrollbar-width:thin]">
+          {tradable ? (
+            <TradeIsland
+              layout="panel"
+              title={`Buy ${row.symbol}`}
+              target={{
+                kind: "spot",
+                mint: row.mint,
+                legs: [
+                  {
+                    mint: row.mint,
+                    symbol: row.symbol,
+                    name: row.name,
+                    weightBps: 10_000,
+                  },
+                ],
+              }}
+            />
+          ) : (
+            <TradeUnavailable
+              name={row.symbol}
+              reason={
+                row.tradingHalted
+                  ? "The issuer has paused trading for this asset."
+                  : "This listing is not verified by its issuer, so it cannot be bought here."
+              }
+            />
+          )}
+          <StockFacts
+            row={row}
+            research={research.state === "ok" ? research.data : null}
+          />
+        </div>
+      </div>
+      <div className="min-w-0 xl:col-start-1">
+        <ResearchSections
+          research={research}
+          underlyingSymbol={row.underlyingSymbol}
+          showHistory={!history}
+        />
+      </div>
       {tradable ? (
         <StickyBuyBar
           label={`Buy ${row.symbol}`}
           detail={<LivePriceDetail row={row} />}
         />
       ) : null}
-    </Stack>
+    </div>
   );
 }

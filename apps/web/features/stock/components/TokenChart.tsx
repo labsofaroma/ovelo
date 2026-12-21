@@ -58,7 +58,7 @@ export function TokenChart({ mint, symbol }: { mint: string; symbol: string }) {
       <Tabs
         value={active}
         onValueChange={(value) => setActive(value as ChartProviderId)}
-        className="flex flex-1 flex-col"
+        className="flex flex-col"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TabsList aria-label="Chart provider">
@@ -88,19 +88,24 @@ export function TokenChart({ mint, symbol }: { mint: string; symbol: string }) {
           <TabsContent
             key={p.id}
             value={p.id}
-            className="h-[26rem] pt-3 md:h-[34rem] xl:h-auto xl:min-h-[34rem] xl:flex-1"
+            className="h-[26rem] pt-3 md:h-[30rem]"
           >
             <ChartFrame provider={p} mint={mint} symbol={symbol} />
           </TabsContent>
         ))}
       </Tabs>
-      <p className="px-1 pt-3 text-caption text-muted">
-        Chart and data by {provider.label}, a third party. It covers the token’s
-        Solana pools, so it can be empty for a token with no pool there and can
-        differ from your quote. Some tokens also carry an onchain amount
-        multiplier (for example after a split); a chart that does not apply it
-        shows a different price per token.
-      </p>
+      <details className="px-1 pt-3 text-caption text-muted">
+        <summary className="w-fit cursor-pointer rounded-badge focus-ring">
+          Chart and data by {provider.label}, a third party. It can differ from
+          your quote.
+        </summary>
+        <p className="pt-2">
+          It covers the token’s Solana pools, so it can be empty for a token
+          with no pool there. Some tokens also carry an onchain amount
+          multiplier (for example after a split); a chart that does not apply it
+          shows a different price per token.
+        </p>
+      </details>
     </section>
   );
 }

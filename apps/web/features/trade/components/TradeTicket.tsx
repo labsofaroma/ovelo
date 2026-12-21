@@ -37,7 +37,7 @@ export function TradeTicket({
 }: {
   target: TradeTarget;
   title: string;
-  /** `panel`: a narrow column beside a chart; the header controls move into the body. */
+  /** `panel`: a narrow column beside a chart; a tighter header and body. */
   layout?: "wide" | "panel";
 }) {
   const ids = { amount: useId(), funding: useId(), heading: useId() };
@@ -60,34 +60,38 @@ export function TradeTicket({
     void flow.quote({ channel, amount: amount.trim(), inputMint: funding });
 
   const panel = layout === "panel";
-  const controls = (
-    <>
-      <NetworkBadge kind={live ? "mainnet-spot" : "paper"} />
-      {live ? <ConnectButton /> : null}
-    </>
-  );
+  const badge = <NetworkBadge kind={live ? "mainnet-spot" : "paper"} />;
+  const connect = live ? <ConnectButton /> : null;
 
   return (
     <Section
       id="trade"
       className={
-        panel ? "xl:[&>[data-slot=section-body]]:px-5 xl:[&>header]:px-5" : ""
+        panel
+          ? "[&>header]:flex-row [&>header]:flex-wrap [&>header]:items-start [&>header]:justify-between xl:[&>[data-slot=section-body]]:px-5 xl:[&>[data-slot=section-body]]:pt-4 xl:[&>[data-slot=section-body]]:pb-5 xl:[&>header]:px-5 xl:[&>header]:pt-5"
+          : ""
       }
-      eyebrow="Trade"
+      eyebrow={panel ? undefined : "Trade"}
       title={title}
       description={
-        live
-          ? "Buy from your own wallet on Solana mainnet. You review and sign every transaction."
-          : "Practice at observed prices. No transaction is created and no real funds move."
+        panel
+          ? badge
+          : live
+            ? "Buy from your own wallet on Solana mainnet. You review and sign every transaction."
+            : "Practice at observed prices. No transaction is created and no real funds move."
       }
-      actions={panel ? undefined : controls}
+      actions={
+        panel ? (
+          connect
+        ) : (
+          <>
+            {badge}
+            {connect}
+          </>
+        )
+      }
     >
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-        {panel ? (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {controls}
-          </div>
-        ) : null}
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
         <fieldset className="flex min-w-0 flex-col gap-4" disabled={!editing}>
           <legend className="sr-only">Order type</legend>
           <PillRadioGroup
@@ -203,10 +207,10 @@ export function TradeTicket({
             {wallet.error}
           </p>
         ) : null}
-        <p className="inline-flex items-center gap-2 border-t border-line pt-5 text-caption text-muted">
+        <p className="inline-flex items-center gap-2 border-t border-line pt-4 text-caption text-muted">
           <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
           {live
-            ? "You sign in your own wallet. Ovelo never holds your keys or funds."
+            ? "You review and sign in your own wallet. Ovelo never holds your keys or funds."
             : "Paper practice uses virtual funds only."}
         </p>
       </div>

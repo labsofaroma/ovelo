@@ -36,10 +36,10 @@ export function StockHeader({ row }: { row: MarketRow }) {
   return (
     <section
       aria-labelledby="stock-title"
-      className="flex flex-col gap-4 rounded-panel border border-line bg-panel-gradient p-5 text-ink edge-highlight md:px-6"
+      className="flex min-w-0 flex-col gap-3 rounded-panel border border-line bg-panel-gradient p-4 text-ink edge-highlight md:px-5"
     >
       <LiveFeed mints={[row.mint]} />
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
         <div className="flex min-w-0 items-center gap-4">
           <AssetAvatar
             size="lg"
@@ -68,7 +68,7 @@ export function StockHeader({ row }: { row: MarketRow }) {
         <WatchToggle mint={row.mint} symbol={row.symbol} showLabel />
       </div>
 
-      <div className="flex flex-wrap items-end gap-x-8 gap-y-4 border-t border-line pt-4">
+      <div className="flex flex-wrap items-end gap-x-7 gap-y-3 border-t border-line pt-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-caption text-muted">Token price</h2>
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -86,7 +86,7 @@ export function StockHeader({ row }: { row: MarketRow }) {
             </span>
           </p>
         </div>
-        <dl className="flex flex-wrap gap-x-8 gap-y-4">
+        <dl className="flex flex-wrap gap-x-6 gap-y-3">
           <Figure label="Token market cap">
             <LiveCompact row={row} field="marketCap" />
           </Figure>
@@ -104,7 +104,7 @@ export function StockHeader({ row }: { row: MarketRow }) {
         </dl>
       </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
         <LiveStatus />
         <LiveTokenAsOf row={row} />
         {row.reference ? (
