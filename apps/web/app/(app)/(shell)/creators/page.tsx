@@ -33,6 +33,7 @@ export default async function CreatorsPage() {
     <main id="main-content" className={pageContainer}>
       <Stack>
         <Section
+          data-tour="creators"
           variant="hero"
           headingLevel="h1"
           eyebrow="Creator studio"

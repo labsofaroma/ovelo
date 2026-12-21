@@ -93,7 +93,7 @@ export function AssetPicker({
                   aria-pressed={isSelected}
                   disabled={disabled}
                   onClick={() => onToggle(asset)}
-                  className="flex w-full cursor-pointer items-center gap-3 rounded-tile border border-line bg-raised p-3 text-left transition-colors motion-fast hover:enabled:border-border-strong focus-ring disabled:cursor-not-allowed disabled:opacity-60 aria-pressed:border-border-strong aria-pressed:bg-raised-2"
+                  className="flex w-full cursor-pointer items-center gap-x-3 gap-y-2 rounded-tile border border-line bg-raised p-3 text-left transition-colors motion-fast hover:enabled:border-border-strong focus-ring disabled:cursor-not-allowed disabled:opacity-60 aria-pressed:border-border-strong aria-pressed:bg-raised-2 max-sm:flex-wrap"
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-small font-semibold text-ink">
@@ -103,23 +103,26 @@ export function AssetPicker({
                       {asset.name} · {asset.issuer}
                     </span>
                   </span>
-                  {asset.selectable && asset.price ? (
-                    <span className="flex flex-col items-end text-right">
-                      <span className="text-small font-semibold tabular-nums text-ink">
-                        {formatUsd(asset.price)}
+                  {/* On phones the price takes its own line, so the name stays readable. */}
+                  <span className="flex max-sm:order-last max-sm:basis-full">
+                    {asset.selectable && asset.price ? (
+                      <span className="flex flex-col sm:items-end sm:text-right">
+                        <span className="text-small font-semibold tabular-nums text-ink">
+                          {formatUsd(asset.price)}
+                        </span>
+                        <span className="text-micro text-muted">
+                          {asset.priceSource ?? "Unknown source"}
+                          {observed ? ` · ${observed}` : ""}
+                        </span>
                       </span>
-                      <span className="text-micro text-muted">
-                        {asset.priceSource ?? "Unknown source"}
-                        {observed ? ` · ${observed}` : ""}
-                      </span>
-                    </span>
-                  ) : asset.selectable ? (
-                    <Badge tone="neutral">No token price observed</Badge>
-                  ) : (
-                    <Badge tone="warning">
-                      {asset.reason ?? "Unavailable"}
-                    </Badge>
-                  )}
+                    ) : asset.selectable ? (
+                      <Badge tone="neutral">No token price observed</Badge>
+                    ) : (
+                      <Badge tone="warning">
+                        {asset.reason ?? "Unavailable"}
+                      </Badge>
+                    )}
+                  </span>
                   <span
                     aria-hidden="true"
                     className={

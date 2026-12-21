@@ -1,10 +1,15 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { routes } from "../../shared/routes";
 import { privacyDocument } from "../content/privacy";
 import { termsDocument } from "../content/terms";
 import { Landing } from "./Landing";
+
+// The header search opens results through the app router, which a unit test does not mount.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 afterEach(cleanup);
 

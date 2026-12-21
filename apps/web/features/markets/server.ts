@@ -111,7 +111,28 @@ const cachedMarketsView = unstable_cache(
   { tags: [MARKETS_TAG], revalidate: MARKETS_REVALIDATE_SECONDS },
 );
 
+/**
+ * The last snapshot any page or route of this process read, for readers that must not wait for a
+ * refresh (features/search/server.ts). On globalThis for the same reason as the refresh above.
+ */
+const LAST_VIEW_KEY = "__oveloLastMarketsView";
+type LastView = { view: MarketsView; readAt: number };
+const lastViewSlot = globalThis as unknown as Record<
+  string,
+  LastView | undefined
+>;
+export function lastMarketsView(): LastView | null {
+  return lastViewSlot[LAST_VIEW_KEY] ?? null;
+}
+
 export async function getMarkets(): Promise<Loaded<MarketsView>> {
+  const markets = await loadMarkets();
+  if (markets.state === "ok")
+    lastViewSlot[LAST_VIEW_KEY] = { view: markets.data, readAt: Date.now() };
+  return markets;
+}
+
+async function loadMarkets(): Promise<Loaded<MarketsView>> {
   return load("markets", async () =>
     // Re-parse: the cache is JSON and outlives deploys, so its shape is untrusted too. The
     // outage switch bypasses the cache so the unavailable state is deterministic.

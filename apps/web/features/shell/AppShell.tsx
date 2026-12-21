@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { MoreHorizontal, Search } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import {
   MobileTabBar,
   Sheet,
@@ -15,45 +15,18 @@ import {
   SidebarLink,
   cn,
 } from "@ovelo/ui";
+import { SearchBar } from "../search/SearchBar";
+import { pageContainer } from "../shared/styles";
+import { GuideButton } from "../tour/GuideButton";
 import { AccountMenu } from "./AccountMenu";
 import { AppBrand } from "./AppBrand";
 import { shell } from "./copy";
 import { isActive, primaryNav, secondaryNav } from "./navigation";
-import { SearchDialog } from "./SearchDialog";
-
-function SearchButton({
-  onOpen,
-  compact = false,
-}: {
-  onOpen: () => void;
-  compact?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label={shell.searchButton}
-      className={cn(
-        "flex min-h-11 cursor-pointer items-center gap-3 rounded-full border border-line bg-raised text-small text-muted focus-ring hover:border-border-strong hover:text-ink",
-        compact ? "size-11 justify-center" : "w-full px-4",
-      )}
-    >
-      <Search className="size-4 shrink-0" aria-hidden />
-      {!compact && (
-        <>
-          <span className="flex-1 text-left">{shell.searchButton}</span>
-          <kbd className="rounded-badge border border-line px-1.5 text-micro">
-            {shell.searchShortcut}
-          </kbd>
-        </>
-      )}
-    </button>
-  );
-}
 
 /**
- * The app frame: a fixed left sidebar on wide screens; a top bar, bottom tab bar and "More" sheet
- * on phones. `banner` sits above the content and `footer` below it, both inside the content column.
+ * The app frame: a top bar with the token search and the guide on every screen; a fixed left
+ * sidebar on wide screens; a bottom tab bar and "More" sheet on phones. `banner` sits above the
+ * content and `footer` below it, both inside the content column.
  */
 export function AppShell({
   children,
@@ -65,35 +38,18 @@ export function AppShell({
   footer?: ReactNode;
 }) {
   const path = usePathname() ?? "";
-  const [searchOpen, setSearchOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
 
-  useEffect(() => {
-    const listener = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setSearchOpen((v) => !v);
-      }
-    };
-    window.addEventListener("keydown", listener);
-    return () => window.removeEventListener("keydown", listener);
-  }, []);
   useEffect(() => setMoreOpen(false), [path]);
-
-  const openSearch = () => setSearchOpen(true);
 
   return (
     <div className="min-h-dvh bg-bg">
-      <div data-ui="v2">
+      {/* `contents`: the sticky bar must stick within the whole page, not within this wrapper. */}
+      <div data-ui="v2" className="contents">
         <Sidebar
           label={shell.nav.label}
           brand={<AppBrand />}
-          footer={
-            <>
-              <SearchButton onOpen={openSearch} />
-              <AccountMenu />
-            </>
-          }
+          footer={<AccountMenu />}
         >
           <SidebarGroup label={shell.nav.groups.invest}>
             {primaryNav.map(({ href, label, icon }) => (
@@ -123,11 +79,20 @@ export function AppShell({
           </SidebarGroup>
         </Sidebar>
 
-        <header className="sticky top-0 z-sticky flex h-16 items-center justify-between gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur-md lg:hidden">
-          <AppBrand />
-          <div className="flex items-center gap-2">
-            <SearchButton onOpen={openSearch} compact />
-            <AccountMenu compact />
+        <header
+          data-app-header=""
+          className="sticky top-0 z-sticky border-b border-line bg-bg/90 backdrop-blur-md lg:ml-(--ovelo-sidebar-width)"
+        >
+          <div className={cn(pageContainer, "flex h-16 items-center gap-2")}>
+            <AppBrand className="mr-1 max-md:[&>span:last-child]:hidden lg:hidden" />
+            {/* On phones the focused field takes the whole bar, so there is room to type. */}
+            <SearchBar className="peer flex-1 max-md:focus-within:absolute max-md:focus-within:inset-x-4 max-md:focus-within:z-10 md:max-w-xl" />
+            <div className="ml-auto flex items-center gap-2 max-md:peer-focus-within:invisible">
+              <GuideButton />
+              <div className="lg:hidden">
+                <AccountMenu compact />
+              </div>
+            </div>
           </div>
         </header>
       </div>
@@ -186,7 +151,6 @@ export function AppShell({
             </Sheet>
           }
         />
-        <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
       </div>
     </div>
   );

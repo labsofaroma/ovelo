@@ -34,6 +34,8 @@ type Api = {
   handler?: string[];
 };
 
+/** A plain read: no gate beyond the origin lock and the read limit. */
+const read = (sample: string): Api => ({ sample, methods: { GET: "read" } });
 const APIS: Record<string, Api> = {
   "/api/v1/trade/quote": {
     sample: "/api/v1/trade/quote",
@@ -76,10 +78,7 @@ const APIS: Record<string, Api> = {
     methods: { POST: "trade" },
   },
   // Phase H: the liveness probe (process only; skips the limiter, still origin-locked).
-  "/api/v1/health/live": {
-    sample: "/api/v1/health/live",
-    methods: { GET: "read" },
-  },
+  "/api/v1/health/live": read("/api/v1/health/live"),
   "/api/v1/beta/challenge": {
     sample: "/api/v1/beta/challenge",
     methods: { POST: "write" },
@@ -89,10 +88,7 @@ const APIS: Record<string, Api> = {
     methods: { POST: "write" },
     handler: ["assertJurisdiction"],
   },
-  "/api/v1/beta/status": {
-    sample: "/api/v1/beta/status",
-    methods: { GET: "read" },
-  },
+  "/api/v1/beta/status": read("/api/v1/beta/status"),
   "/api/v1/compliance/status": {
     sample: "/api/v1/compliance/status",
     methods: { GET: "read" },
@@ -154,6 +150,7 @@ const APIS: Record<string, Api> = {
     methods: { GET: "read" },
   },
   "/api/v1/prices": { sample: "/api/v1/prices", methods: { GET: "read" } },
+  "/api/v1/markets/search": read("/api/v1/markets/search"),
   "/api/v1/health": { sample: "/api/v1/health", methods: { GET: "read" } },
   "/api/v1/revalidate": {
     sample: "/api/v1/revalidate",

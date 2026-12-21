@@ -88,7 +88,7 @@ export function TradeTicket({
             {controls}
           </div>
         ) : null}
-        <fieldset className="flex flex-col gap-4" disabled={!editing}>
+        <fieldset className="flex min-w-0 flex-col gap-4" disabled={!editing}>
           <legend className="sr-only">Order type</legend>
           <PillRadioGroup
             name={`${ids.heading}-channel`}

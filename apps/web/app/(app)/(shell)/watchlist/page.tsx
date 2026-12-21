@@ -34,7 +34,7 @@ export default async function WatchlistPage({ searchParams }: Props) {
           title="Your watchlist"
           description="Saved in this browser only. Prices come from the same observed market snapshot as Markets."
         />
-        <Section title="Watched listings">
+        <Section title="Watched listings" data-tour="watchlist">
           <WatchlistSync renderedMints={mints}>
             {result?.state === "unavailable" ? (
               <MarketNotice

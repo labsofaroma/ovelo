@@ -8,6 +8,11 @@
   overflow: clip;
   -webkit-font-smoothing: antialiased;
 }
+/* The fixed-height cards are drawn for the fonts' own line height, not the reset's 1.5, which
+   pushed text onto and past their bottom edges. */
+.lp > main {
+  line-height: normal;
+}
 .lp .lp-s2,
 .lp.lp-s2 {
   position: relative;
@@ -150,108 +155,6 @@
     rgba(146, 164, 196, 0.5),
     rgba(0, 0, 0, 0)
   );
-}
-.lp .lp-s11,
-.lp.lp-s11 {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 17px;
-  height: 48px;
-  z-index: 5;
-}
-.lp .lp-s12,
-.lp.lp-s12 {
-  position: absolute;
-  left: 29px;
-  top: 4px;
-  height: 38px;
-}
-.lp .lp-s13,
-.lp.lp-s13 {
-  position: absolute;
-  left: 50%;
-  margin-left: -252px;
-  top: 0;
-  width: 505px;
-  height: 48px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 23px;
-  border-radius: 20px;
-  border: 1px solid rgba(190, 205, 230, 0.34);
-  background: linear-gradient(
-    180deg,
-    rgba(50, 60, 80, 0.28),
-    rgba(22, 26, 36, 0.5)
-  );
-}
-.lp .lp-s14,
-.lp.lp-s14 {
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-.lp .lp-s15,
-.lp.lp-s15 {
-  position: absolute;
-  right: 31px;
-  top: 0;
-  height: 48px;
-  padding: 0 22px;
-  white-space: nowrap;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 15px;
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  background: #1b1b1d;
-  border: 1px solid #2c2c2f;
-  border-top-color: #77777b;
-  border-right-color: #55555a;
-}
-.lp .lp-s16,
-.lp.lp-s16 {
-  position: absolute;
-  right: 158px;
-  top: 0;
-}
-.lp .lp-s17,
-.lp.lp-s17 {
-  width: 48px;
-  height: 48px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 15px;
-  border: 1px solid #2c2c2f;
-  background: #1b1b1d;
-  cursor: pointer;
-}
-.lp .lp-s18,
-.lp.lp-s18 {
-  position: absolute;
-  right: 0;
-  top: 56px;
-  width: 190px;
-  box-sizing: border-box;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  border-radius: 15px;
-  border: 1px solid #2c2c2f;
-  background: #141416;
-}
-.lp .lp-s19,
-.lp.lp-s19 {
-  padding: 12px;
-  font-size: 14px;
 }
 .lp .lp-s20,
 .lp.lp-s20 {
@@ -1067,7 +970,8 @@
   position: absolute;
   left: 196px;
   top: 210px;
-  width: 120px;
+  width: 136px;
+  white-space: nowrap;
   height: 56px;
   box-sizing: border-box;
   padding: 10px 12px;
@@ -1526,9 +1430,6 @@
 .lp a:hover {
   color: #ffffff;
 }
-.lp-nav-link:hover {
-  opacity: 0.72;
-}
 .lp-cta {
   transition:
     filter 0.15s ease,
@@ -1544,23 +1445,6 @@
 .lp summary:focus-visible {
   outline: 2px solid #a9c2f0;
   outline-offset: 3px;
-}
-.lp-nav-menu {
-  display: none;
-}
-.lp-nav-menu summary {
-  list-style: none;
-}
-.lp-nav-menu summary::-webkit-details-marker {
-  display: none;
-}
-@media (max-width: 880px) {
-  .lp-nav-pill {
-    display: none !important;
-  }
-  .lp-nav-menu {
-    display: block;
-  }
 }
 @media (max-width: 1439px) {
   .lp-float-c {
@@ -1607,14 +1491,6 @@
   }
   .lp-side-r {
     left: calc(50% + 12px) !important;
-  }
-  .lp-side-r > span:nth-child(4) {
-    left: auto !important;
-    right: 50px;
-  }
-  .lp-side-r > span:nth-child(5) {
-    left: auto !important;
-    right: 26px;
   }
   .lp-feature-grid,
   .lp-tool-grid {
@@ -1702,9 +1578,11 @@
   }
   .lp-hero-cta > a {
     height: 48px !important;
-    padding: 0 18px !important;
-    font-size: 15px !important;
-    gap: 8px !important;
+    padding: 0 14px !important;
+    font-size: 14px !important;
+  }
+  .lp-hero-cta > a > svg {
+    display: none;
   }
   .lp-main-card {
     top: 430px !important;
@@ -1736,8 +1614,8 @@
   }
   .lp-logo-row {
     height: auto !important;
-    gap: 14px 28px !important;
-    padding: 0 16px;
+    gap: 14px 24px !important;
+    padding: 0 16px !important;
     box-sizing: border-box;
     width: 100% !important;
     flex-wrap: wrap !important;
@@ -1745,13 +1623,28 @@
     -webkit-mask-image: none !important;
     mask-image: none !important;
   }
+  .lp-logo-row > li {
+    font-size: 20px !important;
+  }
   .lp-section-title {
     font-size: 33px !important;
     line-height: 38px !important;
   }
   .lp-tool-card {
     height: auto !important;
+    padding-bottom: 32px !important;
   }
+}
+@media (max-width: 359px) {
+  .lp-hero-cta > a {
+    padding: 0 9px !important;
+    font-size: 12.5px !important;
+  }
+}
+/* Room for descenders: the gradient is painted inside the box, and 1em lines cut the "g". */
+.lp .lp-section-title {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
 }
 @keyframes coin-float {
   0%,

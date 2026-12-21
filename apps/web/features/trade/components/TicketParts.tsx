@@ -33,7 +33,7 @@ export function PillRadioGroup<Value extends string>({
         <label
           key={option}
           className={cn(
-            "relative flex min-h-(--ovelo-control-height) flex-1 cursor-pointer items-center justify-center rounded-full px-5 text-small font-medium whitespace-nowrap transition-colors motion-fast sm:min-h-9 sm:flex-none",
+            "relative flex min-h-(--ovelo-control-height) flex-1 cursor-pointer items-center justify-center rounded-full px-3 text-small font-medium whitespace-nowrap transition-colors motion-fast sm:min-h-9 sm:flex-none sm:px-5",
             "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
             "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
             value === option

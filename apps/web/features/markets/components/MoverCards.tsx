@@ -27,7 +27,8 @@ export function MoverCards({
       </p>
     );
   return (
-    <ul className="-mx-5 flex gap-3 overflow-x-auto overscroll-x-contain px-5 pt-1 pb-2 md:-mx-8 md:px-8">
+    // `relative` keeps the cards' screen-reader labels inside this scroller, not the page.
+    <ul className="relative -mx-5 flex gap-3 overflow-x-auto overscroll-x-contain px-5 pt-1 pb-2 md:-mx-8 md:px-8">
       {movers.map((mover) => {
         const row = rowsBySymbol.get(mover.symbol);
         return (

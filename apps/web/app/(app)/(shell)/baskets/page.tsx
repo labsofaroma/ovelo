@@ -37,7 +37,11 @@ export default async function BasketsPage() {
           title="Thematic baskets"
           description="Each basket is a published list of companies and weights. We show which constituents the issuers list and price right now."
           actions={
-            <Link href={routes.builder} className={linkButton.pill}>
+            <Link
+              href={routes.builder}
+              data-tour="basket-builder"
+              className={linkButton.pill}
+            >
               <Plus aria-hidden="true" className="size-4" />
               Build a basket
             </Link>
@@ -74,7 +78,7 @@ export default async function BasketsPage() {
             title="Published baskets"
             description="Constituents and weights come from Ovelo’s published basket definitions, matched against the issuer catalogs."
           >
-            <ul className="flex flex-col gap-3">
+            <ul data-tour="baskets" className="flex flex-col gap-3">
               {markets.data.baskets.map((basket) => (
                 <BasketCard
                   key={basket.id}

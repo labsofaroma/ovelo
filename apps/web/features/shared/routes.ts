@@ -17,6 +17,8 @@ export const routes = {
   settings: "/settings",
   /** M11: wallet onboarding (wallet → SOL and USDC → first buy). */
   getStarted: "/get-started",
+  /** Opens the app with the guided tour running (features/tour). */
+  guide: "/markets?guide=1",
   stock: (symbol: string) => `/stock/${encodeURIComponent(symbol)}`,
   basket: (id: string) => `/basket/${encodeURIComponent(id)}`,
 } as const;

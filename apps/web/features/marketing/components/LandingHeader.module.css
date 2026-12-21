@@ -1,0 +1,156 @@
+/* Landing header: lockup, nav pill and actions in one row over the hero. */
+.header {
+  position: absolute;
+  inset: 17px 31px auto 29px;
+  z-index: 20;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.brand {
+  flex-shrink: 0;
+}
+.nav {
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  white-space: nowrap;
+  border-radius: 20px;
+  border: 1px solid rgba(190, 205, 230, 0.34);
+  background: linear-gradient(
+    180deg,
+    rgba(50, 60, 80, 0.28),
+    rgba(22, 26, 36, 0.5)
+  );
+}
+.navLink {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.navLink:hover {
+  opacity: 0.72;
+}
+.actions {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.search {
+  flex: 0 1 260px;
+}
+.button,
+.menuButton {
+  height: 48px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+  border: 1px solid #2c2c2f;
+  background: #1b1b1d;
+}
+.button {
+  padding: 0 22px;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  border-top-color: #77777b;
+  border-right-color: #55555a;
+}
+.menu {
+  position: relative;
+  display: none;
+}
+.menuButton {
+  width: 48px;
+  list-style: none;
+  cursor: pointer;
+}
+.menuButton::-webkit-details-marker {
+  display: none;
+}
+.menuPanel {
+  position: absolute;
+  right: 0;
+  top: 56px;
+  width: 190px;
+  box-sizing: border-box;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 15px;
+  border: 1px solid #2c2c2f;
+  background: #141416;
+}
+.menuPanel a {
+  padding: 12px;
+  font-size: 14px;
+}
+
+/* Wide screens: the nav pill sits on the page's centre line. */
+@media (min-width: 1440px) {
+  .nav {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+@media (max-width: 960px) {
+  .nav {
+    display: none;
+  }
+  .menu {
+    display: block;
+  }
+}
+@media (max-width: 640px) {
+  .header {
+    inset-inline: 16px;
+    gap: 12px;
+  }
+  .brand > span:last-child {
+    display: none;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .button {
+    padding: 0 14px;
+  }
+  /* The search is an icon until it is focused, then it takes the whole header. */
+  .search:not(:focus-within) {
+    flex: 0 0 44px;
+  }
+  .search:not(:focus-within) > div {
+    padding-inline: 13px;
+  }
+  .search:not(:focus-within) input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .search:focus-within {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 1;
+  }
+  .search:focus-within ~ * {
+    visibility: hidden;
+  }
+}
+@media (max-width: 359px) {
+  .menu {
+    display: none;
+  }
+}

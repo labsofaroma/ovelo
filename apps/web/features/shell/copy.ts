@@ -1,4 +1,4 @@
-/** Wording for the app frame (sidebar, phone bars, search, account menu). */
+/** Wording for the app frame (sidebar, phone bars, account menu). */
 export const shell = {
   nav: {
     label: "Main navigation",
@@ -14,8 +14,6 @@ export const shell = {
     settings: "Settings",
     more: "More",
   },
-  searchButton: "Search stocks",
-  searchShortcut: "⌘K",
   account: {
     open: "Open account menu",
     title: "Your account",
@@ -26,13 +24,6 @@ export const shell = {
     portfolio: "Portfolio",
     settings: "Account & settings",
     terms: "Terms & policies",
-  },
-  search: {
-    title: "Search stocks",
-    label: "Company, ticker or mint address",
-    placeholder: "Company, ticker or mint address",
-    submit: "Search markets",
-    hint: "Try a company name, a ticker such as NVDAx, or a full mint address.",
   },
   more: { title: "More", open: "Open more pages" },
 } as const;

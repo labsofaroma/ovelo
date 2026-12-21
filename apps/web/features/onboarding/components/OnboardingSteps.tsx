@@ -45,7 +45,7 @@ export function OnboardingSteps({
   pageUrl: string;
 }) {
   return (
-    <ol className="flex flex-col gap-4 md:gap-5">
+    <ol data-tour="get-started" className="flex flex-col gap-4 md:gap-5">
       <li>
         <Section
           eyebrow={copy.eyebrow(1)}

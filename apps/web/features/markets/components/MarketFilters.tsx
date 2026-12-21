@@ -26,6 +26,7 @@ export function MarketFilters({ filters }: { filters: Filters }) {
       action={routes.markets}
       role="search"
       aria-label="Filter markets"
+      data-tour="market-filters"
       className="flex flex-wrap items-end gap-3"
     >
       <label className={`${fieldLabel} min-w-48 flex-1`}>

@@ -19,6 +19,7 @@ export function PortfolioHero({
 }) {
   return (
     <Section
+      data-tour="portfolio"
       variant="hero"
       headingLevel="h1"
       eyebrow={copy.eyebrow}

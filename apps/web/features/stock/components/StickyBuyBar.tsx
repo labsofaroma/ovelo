@@ -47,7 +47,7 @@ export function StickyBuyBar({
   };
 
   return (
-    <StickyActionBar label={label}>
+    <StickyActionBar label={label} className="max-sm:rounded-panel">
       <div className="flex min-w-0 flex-col">
         <span className="truncate font-display text-small font-medium text-ink">
           {label}
