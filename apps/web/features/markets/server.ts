@@ -113,7 +113,7 @@ const cachedMarketsView = unstable_cache(
 
 /**
  * The last snapshot any page or route of this process read, for readers that must not wait for a
- * refresh (features/search/server.ts). On globalThis for the same reason as the refresh above.
+ * refresh (features/search, features/live). On globalThis for the same reason as the refresh above.
  */
 const LAST_VIEW_KEY = "__oveloLastMarketsView";
 type LastView = { view: MarketsView; readAt: number };

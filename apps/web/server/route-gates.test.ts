@@ -151,6 +151,7 @@ const APIS: Record<string, Api> = {
   },
   "/api/v1/prices": { sample: "/api/v1/prices", methods: { GET: "read" } },
   "/api/v1/markets/search": read("/api/v1/markets/search"),
+  "/api/v1/markets/live": read("/api/v1/markets/live"),
   "/api/v1/health": { sample: "/api/v1/health", methods: { GET: "read" } },
   "/api/v1/revalidate": {
     sample: "/api/v1/revalidate",

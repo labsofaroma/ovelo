@@ -4,7 +4,7 @@ import type {
   MarketSnapshot,
 } from "@/lib/sdk/markets";
 import { getMarketPulse } from "@/lib/sdk/research/pulse";
-import { fixedFromNumber } from "../shared/fixed";
+import { fixedFromNumber, type Fixed } from "../shared/fixed";
 import {
   DECIMALS,
   marketsViewSchema,
@@ -98,6 +98,39 @@ function toPulse(assets: MarketAsset[]): Pulse {
     gainers: pulse.gainers.map(mover),
     losers: pulse.losers.map(mover),
   };
+}
+
+const toNumber = (value: Fixed | null): number | null =>
+  value ? Number(value.raw) / 10 ** value.decimals : null;
+
+/**
+ * The same pulse over view rows, for the live feed (features/live), whose rows are newer than the
+ * snapshot they came from. Display figures only: counts, a total and rankings.
+ */
+export function pulseFromRows(rows: readonly MarketRow[]): Pulse {
+  return toPulse(
+    rows.map((row) => ({
+      mint: row.mint,
+      symbol: row.symbol,
+      name: row.name,
+      decimals: null,
+      issuer: row.issuer,
+      kind: row.kind,
+      logoUrl: row.logoUrl,
+      priceUsd: toNumber(row.price),
+      change24hPct: toNumber(row.change24h),
+      volume24hUsd: toNumber(row.volume24h),
+      liquidityUsd: toNumber(row.liquidity),
+      marketCapUsd: toNumber(row.marketCap),
+      updatedAt: null,
+      priceObservedAt: row.priceObservedAt,
+      underlyingPriceUsd: toNumber(row.reference?.price ?? null),
+      verified: row.verified,
+      sourceUrl: row.sourceUrl,
+      underlyingSymbol: row.underlyingSymbol,
+      tradingHalted: row.tradingHalted,
+    })),
+  );
 }
 
 /**
