@@ -1,0 +1,21 @@
+# Ovelo
+
+> Self-custody interface for tokenized stocks and themed baskets on Solana. Users research assets, review every leg of an order and sign purchases in their own wallet. Ovelo never holds user funds or keys.
+
+Tokenized stocks are issuer-defined exposure, not direct brokerage shares. They carry market, liquidity, issuer and network risk. Trading is restricted in some countries. Nothing on the site is investment advice.
+
+## Pages
+
+- [Markets](/markets): tokenized stocks with sourced prices and observation times
+- [Baskets](/baskets): themed baskets and their allocations
+- [Creators](/creators): people who publish baskets
+- [Get started](/get-started): wallet setup and a first purchase
+
+## Legal
+
+- [Terms](/terms)
+- [Privacy](/privacy)
+
+## Source
+
+- [GitHub](https://github.com/labsofaroma/ovelo)

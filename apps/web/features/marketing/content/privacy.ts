@@ -39,6 +39,7 @@ export const privacyDocument = {
       ],
     },
     {
+      id: "cookies",
       heading: "Cookies, local storage and analytics",
       paragraphs: [
         "Essential storage supports paper activity, preferences and sign-in. Wallet and sign-in providers may use storage necessary for the features you request. Optional Ovelo usage analytics are disabled unless the deployment configures them and you select Allow analytics. When enabled, Plausible receives page categories and basic request information; Ovelo excludes wallet addresses, transaction payloads, query parameters and form values from analytics events.",

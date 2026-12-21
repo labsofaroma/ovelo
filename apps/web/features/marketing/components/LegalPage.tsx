@@ -37,7 +37,11 @@ export function LegalPage({
         <div className="h-px w-full bg-line" aria-hidden="true" />
         <div className="flex max-w-[68ch] flex-col gap-10">
           {document.sections.map((section) => (
-            <section key={section.heading} className="flex flex-col gap-3">
+            <section
+              key={section.heading}
+              id={section.id}
+              className="flex scroll-mt-24 flex-col gap-3"
+            >
               <h2 className="font-display text-title font-medium tracking-[-0.02em] text-ink">
                 {section.heading}
               </h2>

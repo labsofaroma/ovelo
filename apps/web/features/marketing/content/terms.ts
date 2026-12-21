@@ -37,6 +37,7 @@ export const termsDocument = {
       ],
     },
     {
+      id: "risks",
       heading: "Third-party services and risks",
       paragraphs: [
         "Wallets, sign-in services, RPCs, routing providers, asset issuers and trading venues operate independently. Their fees and policies apply. Tokenized assets involve market, liquidity, issuer, redemption, software and network risks, including possible loss of the full amount committed. No return, liquidity or continuous availability is promised.",

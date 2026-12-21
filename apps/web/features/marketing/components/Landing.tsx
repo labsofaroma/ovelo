@@ -1,3 +1,4 @@
+import { LandingFooter } from "./LandingFooter";
 import { LandingHero } from "./LandingHero";
 import { LandingSections } from "./LandingSections";
 import "./landing-page.css";
@@ -5,15 +6,16 @@ import "./landing-page.css";
 /**
  * The landing page from the frontend redesign: hero with floating stock chips and illustrative
  * basket cards (each labelled as illustrative), "Built with", how it works and the tools. The page
- * draws its own header, so its route group has no SiteHeader.
+ * draws its own header and footer, so its route group has no SiteHeader or SiteFooter.
  */
 export function Landing() {
   return (
-    <main id="main-content">
-      <div className="lp lp-s1">
+    <div className="lp lp-s1">
+      <main id="main-content">
         <LandingHero />
         <LandingSections />
-      </div>
-    </main>
+      </main>
+      <LandingFooter />
+    </div>
   );
 }

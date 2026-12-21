@@ -10,6 +10,8 @@ export const legalDocumentSchema = z.object({
   sections: z
     .array(
       z.object({
+        /** Anchor for links from elsewhere, e.g. the landing footer. */
+        id: z.string().optional(),
         heading: z.string().min(1),
         paragraphs: z.array(z.string().min(1)).min(1),
       }),

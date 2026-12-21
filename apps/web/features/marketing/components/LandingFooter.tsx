@@ -1,0 +1,108 @@
+import Link from "next/link";
+import { Brand } from "@ovelo/ui";
+import { PrivacyChoicesButton } from "../../shared/components/PrivacyChoicesButton";
+import { routes } from "../../shared/routes";
+import {
+  footerColumns,
+  footerShortcuts,
+  footerSocials,
+  footerToken,
+  type FooterItem,
+} from "../content/footer";
+import styles from "./LandingFooter.module.css";
+
+function Item({ item, pill = false }: { item: FooterItem; pill?: boolean }) {
+  const shape = pill ? styles.pill : styles.link;
+  if (!item.href)
+    return (
+      <span className={`${shape} ${styles.soon}`}>
+        {item.label} <span className={styles.tag}>Soon</span>
+      </span>
+    );
+  if (item.href.startsWith("https://"))
+    return (
+      <a
+        className={shape}
+        href={item.href}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {item.label}
+      </a>
+    );
+  // A static text file, not a page the router can render.
+  if (item.href.endsWith(".txt"))
+    return (
+      <a className={shape} href={item.href}>
+        {item.label}
+      </a>
+    );
+  return (
+    <Link className={shape} href={item.href}>
+      {item.label}
+    </Link>
+  );
+}
+
+/** The landing's own footer: brand, socials, link columns and the legal line. */
+export function LandingFooter() {
+  return (
+    <footer className={styles.footer}>
+      <div className={styles.inner}>
+        <div className={styles.top}>
+          <div>
+            <Brand href={routes.home} LinkComponent={Link} />
+            <p className={styles.tagline}>
+              Tokenized stocks and baskets on Solana, bought from your own
+              wallet.
+            </p>
+            <ul className={styles.socials} aria-label="Social channels">
+              {footerSocials.map((item) => (
+                <li key={item.label}>
+                  <Item item={item} pill />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <nav className={styles.columns} aria-label="Footer">
+            {footerColumns.map((column) => (
+              <div key={column.title}>
+                <h2 className={styles.heading}>{column.title}</h2>
+                <ul className={styles.list}>
+                  {column.items.map((item) => (
+                    <li key={item.label}>
+                      <Item item={item} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+        <div className={styles.bottom}>
+          <div>
+            <p className={styles.copyright}>© 2026 Ovelo</p>
+            <p className={styles.token}>
+              {footerToken.symbol} CA{" "}
+              {footerToken.address ?? "not launched yet, no official address"}
+            </p>
+            <p className={styles.risk}>
+              Tokenized stocks carry market, liquidity, issuer and network risk.
+              Nothing here is investment advice.
+            </p>
+          </div>
+          <ul className={styles.shortcuts}>
+            {footerShortcuts.map((item) => (
+              <li key={item.label}>
+                <Item item={item} />
+              </li>
+            ))}
+            <li>
+              <PrivacyChoicesButton className={styles.link} />
+            </li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  );
+}
