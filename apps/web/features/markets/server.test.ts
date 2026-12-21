@@ -3,14 +3,31 @@ import { mint, snapshot } from "../test/fixtures";
 
 const sdk = vi.hoisted(() => ({ getMainnetMarkets: vi.fn() }));
 vi.mock("@/lib/sdk/markets", () => sdk);
-// The Next data cache is exercised by the build and E2E; here it is a pass-through.
+// The Next data cache is exercised by the build and E2E; here it is a pass-through, or (with
+// `stale` on) serves the last stored value when a refresh throws, as stale-while-revalidate does.
+const cache = vi.hoisted(() => ({
+  stale: false,
+  last: undefined as unknown,
+}));
 vi.mock("next/cache", () => ({
-  unstable_cache: (fn: () => unknown) => fn,
+  unstable_cache: (fn: () => Promise<unknown>) => async () => {
+    try {
+      return (cache.last = await fn());
+    } catch (error) {
+      if (cache.stale && cache.last !== undefined) return cache.last;
+      throw error;
+    }
+  },
 }));
 
-const { getAsset, getMarkets } = await import("./server");
+const { getAsset, getMarkets, resetIncompleteHoldForTests } =
+  await import("./server");
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  resetIncompleteHoldForTests();
+  cache.last = undefined;
+});
 
 describe("getMarkets", () => {
   it("happy path: returns a validated view", async () => {
@@ -70,6 +87,36 @@ describe("getMarkets", () => {
     };
     expect(options.fetcher).toBeTypeOf("function");
     await expect(options.fetcher!("https://example.test")).rejects.toThrow();
+  });
+});
+
+describe("an issuer catalog that fails to load", () => {
+  const complete = ["xStocks issuer catalog", "PreStocks issuer catalog"];
+
+  it("never replaces the last complete snapshot", async () => {
+    cache.stale = true;
+    const asOf = "2026-11-13T08:00:00.000Z";
+    sdk.getMainnetMarkets.mockResolvedValue(
+      snapshot({ asOf, sources: complete }),
+    );
+    await getMarkets();
+    sdk.getMainnetMarkets.mockResolvedValue(
+      snapshot({ sources: ["PreStocks issuer catalog"], status: "partial" }),
+    );
+    const result = await getMarkets();
+    cache.stale = false;
+    expect(result.state === "ok" && result.data.sources).toEqual(complete);
+    expect(result.state === "ok" && result.data.asOf).toBe(asOf);
+  });
+
+  it("is served when nothing complete is cached, without refetching for every reader", async () => {
+    sdk.getMainnetMarkets.mockClear();
+    sdk.getMainnetMarkets.mockResolvedValue(
+      snapshot({ sources: ["PreStocks issuer catalog"], status: "partial" }),
+    );
+    expect((await getMarkets()).state).toBe("ok");
+    expect((await getMarkets()).state).toBe("ok");
+    expect(sdk.getMainnetMarkets).toHaveBeenCalledTimes(1);
   });
 });
 

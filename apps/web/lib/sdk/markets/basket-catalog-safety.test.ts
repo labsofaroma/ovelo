@@ -73,3 +73,15 @@ test("research-only canonical symbols never masquerade as verified tradable mint
 test("an unaudited definition has no invented verification record", () => {
   expect(getBasketLiquidityAudit("sol-digital-economy")).toBe(null);
 });
+
+test("a basket that outgrows one order is not offered as available", () => {
+  const available = (count: number) =>
+    resolveAllMarketBaskets(
+      Array.from({ length: count }, (_, index) => ({
+        ...asset(`P${index}`, index),
+        issuer: "prestocks" as const,
+      })),
+    ).find((basket) => basket.id === "sol-pre-stocks")!.available;
+  expect(available(12)).toBe(true);
+  expect(available(13)).toBe(false);
+});

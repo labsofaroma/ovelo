@@ -175,3 +175,19 @@ test("an explicit last page completes the catalog even if speculative later page
   expect(catalog.assets.filter((a) => a.issuer === "xstocks").length).toBe(2);
   expect(catalog.issuerCatalogVersion).toBe(1);
 });
+
+test("one transient page failure is retried instead of discarding the issuer catalog", async () => {
+  let failures = 0;
+  productionFixture((page: number) =>
+    page === 1 && failures++ === 0
+      ? new Response("Unavailable", { status: 503 })
+      : Response.json(pagePayload(page, page < 2)),
+  );
+  // The catalog is cached per process: load a fresh copy of the module.
+  vi.resetModules();
+  const fresh = await import("./index");
+  const catalog = await fresh.getMainnetCatalog();
+  expect(failures).toBe(2);
+  expect(catalog.sources.includes("xStocks issuer catalog")).toBeTruthy();
+  expect(catalog.assets.filter((a) => a.issuer === "xstocks").length).toBe(3);
+});

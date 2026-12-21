@@ -1,4 +1,4 @@
-import { CATALOG_TTL_MS, request } from "../http";
+import { CATALOG_TTL_MS, MarketHttpError, request } from "../http";
 import { list, row, validMint, type Row } from "../parse";
 import { xstocksNodeSchema } from "../schemas";
 import type { MarketAsset, MarketOptions } from "../types";
@@ -26,13 +26,33 @@ export async function xstockCatalog(
   }
 }
 
+const PAGE_RETRY_DELAY_MS = 500;
+
+/**
+ * One retry for a page that failed in transport or with a 5xx: the catalog needs about 16 pages and
+ * one failed page discards all of them. A 4xx, or the caller's own deadline, is final.
+ */
+async function requestPage(
+  url: string,
+  options: MarketOptions,
+): Promise<unknown> {
+  try {
+    return await request(url, options);
+  } catch (error) {
+    const final = error instanceof MarketHttpError && error.status < 500;
+    if (final || options.signal?.aborted) throw error;
+    await new Promise((resolve) => setTimeout(resolve, PAGE_RETRY_DELAY_MS));
+    return request(url, options);
+  }
+}
+
 async function loadXstockCatalog(
   options: MarketOptions,
 ): Promise<MarketAsset[]> {
   const assets = new Map<string, MarketAsset>();
   const pageRequest = async (page: number): Promise<Row> => {
     const url = `https://api.xstocks.fi/api/v2/public/assets?network=Solana&page=${page}&pageSize=100`;
-    const response = row(await request(url, options));
+    const response = row(await requestPage(url, options));
     if (!Array.isArray(response.nodes))
       throw new Error("xStocks catalog response is unavailable");
     return response;

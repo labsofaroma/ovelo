@@ -56,12 +56,57 @@ function sharedRefresh(): Promise<MarketsView> {
   return next;
 }
 
+/** Without one of these, its stocks and every basket that holds them look unlisted and unbuyable. */
+const REQUIRED_CATALOGS = [
+  "xStocks issuer catalog",
+  "PreStocks issuer catalog",
+];
+/** How long an incomplete refresh is reused before the issuers are asked again. */
+const INCOMPLETE_HOLD_MS = 30_000;
+
+/** Thrown inside the data cache so an incomplete snapshot never replaces the last complete one. */
+class IncompleteMarketsError extends Error {
+  constructor(readonly view: MarketsView) {
+    super("an issuer catalog is missing from the market snapshot");
+    this.name = "IncompleteMarketsError";
+  }
+}
+
+let held: { error: IncompleteMarketsError; until: number } | null = null;
+export function resetIncompleteHoldForTests(): void {
+  held = null;
+}
+
+async function completeRefresh(): Promise<MarketsView> {
+  if (held && held.until > Date.now()) throw held.error;
+  const view = await sharedRefresh();
+  if (REQUIRED_CATALOGS.every((source) => view.sources.includes(source))) {
+    held = null;
+    return view;
+  }
+  held = {
+    error: new IncompleteMarketsError(view),
+    until: Date.now() + INCOMPLETE_HOLD_MS,
+  };
+  throw held.error;
+}
+
+/** With no complete snapshot cached yet, the incomplete one (labelled partial) beats none. */
+async function completeOrPartial(): Promise<MarketsView> {
+  try {
+    return await cachedMarketsView();
+  } catch (error) {
+    if (error instanceof IncompleteMarketsError) return error.view;
+    throw error;
+  }
+}
+
 /**
  * Next data cache (AUDIT M-9: no disk-cache module). A thrown load is never cached, so an outage
  * keeps serving the last good snapshot with its ORIGINAL `asOf`; the UI then labels it stale.
  */
 const cachedMarketsView = unstable_cache(
-  () => sharedRefresh(),
+  () => completeRefresh(),
   ["v1-markets-view", "1"],
   { tags: [MARKETS_TAG], revalidate: MARKETS_REVALIDATE_SECONDS },
 );
@@ -73,7 +118,7 @@ export async function getMarkets(): Promise<Loaded<MarketsView>> {
     marketsViewSchema.parse(
       await (upstreamOutageSimulated()
         ? fetchMarketsView()
-        : cachedMarketsView()),
+        : completeOrPartial()),
     ),
   );
 }

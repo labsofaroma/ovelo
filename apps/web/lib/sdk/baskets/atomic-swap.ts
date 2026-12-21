@@ -3,6 +3,8 @@ export interface WeightedAllocation {
   weightBps: number;
 }
 
+/** The most assets one basket order can hold. */
+export const MAX_BASKET_ASSETS = 12;
 export const BASKET_INPUT_OVERSPEND_BASE_UNITS = 50n;
 export const BASKET_INPUT_UNDERSPEND_BASE_UNITS = 100n;
 
@@ -52,7 +54,7 @@ export function allocateBasketInput(
     throw new Error("Basket input must be a positive u64 token amount.");
   if (
     !assets.length ||
-    assets.length > 12 ||
+    assets.length > MAX_BASKET_ASSETS ||
     new Set(assets.map((asset) => asset.mint)).size !== assets.length ||
     assets.some(
       (asset) => !Number.isInteger(asset.weightBps) || asset.weightBps <= 0,

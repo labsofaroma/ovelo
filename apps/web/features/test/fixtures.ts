@@ -84,7 +84,11 @@ export function snapshot(
     ],
     asOf: iso(),
     network: "mainnet-beta",
-    sources: ["xStocks issuer catalog", "Jupiter Tokens V2"],
+    sources: [
+      "xStocks issuer catalog",
+      "PreStocks issuer catalog",
+      "Jupiter Tokens V2",
+    ],
     status: "live",
     warnings: [],
     ...overrides,

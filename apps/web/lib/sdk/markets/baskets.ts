@@ -2,6 +2,7 @@ import {
   CANONICAL_BASKET_DEFINITIONS,
   REVIEWED_BASKET_DEFINITIONS,
 } from "./definitions";
+import { MAX_BASKET_ASSETS } from "../baskets/atomic-swap";
 import { positive } from "./parse";
 import type {
   BasketConstituentDefinition,
@@ -126,6 +127,8 @@ export function resolveMarketBaskets(
       unpricedSymbols,
       available:
         count > 0 &&
+        // One order cannot hold more (sol-pre-stocks follows its issuer's catalog, which can grow).
+        count <= MAX_BASKET_ASSETS &&
         missingSymbols.length === 0 &&
         unpricedSymbols.length === 0 &&
         members.every(({ asset }) => asset.verified && !asset.tradingHalted),
