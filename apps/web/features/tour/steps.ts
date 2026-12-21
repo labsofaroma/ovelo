@@ -45,7 +45,7 @@ export function tourSteps(stockPath: string | null): TourStep[] {
             path: stockPath,
             target: '[data-tour="chart"]',
             title: "Look into a stock",
-            body: "Each stock page has a live token chart from a third-party provider. Company facts, research and news follow further down.",
+            body: "Each stock page has a live token chart from a third-party provider. Company research and news are in the tabs below it.",
           },
           {
             id: "trade",

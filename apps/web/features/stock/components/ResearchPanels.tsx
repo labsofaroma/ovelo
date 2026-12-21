@@ -4,13 +4,12 @@ import {
   StatTile,
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@ovelo/ui";
-import { ArrowUpRight, CalendarDays } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { AsOf } from "../../shared/components/AsOf";
 import {
   formatCompactUsd,
@@ -19,15 +18,17 @@ import {
 } from "../../shared/fixed";
 import { formatDay, STALE_AFTER_MS } from "../../shared/freshness";
 import { textLink } from "../../shared/styles";
+import { financialsTables, type Fundamental } from "../financials";
 import type { ResearchView } from "../schema";
 import { ResearchRange } from "./ResearchRange";
 
-const tileLink =
-  "focus-ring flex rounded-tile border border-line bg-raised p-4 transition-colors motion-fast hover:border-border-strong";
+/** A linked line in the events and news lists. */
+export const listRow =
+  "focus-ring -mx-2 flex items-center gap-4 rounded-control px-2 py-3 transition-colors motion-fast hover:bg-raised";
 
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-tile border border-line bg-raised p-4">
+    <div className="flex min-w-0 flex-col gap-1 rounded-tile border border-line bg-raised px-3 py-2.5">
       <dt className="text-caption text-muted">{label}</dt>
       <dd className="text-small font-medium text-ink [overflow-wrap:anywhere]">
         {value ?? "Not reported"}
@@ -40,13 +41,13 @@ export function OverviewPanel({ research }: { research: ResearchView }) {
   const { profile } = research;
   if (!profile) return <EmptyState title="No company profile was found." />;
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {profile.description ? (
-        <p className="max-w-[72ch] text-body leading-body text-ink">
+        <p className="max-w-[72ch] text-small leading-body text-ink">
           {profile.description}
         </p>
       ) : null}
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2">
         <Fact label="Exchange" value={profile.exchange} />
         <Fact label="Sector" value={profile.sector} />
         <Fact label="Industry" value={profile.industry} />
@@ -97,25 +98,19 @@ export function TechnicalsPanel({ research }: { research: ResearchView }) {
     ["RSI (14)", t.rsi14 ? formatUnitsText(t.rsi14, 1) : "Not reported"],
   ] as const;
   return (
-    <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         {metrics.map(([label, value]) => (
           <StatTile key={label} label={label} value={value} />
         ))}
       </div>
-      <div className="flex flex-col gap-3 rounded-tile border border-line bg-raised p-4 md:flex-row md:items-center">
-        <Badge
-          tone={t.trend === "unavailable" ? "neutral" : "accent"}
-          className="w-fit shrink-0"
-        >
-          <span className="sr-only">Trend: </span>
-          {TREND[t.trend]}
-        </Badge>
-        <p className="text-small leading-body text-muted">
-          Computed from daily closes of the underlying share, not the token. Not
-          a recommendation.
-        </p>
-      </div>
+      <Badge
+        tone={t.trend === "unavailable" ? "neutral" : "accent"}
+        className="w-fit"
+      >
+        <span className="sr-only">Trend: </span>
+        {TREND[t.trend]}
+      </Badge>
       <ResearchRange
         label="52-week range"
         low={t.low52w}
@@ -133,46 +128,72 @@ export function TechnicalsPanel({ research }: { research: ResearchView }) {
   );
 }
 
+function FinancialsValue({ item }: { item: Fundamental | null }) {
+  if (!item)
+    return (
+      <span className="text-muted">
+        <span aria-hidden="true">–</span>
+        <span className="sr-only">Not reported</span>
+      </span>
+    );
+  return (
+    <a
+      className={textLink}
+      href={item.sourceUrl}
+      rel="noreferrer"
+      target="_blank"
+    >
+      {item.unit === "USD"
+        ? formatCompactUsd(item.value)
+        : `${formatUnitsText(item.value, 2)} ${item.unit}`}
+    </a>
+  );
+}
+
 export function FinancialsPanel({ research }: { research: ResearchView }) {
-  if (!research.fundamentals.length)
+  const tables = financialsTables(research.fundamentals);
+  if (!tables.length)
     return <EmptyState title="No reported financials were found." />;
   return (
-    <Table>
-      <TableCaption className="text-left">
-        As reported for the underlying company. Source links per row.
-      </TableCaption>
-      <TableHeader>
-        <TableRow>
-          <TableHead scope="col">Item</TableHead>
-          <TableHead scope="col">Period end</TableHead>
-          <TableHead scope="col" className="text-right">
-            Value
-          </TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {research.fundamentals.map((item) => (
-          <TableRow key={item.id}>
-            <TableCell>
-              <a
-                className={textLink}
-                href={item.sourceUrl}
-                rel="noreferrer"
-                target="_blank"
-              >
-                {item.label} ({item.period})
-              </a>
-            </TableCell>
-            <TableCell>{formatDay(item.periodEnd) ?? item.periodEnd}</TableCell>
-            <TableCell className="text-right tabular-nums">
-              {item.unit === "USD"
-                ? formatCompactUsd(item.value)
-                : `${formatUnitsText(item.value, 2)} ${item.unit}`}
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <div className="flex flex-col gap-5">
+      {tables.map(({ period, periodEnds, rows }) => (
+        <Table key={period}>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col" className="px-2 py-2">
+                {period === "annual" ? "Annual" : "Quarterly"}
+              </TableHead>
+              {periodEnds.map((end) => (
+                <TableHead
+                  key={end}
+                  scope="col"
+                  className="px-2 py-2 text-right"
+                >
+                  {formatDay(end) ?? end}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((row) => (
+              <TableRow key={row.id}>
+                <TableHead scope="row" className="px-2 py-2.5 text-ink">
+                  {row.label}
+                </TableHead>
+                {row.cells.map((item, index) => (
+                  <TableCell
+                    key={periodEnds[index]}
+                    className="px-2 py-2.5 text-right whitespace-nowrap"
+                  >
+                    <FinancialsValue item={item} />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      ))}
+    </div>
   );
 }
 
@@ -180,29 +201,28 @@ export function EventsPanel({ research }: { research: ResearchView }) {
   if (!research.events.length)
     return <EmptyState title="No dividends, splits or filings were found." />;
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col divide-y divide-line">
       {research.events.map((event) => (
         <li key={event.id}>
           <a
-            className={`${tileLink} items-start gap-4`}
+            className={listRow}
             href={event.sourceUrl}
             rel="noreferrer"
             target="_blank"
           >
-            <span
-              aria-hidden="true"
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-raised-2 text-muted"
-            >
-              <CalendarDays className="size-4" />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-caption text-muted">
-                {formatDay(event.date) ?? event.date}
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-small font-medium text-ink">
+                {event.title}
               </span>
-              <span className="font-medium text-ink">{event.title}</span>
-              <span className="text-small text-muted">{event.detail}</span>
+              <span className="text-caption text-muted">{event.detail}</span>
             </span>
-            <ArrowUpRight aria-hidden="true" className="size-4 text-muted" />
+            <span className="shrink-0 text-caption tabular-nums text-muted">
+              {formatDay(event.date) ?? event.date}
+            </span>
+            <ArrowUpRight
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted"
+            />
           </a>
         </li>
       ))}
