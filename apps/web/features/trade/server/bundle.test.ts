@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { GENESIS_HASHES } from "@/server/rpc";
 import {
   bundleStatus,
+  prepareJitoTip,
   selectJitoTipLamports,
   sendJitoBundle,
   type BundleReceipt,
@@ -10,6 +11,19 @@ import type { MainnetRpc } from "./rpc";
 
 /** Ported from tests/jito-bundles.test.ts. RPC and Jito are injected instead of patching fetch. */
 describe("Jito tips", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("a blank JITO_MAX_TIP_LAMPORTS (the env template) means the default cap", async () => {
+    vi.stubEnv("JITO_MAX_TIP_LAMPORTS", "");
+    vi.stubGlobal("fetch", async () => Response.json([]));
+    const account = "96gYZGLnJYVFmbjzopPSU6QiEV5fGqZNyN9nmNhvrZU5";
+    const tip = await prepareJitoTip(account, (async () => [
+      account,
+    ]) as unknown as Parameters<typeof prepareJitoTip>[1]);
+    vi.unstubAllGlobals();
+    expect(tip.lamports).toBe(10_000);
+  });
+
   it("respect the minimum, a conservative fallback and a hard spending cap", () => {
     expect(selectJitoTipLamports(0.00002)).toBe(20000);
     expect(selectJitoTipLamports(100)).toBe(100000);

@@ -117,7 +117,8 @@ export async function prepareJitoTip(
   }
   const lamports = selectJitoTipLamports(
     tipCache.floor,
-    Number(process.env.JITO_MAX_TIP_LAMPORTS ?? 100_000),
+    // An env file may leave the name blank (deploy/hostinger/ovelo.env.example): that is unset.
+    Number(process.env.JITO_MAX_TIP_LAMPORTS?.trim() || 100_000),
   );
   return {
     lamports,

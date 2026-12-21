@@ -169,6 +169,32 @@ export function setupInstruction(
   return built;
 }
 
+/**
+ * Venues that fill in whole lots and hand the remainder back, so the wallet is debited less than
+ * the reviewed amount and settlement.ts refuses the order. Jupiter routes around them instead;
+ * the debit bounds stay strict.
+ */
+export const EXCLUDED_DEXES = ["Archer"] as const;
+
+/**
+ * Highest price impact (a ratio, as Jupiter reports it) any leg may carry. Some listed stocks have
+ * a nearly empty pool: on 2026-12-21, 10 USDC of MRKx quoted a 92% loss. Minimum output is
+ * relative to the quote, so slippage limits do not catch this. An unreported impact is refused.
+ */
+export const MAX_PRICE_IMPACT = 0.05;
+
+function assertPriceImpact(route: Route, symbol: string): void {
+  const value = route.priceImpactPct ?? "";
+  const impact = value === "" ? NaN : Number(value);
+  if (impact <= MAX_PRICE_IMPACT) return;
+  throw new AppError("ROUTE_UNAVAILABLE", {
+    publicMessage: Number.isFinite(impact)
+      ? `There is not enough ${symbol} for sale at a fair price right now: this order would lose about ${Math.round(impact * 100)}% to price impact (the limit is ${MAX_PRICE_IMPACT * 100}%). Try a smaller amount or come back later.`
+      : `The price impact of buying ${symbol} could not be checked, so no order was prepared.`,
+    detail: `price impact ${value || "missing"} for ${symbol}`,
+  });
+}
+
 export type LegRequest = {
   inputMint: string;
   outputMint: string;
@@ -195,6 +221,7 @@ export async function fetchLegRoute(
     taker: leg.taker,
     slippageBps: String(leg.slippageBps),
     maxAccounts: "32",
+    excludeDexes: EXCLUDED_DEXES.join(","),
     destinationTokenAccount: leg.destination,
     wrapAndUnwrapSol: String(
       leg.inputMint === MAINNET_SOL_MINT || leg.outputMint === MAINNET_SOL_MINT,
@@ -242,6 +269,7 @@ export async function fetchLegRoute(
     throw routeError(
       "A route did not honor the requested allocation and slippage.",
     );
+  assertPriceImpact(r, leg.outputSymbol);
   if (
     r.swapInstruction.programId !== JUPITER_PROGRAM ||
     (r.otherInstructions?.length ?? 0) > 0

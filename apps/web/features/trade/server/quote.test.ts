@@ -215,6 +215,44 @@ it("duplicate intermediate ATA setup within a route is composed only once", asyn
   expect(run.calls.simulations).toBe(1);
 });
 
+for (const [name, impact] of [
+  ["a 92% price impact", "0.9209"],
+  ["just over the 5% limit", "0.0501"],
+  ["an unreported price impact", undefined],
+  ["an unreadable price impact", "n/a"],
+] as const) {
+  it(`${name} is refused before simulation, even inside a basket`, async () => {
+    for (const basket of [false, true]) {
+      const run = builder({
+        basket,
+        routeChange: (route) => void (route.priceImpactPct = impact),
+      });
+      await expect(prepareQuote(run.request, run.deps)).rejects.toMatchObject({
+        code: "ROUTE_UNAVAILABLE",
+        publicMessage: expect.stringMatching(/price impact/),
+      });
+      expect(run.calls.simulations).toBe(0);
+      expect(run.calls.authorizedDebit).toBeNull();
+    }
+  });
+}
+
+it("a 5% price impact is accepted, and venues that refund part of the input are not asked", async () => {
+  const run = builder({
+    routeChange: (route) => void (route.priceImpactPct = "0.05"),
+  });
+  const excluded: (string | null)[] = [];
+  const order = await prepareQuote(run.request, {
+    ...run.deps,
+    jupiterBuild: (params) => {
+      excluded.push(params.get("excludeDexes"));
+      return run.deps.jupiterBuild(params);
+    },
+  });
+  expect(order.quote.legs[0]!.priceImpactPct).toBe("0.05");
+  expect(excluded).toEqual(["Archer"]);
+});
+
 const invalidRoutes: [string, (route: Route) => void][] = [
   ["missing route plan", (route) => void delete route.routePlan],
   [
