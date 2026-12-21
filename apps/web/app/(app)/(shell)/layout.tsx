@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { BetaBanner } from "@/features/beta/components/BetaBanner";
+import { MarketTicker } from "@/features/markets/components/MarketTicker";
 import { SiteFooter } from "@/features/shared/components/SiteFooter";
 import { AppShell } from "@/features/shell/AppShell";
 
@@ -9,7 +10,16 @@ import { AppShell } from "@/features/shell/AppShell";
  */
 export default function V1AppLayout({ children }: { children: ReactNode }) {
   return (
-    <AppShell banner={<BetaBanner />} footer={<SiteFooter />}>
+    <AppShell
+      ticker={
+        // A slow market refresh never holds the page; the empty line keeps its height meanwhile.
+        <Suspense fallback={<div className="h-13 border-b border-line" />}>
+          <MarketTicker />
+        </Suspense>
+      }
+      banner={<BetaBanner />}
+      footer={<SiteFooter />}
+    >
       {children}
     </AppShell>
   );

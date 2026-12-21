@@ -25,15 +25,18 @@ import { isActive, primaryNav, secondaryNav } from "./navigation";
 
 /**
  * The app frame: a top bar with the token search and the guide on every screen; a fixed left
- * sidebar on wide screens; a bottom tab bar and "More" sheet on phones. `banner` sits above the
- * content and `footer` below it, both inside the content column.
+ * sidebar on wide screens; a bottom tab bar and "More" sheet on phones. `ticker` sits
+ * right under the top bar, `banner` above the content and `footer` below it, all inside the
+ * content column.
  */
 export function AppShell({
   children,
+  ticker,
   banner,
   footer,
 }: {
   children: ReactNode;
+  ticker?: ReactNode;
   banner?: ReactNode;
   footer?: ReactNode;
 }) {
@@ -98,6 +101,7 @@ export function AppShell({
       </div>
 
       <div className="flex min-h-dvh flex-col lg:pl-(--ovelo-sidebar-width)">
+        {ticker}
         {banner}
         {/* Each page renders its own <main id="main-content"> (skip link target). */}
         <div data-ui="v2" className="w-full flex-1 pt-5 pb-8 md:pt-8">
