@@ -10,7 +10,6 @@ const noop = () => {};
 
 function live(limits?: LiveQuote["limits"]): LiveQuote {
   return {
-    channel: "live",
     requestId: "r1",
     authorization: "a",
     transactions: ["AA"],

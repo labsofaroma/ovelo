@@ -8,11 +8,11 @@ function Sample({ onValueChange }: { onValueChange?: (v: unknown) => void }) {
   return (
     <RadioGroup
       aria-label="Trading mode"
-      defaultValue="paper"
+      defaultValue="curated"
       onValueChange={onValueChange}
     >
       <RadioGroupItem value="mainnet" label="Mainnet spot" />
-      <RadioGroupItem value="paper" label="Paper practice" />
+      <RadioGroupItem value="curated" label="Curated basket" />
       <RadioGroupItem value="devnet" label="Devnet recurring" disabled />
     </RadioGroup>
   );
@@ -24,7 +24,7 @@ describe("RadioGroup", () => {
     expect(
       screen.getByRole("radiogroup", { name: "Trading mode" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "Paper practice" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Curated basket" })).toBeChecked();
     expect(await axe(container)).toHaveNoViolations();
   });
   it("moves and selects with arrow keys, skipping disabled", async () => {

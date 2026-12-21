@@ -8,11 +8,6 @@ import {
   decodeBasketShareCode,
   formatSocialUrl,
 } from "./index";
-import {
-  executePaperRebalance,
-  createPaperAccount,
-  executePaperOrder,
-} from "../../paper";
 import { testAsset } from "../../markets/test-fixtures";
 import type { ProgrammableBasket } from "./types";
 
@@ -205,55 +200,6 @@ test("share code encodes and decodes custom baskets reliably", () => {
 
   // Corrupted code returns null
   expect(decodeBasketShareCode("not-a-valid-base64-payload!")).toBe(null);
-});
-
-test("paper rebalancing atomically sells overweighted assets and buys underweighted assets", () => {
-  const now = new Date().toISOString();
-  const assets = [
-    testAsset({
-      mint: "mintA",
-      symbol: "A",
-      priceUsd: 100,
-      verified: true,
-      tradingHalted: false,
-      priceObservedAt: now,
-    }),
-    testAsset({
-      mint: "mintB",
-      symbol: "B",
-      priceUsd: 100,
-      verified: true,
-      tradingHalted: false,
-      priceObservedAt: now,
-    }),
-  ];
-  let account = createPaperAccount(10000);
-  // Buy $2,000 of A and $1,000 of B (A is 66.6%, B is 33.3%)
-  account = executePaperOrder(account, assets[0]!, "buy", 2000, now);
-  account = executePaperOrder(account, assets[1]!, "buy", 1000, now);
-
-  const targets = [
-    { mint: "mintA", weightBps: 5000 },
-    { mint: "mintB", weightBps: 5000 },
-  ];
-
-  // Drift threshold 500 bps (5%). Since A is ~66.6% vs 50% target, drift is 16.6% > 5%.
-  const {
-    account: rebalancedAccount,
-    rebalanced,
-    legs,
-  } = executePaperRebalance(account, targets, assets, 500);
-
-  expect(rebalanced).toBe(true);
-  expect(legs.length).toBe(2);
-
-  const posA = rebalancedAccount.positions.find((p) => p.mint === "mintA")!;
-  const posB = rebalancedAccount.positions.find((p) => p.mint === "mintB")!;
-  expect(posA && posB).toBeTruthy();
-
-  // Both should now be valued at approx $1,500 each (50/50 of $3,000 total portfolio)
-  expect(Math.abs(posA.quantity * 100 - 1500) < 1).toBeTruthy();
-  expect(Math.abs(posB.quantity * 100 - 1500) < 1).toBeTruthy();
 });
 
 test("formatSocialUrl handles @handles, domains, full urls, and empty values", () => {

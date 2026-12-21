@@ -246,12 +246,6 @@ function Buy({
             : {
                 kind: "basket",
                 basketId: creator.id,
-                legs: creator.allocations.map((a) => ({
-                  mint: a.mint,
-                  symbol: a.symbol,
-                  name: byMint.get(a.mint)?.name ?? a.symbol,
-                  weightBps: a.weightBps,
-                })),
               }
         }
       />

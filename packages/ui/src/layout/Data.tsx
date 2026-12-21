@@ -73,7 +73,7 @@ export const SourceStamp = forwardRef<HTMLSpanElement, SourceStampProps>(
   },
 );
 
-export type NetworkKind = "mainnet-spot" | "devnet-test" | "paper";
+export type NetworkKind = "mainnet-spot" | "devnet-test";
 
 const NETWORK: Record<NetworkKind, { label: string; className: string }> = {
   "mainnet-spot": {
@@ -84,15 +84,11 @@ const NETWORK: Record<NetworkKind, { label: string; className: string }> = {
     label: "Devnet · test tokens only",
     className: "border-transparent bg-warning-soft text-warning",
   },
-  paper: {
-    label: "Paper · practice, no real funds",
-    className: "border-line bg-raised-2 text-muted",
-  },
 };
 
 /**
- * Says which network a surface acts on (PRODUCT.md: always label mainnet spot, devnet test and
- * paper practice). The wording is fixed on purpose.
+ * Says which network a surface acts on (PRODUCT.md: always label mainnet spot and devnet
+ * test). The wording is fixed on purpose.
  */
 export function NetworkBadge({
   kind,
@@ -117,7 +113,6 @@ export function NetworkBadge({
           "size-1.5 rounded-full",
           kind === "mainnet-spot" && "bg-up",
           kind === "devnet-test" && "bg-warning",
-          kind === "paper" && "bg-muted",
         )}
       />
       {label}

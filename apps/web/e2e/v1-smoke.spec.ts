@@ -83,12 +83,8 @@ test("stock page: a labelled trade ticket, and no quote without a confirmed loca
   page,
 }) => {
   await page.goto(stockPath);
-  await expect(
-    page.getByRole("radio", { name: "Mainnet spot purchase" }),
-  ).toBeChecked();
-  await expect(
-    page.getByRole("radio", { name: "Paper practice" }),
-  ).toBeVisible();
+  await expect(page.getByText("Mainnet · spot purchase").first()).toBeVisible();
+  await expect(page.getByRole("radio")).toHaveCount(0);
   // M9 compliance gate: this server trusts no proxy, so the location is unknown and mainnet
   // purchases are honestly turned off (fail closed): no quote button, nothing quoted.
   await expect(

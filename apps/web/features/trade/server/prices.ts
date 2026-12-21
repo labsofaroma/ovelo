@@ -6,9 +6,9 @@ import { fixedFromNumber } from "../../shared/fixed";
 import { pricesResponseSchema, type PricesResponse } from "../prices-schema";
 
 /**
- * Fresh token prices for paper practice (GET /api/v1/prices?mints=…). Paper fills require a price
- * observed within two minutes (lib/sdk/paper), which a cached page snapshot cannot promise. Each
- * price carries its source and observation time; a missing price is omitted, never invented.
+ * Fresh token prices, for GET /api/v1/prices?mints=… and for valuing a trade against the caps
+ * (features/caps/server/notional.ts). Each price carries its source and observation time; a
+ * missing price is omitted, never invented.
  */
 export const pricesQuerySchema = z
   .string()

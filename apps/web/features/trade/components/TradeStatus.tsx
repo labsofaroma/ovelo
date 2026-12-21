@@ -72,7 +72,7 @@ export function TradeStatus({
     );
   if (state.step === "done") {
     const tone =
-      state.outcome === "confirmed" || state.outcome === "paper"
+      state.outcome === "confirmed"
         ? "up"
         : state.outcome === "failed"
           ? "down"
@@ -84,8 +84,6 @@ export function TradeStatus({
         "The transaction failed on chain; its asset changes were rolled back.",
       unknown:
         "Confirmation is unknown. This purchase may have completed: check your wallet activity before placing another order.",
-      paper:
-        "Paper order filled. This was practice: no transaction was created.",
     }[state.outcome];
     return (
       <div
@@ -93,7 +91,7 @@ export function TradeStatus({
         className="flex flex-col gap-3 rounded-tile border border-line bg-raised p-4 text-small leading-body text-ink"
       >
         <Badge tone={tone} className="w-fit">
-          {state.outcome === "paper" ? "Paper" : state.outcome}
+          {state.outcome}
         </Badge>
         <p>{text}</p>
         <Signatures signatures={state.record?.signatures ?? []} />

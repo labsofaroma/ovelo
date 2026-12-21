@@ -8,24 +8,20 @@ import { TermsGate } from "./TermsGate";
 
 /**
  * Wraps a mainnet "Get quote" control (M9, Phase A). Order, the same as the server's
- * (features/beta/server/gate.ts): location (blocked → honest notice, browse and paper stay
+ * (features/beta/server/gate.ts): location (blocked → honest notice, browsing stays
  * available) → private-beta access (no access → BetaGate) → terms (not accepted → TermsGate) →
  * the children. The server enforces the same gates on every quote; this only shows the state
  * before the user asks.
  */
 export function TradeComplianceGate({
-  live,
   signer,
   children,
 }: {
-  /** False for paper practice: no transaction, so no gate. */
-  live: boolean;
   signer: Signer | null;
   children: ReactNode;
 }) {
-  const status = useComplianceStatus(signer?.address ?? null, live);
-  const beta = useBetaStatus(signer?.address ?? null, live);
-  if (!live) return <>{children}</>;
+  const status = useComplianceStatus(signer?.address ?? null);
+  const beta = useBetaStatus(signer?.address ?? null);
   if (status.isPending || beta.isPending)
     return (
       <p role="status" className="mt-4 text-small text-muted">

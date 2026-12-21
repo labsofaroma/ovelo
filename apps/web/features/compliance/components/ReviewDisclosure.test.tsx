@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ReviewPanel } from "../../trade/components/ReviewPanel";
-import type { AnyQuote, LiveQuote } from "../../trade/flow";
+import type { LiveQuote } from "../../trade/flow";
 import { disclosureLines, DISCLOSURE_VERSION } from "../disclosures";
 import { RiskDisclosure } from "./RiskDisclosure";
 
@@ -19,7 +19,6 @@ function liveQuote(
   basketId: string | null = null,
 ): LiveQuote {
   return {
-    channel: "live",
     requestId: "r1",
     authorization: "a",
     transactions: ["AA"],
@@ -64,7 +63,7 @@ function liveQuote(
   };
 }
 
-const renderReview = (quote: AnyQuote, expired = false) =>
+const renderReview = (quote: LiveQuote, expired = false) =>
   render(
     <ReviewPanel
       quote={quote}
@@ -134,24 +133,6 @@ describe("risk disclosure on every trade review", () => {
     expect(within(disclosure()).queryAllByRole("button")).toHaveLength(0);
     expect(disclosure().querySelector("details")).toBeNull();
     expect(disclosure().hidden).toBe(false);
-  });
-
-  it("paper practice (no transaction) has no disclosure", () => {
-    renderReview({
-      channel: "paper",
-      kind: "spot",
-      amountUsd: "10",
-      legs: [],
-      pricesObservedAt: null,
-      quotedAt: new Date(NOW).toISOString(),
-      expiresAt: NOW + 60_000,
-    });
-    expect(
-      screen.queryByRole("region", { name: "Risk disclosure" }),
-    ).toBeNull();
-    expect(
-      screen.getByRole("button", { name: "Place paper order" }),
-    ).toBeTruthy();
   });
 
   it("the devnet recurring surface says test tokens only and none of the mainnet lines", () => {

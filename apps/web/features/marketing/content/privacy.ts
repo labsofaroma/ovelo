@@ -8,9 +8,9 @@ import type { LegalDocument } from "../schema";
 export const privacyDocument = {
   title: "Privacy policy",
   description:
-    "How Ovelo handles local paper accounts, wallet information and optional analytics.",
+    "How Ovelo handles local data, wallet information and optional analytics.",
   introduction:
-    "A clear view of the information used when you explore, practise and trade with Ovelo.",
+    "A clear view of the information used when you explore and trade with Ovelo.",
   updated: "2026-12-21",
   sections: [
     {
@@ -20,9 +20,9 @@ export const privacyDocument = {
       ],
     },
     {
-      heading: "Paper activity stays on your device",
+      heading: "Your watchlist stays on your device",
       paragraphs: [
-        "Your virtual account, orders, recurring paper plans and watchlist are saved in browser storage or the mobile app’s local storage. They are not automatically synchronised between devices. You can reset your paper account in Settings or remove the app’s local data. Clearing browser data also removes locally saved activity.",
+        "Your watchlist and basket drafts are saved in browser storage. They are not automatically synchronised between devices. Clearing browser data removes them.",
       ],
     },
     {
@@ -43,7 +43,7 @@ export const privacyDocument = {
       id: "cookies",
       heading: "Cookies, local storage and analytics",
       paragraphs: [
-        "Essential storage supports paper activity, preferences and sign-in. Wallet and sign-in providers may use storage necessary for the features you request. Optional Ovelo usage analytics are disabled unless the deployment configures them and you select Allow analytics. When enabled, Plausible receives page categories and basic request information; Ovelo excludes wallet addresses, transaction payloads, query parameters and form values from analytics events.",
+        "Essential storage supports your watchlist, preferences and sign-in. Wallet and sign-in providers may use storage necessary for the features you request. Optional Ovelo usage analytics are disabled unless the deployment configures them and you select Allow analytics. When enabled, Plausible receives page categories and basic request information; Ovelo excludes wallet addresses, transaction payloads, query parameters and form values from analytics events.",
         "Use Privacy choices at the bottom of any page to decline or withdraw optional analytics. Your preference is kept on this device. We do not load advertising trackers in this implementation.",
       ],
     },
@@ -57,7 +57,7 @@ export const privacyDocument = {
     {
       heading: "Your choices",
       paragraphs: [
-        "You can use paper mode without connecting a wallet, disconnect your wallet, decline analytics and remove locally saved data. For access, correction or deletion questions about information handled by the deployment operator, contact the maintainers. Rights and available remedies depend on your location and the applicable law; external providers handle requests about information they control.",
+        "You can browse without connecting a wallet, disconnect your wallet, decline analytics and remove locally saved data. For access, correction or deletion questions about information handled by the deployment operator, contact the maintainers. Rights and available remedies depend on your location and the applicable law; external providers handle requests about information they control.",
       ],
     },
   ],

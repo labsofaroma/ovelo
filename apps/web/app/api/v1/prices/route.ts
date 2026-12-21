@@ -4,7 +4,7 @@ import { errorResponse, parseValue } from "@/server/http";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-/** GET /api/v1/prices?mints=a,b: fresh observed token prices for paper practice (read-only). */
+/** GET /api/v1/prices?mints=a,b: fresh observed token prices (read-only). */
 export async function GET(request: Request): Promise<Response> {
   try {
     const mints = parseValue(

@@ -81,7 +81,6 @@ export const Notices = () => (
     <Row label="Network badges">
       <NetworkBadge kind="mainnet-spot" />
       <NetworkBadge kind="devnet-test" />
-      <NetworkBadge kind="paper" />
     </Row>
     <Callout title="Heads up">Information note.</Callout>
     <Callout tone="warning" title="Thin liquidity">

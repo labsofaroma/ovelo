@@ -146,14 +146,6 @@ function StockBody({
               target={{
                 kind: "spot",
                 mint: row.mint,
-                legs: [
-                  {
-                    mint: row.mint,
-                    symbol: row.symbol,
-                    name: row.name,
-                    weightBps: 10_000,
-                  },
-                ],
               }}
             />
           ) : (

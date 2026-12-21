@@ -60,11 +60,6 @@ test.describe("blocked country (US)", () => {
     await expect(ticket.getByRole("button", { name: "Get quote" })).toHaveCount(
       0,
     );
-    // Paper practice stays available.
-    await ticket.getByRole("radio", { name: "Paper practice" }).check();
-    await expect(
-      ticket.getByRole("button", { name: "Get quote" }),
-    ).toBeVisible();
 
     const quote = await request.post("/api/v1/trade/quote", {
       data: quoteBody,

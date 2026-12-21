@@ -40,7 +40,7 @@ function renderGate(s: Signer | null) {
   });
   return render(
     <QueryClientProvider client={client}>
-      <TradeComplianceGate live signer={s}>
+      <TradeComplianceGate signer={s}>
         <button type="button">Get quote</button>
       </TradeComplianceGate>
     </QueryClientProvider>,

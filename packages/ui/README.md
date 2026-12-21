@@ -54,7 +54,7 @@ components            only utilities and tokens, never a raw hex value
 
 Ovelo is dark only and takes its look from the landing page: near-black surfaces (`bg`, `surface`, `raised`, `raised-2`, `pill`), silver ink and accent, soft up/down/warning colors, Manrope display (`font-display`) over Inter body (`font-sans`), 20px wide cards (`rounded-panel`) and 44px hero cards (`rounded-hero`), pill buttons. Decorative tokens (`--ovelo-gradient-silver`, `--ovelo-glow-*`, `--ovelo-grain`, `--ovelo-pill-border`) back the `text-silver`, `text-warm`, `bg-glow-*`, `bg-grain`, `border-pill`, `bg-panel-gradient` and `edge-highlight` utilities. `text-silver` is for text of 24px or more only (its darkest stop is tested at 3:1).
 
-Layout building blocks live in `src/layout`: `Section` (full-width card, optional `hero`), `Stack`, `GradientHeading`, `Glow`, `Grain`, `StatTile`, `SourceStamp` (source + time, stale and unavailable states), `NetworkBadge` (mainnet spot, devnet test, paper: fixed copy), `Callout`, `EmptyState`, `Sidebar`/`SidebarGroup`/`SidebarLink`, `MobileTabBar` and `StickyActionBar`.
+Layout building blocks live in `src/layout`: `Section` (full-width card, optional `hero`), `Stack`, `GradientHeading`, `Glow`, `Grain`, `StatTile`, `SourceStamp` (source + time, stale and unavailable states), `NetworkBadge` (mainnet spot, devnet test: fixed copy), `Callout`, `EmptyState`, `Sidebar`/`SidebarGroup`/`SidebarLink`, `MobileTabBar` and `StickyActionBar`.
 
 ## Tailwind
 

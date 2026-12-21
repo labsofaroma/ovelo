@@ -1,5 +1,4 @@
 import type { z } from "zod";
-import { pricesResponseSchema } from "./prices-schema";
 import {
   quoteResponseSchema,
   tradeRecordSchema,
@@ -66,6 +65,4 @@ export const tradeApi = {
     call("/api/v1/trade/submit", tradeRecordSchema, json(body)),
   status: (id: string) =>
     call(`/api/v1/trade/${encodeURIComponent(id)}`, tradeRecordSchema),
-  prices: (mints: readonly string[]) =>
-    call(`/api/v1/prices?mints=${mints.join(",")}`, pricesResponseSchema),
 };

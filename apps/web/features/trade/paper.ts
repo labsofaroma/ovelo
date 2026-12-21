@@ -5,7 +5,16 @@ import { executePaperBasket } from "@/lib/sdk/paper/basket";
 import { executePaperOrder } from "@/lib/sdk/paper/orders";
 import type { PaperAccount } from "@/lib/sdk/paper/types";
 import type { PricesResponse } from "./prices-schema";
-import type { PaperQuote } from "./flow";
+
+export type PaperQuote = {
+  channel: "paper";
+  kind: "spot" | "basket";
+  amountUsd: string;
+  legs: { symbol: string; priceUsd: string; quantity: string }[];
+  pricesObservedAt: string | null;
+  quotedAt: string;
+  expiresAt: number;
+};
 
 /**
  * Paper practice (PRODUCT.md: labelled as practice, never a real transaction). Uses lib/sdk/paper

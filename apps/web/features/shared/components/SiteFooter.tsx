@@ -26,7 +26,7 @@ export function SiteFooter() {
               and may be delayed, stale or unavailable. Tokenized stocks carry
               market, liquidity, issuer and network risk. Nothing here is
               investment advice. Purchases are mainnet spot purchases signed in
-              your own wallet; paper practice moves no funds.
+              your own wallet.
             </p>
           </div>
           <nav aria-label="Legal" className="border-t border-line pt-3">

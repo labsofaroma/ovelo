@@ -7,7 +7,7 @@ import { TradeTicket } from "./TradeTicket";
 
 /**
  * The only client entry point for trading on a server-rendered page. Props are plain data (the
- * target and its legs from the server snapshot); the wallet stack loads on demand inside.
+ * target from the server snapshot); the wallet stack loads on demand inside.
  */
 export function TradeIsland({
   target,

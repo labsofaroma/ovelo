@@ -1,7 +1,7 @@
 import type { QuoteResponse, TradeRecordView } from "./schema";
 
 /**
- * The trade state machine shared by stock, basket and paper trading (REWRITE-PLAN §5.3):
+ * The trade state machine shared by stock and basket trading (REWRITE-PLAN §5.3):
  *
  *   idle → quoting → review → signing → submitting → confirming → done
  *                       ↘ expired (re-quote)          ↘ (recovery after refresh)
@@ -11,47 +11,33 @@ import type { QuoteResponse, TradeRecordView } from "./schema";
  * `now < expiresAt`; the clock is checked again at the moment of signing, not just at render.
  */
 
-export type PaperQuote = {
-  channel: "paper";
-  kind: "spot" | "basket";
-  /** USD spent, as typed (paper practice is never signed or sent). */
-  amountUsd: string;
-  legs: { symbol: string; priceUsd: string; quantity: string }[];
-  pricesObservedAt: string | null;
-  quotedAt: string;
-  expiresAt: number;
-};
-
-/** `channel`, not `mode`: a live quote's `mode` is single vs bundle. */
-export type LiveQuote = QuoteResponse & { channel: "live" };
-export type AnyQuote = LiveQuote | PaperQuote;
+export type LiveQuote = QuoteResponse;
 
 export type FlowError = { code: string; message: string };
 
 export type FlowState =
   | { step: "idle" }
   | { step: "quoting" }
-  | { step: "review"; quote: AnyQuote }
-  | { step: "expired"; quote: AnyQuote }
+  | { step: "review"; quote: LiveQuote }
+  | { step: "expired"; quote: LiveQuote }
   | { step: "signing"; quote: LiveQuote }
   | { step: "submitting"; quote: LiveQuote }
   | { step: "confirming"; tradeId: string; record: TradeRecordView | null }
   | {
       step: "done";
-      outcome: "confirmed" | "failed" | "unknown" | "paper";
+      outcome: "confirmed" | "failed" | "unknown";
       record: TradeRecordView | null;
     }
-  | { step: "error"; error: FlowError; quote: AnyQuote | null };
+  | { step: "error"; error: FlowError; quote: LiveQuote | null };
 
 export type FlowEvent =
   | { type: "QUOTE" }
-  | { type: "QUOTED"; quote: AnyQuote }
+  | { type: "QUOTED"; quote: LiveQuote }
   | { type: "TICK"; now: number }
   | { type: "SIGN"; now: number }
   | { type: "SIGNED" }
   | { type: "SUBMITTED"; record: TradeRecordView }
   | { type: "STATUS"; record: TradeRecordView }
-  | { type: "PAPER_FILLED" }
   | { type: "RECOVER"; tradeId: string }
   | { type: "FAIL"; error: FlowError }
   | { type: "UNTRACKED" }
@@ -91,7 +77,6 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
       if (state.step !== "review") return state;
       if (event.now >= state.quote.expiresAt)
         return { step: "expired", quote: state.quote };
-      if (state.quote.channel === "paper") return state;
       return { step: "signing", quote: state.quote };
     case "SIGNED":
       return state.step === "signing"
@@ -102,10 +87,6 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
     case "STATUS":
       return state.step === "confirming" && state.tradeId === event.record.id
         ? settle(event.record)
-        : state;
-    case "PAPER_FILLED":
-      return state.step === "review" && state.quote.channel === "paper"
-        ? { step: "done", outcome: "paper", record: null }
         : state;
     case "RECOVER":
       return state.step === "idle"
@@ -141,12 +122,8 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
 }
 
 /** Seconds since the quote (as-of age) and until expiry, for the review screen. */
-export function quotedAtOf(quote: AnyQuote): string {
-  return quote.channel === "live" ? quote.quote.quotedAt : quote.quotedAt;
-}
-
-export function quoteClock(quote: AnyQuote, now: number) {
-  const quotedAt = Date.parse(quotedAtOf(quote));
+export function quoteClock(quote: LiveQuote, now: number) {
+  const quotedAt = Date.parse(quote.quote.quotedAt);
   return {
     ageSeconds: Math.max(0, Math.floor((now - quotedAt) / 1000)),
     remainingSeconds: Math.max(0, Math.ceil((quote.expiresAt - now) / 1000)),

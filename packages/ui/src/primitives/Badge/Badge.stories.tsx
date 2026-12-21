@@ -5,7 +5,7 @@ export default { title: "Primitives/Badge" };
 
 export const Default = () => (
   <Row label="Tones (labels name the network or mode, never color alone)">
-    <Badge>Paper practice</Badge>
+    <Badge>Pending</Badge>
     <Badge tone="accent">Mainnet spot</Badge>
     <Badge tone="warning">Devnet test</Badge>
     <Badge tone="up">Filled</Badge>
@@ -15,7 +15,7 @@ export const Default = () => (
 export const LightAndDark = () => (
   <Themes>
     <Row label="Tones">
-      <Badge>Paper practice</Badge>
+      <Badge>Pending</Badge>
       <Badge tone="accent">Mainnet spot</Badge>
       <Badge tone="warning">Devnet test</Badge>
       <Badge tone="up">Filled</Badge>

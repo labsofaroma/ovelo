@@ -21,7 +21,7 @@ import { productionRules } from "./platform";
 type Env = Record<string, string | undefined>;
 
 export const FIXED_CONNECT_SOURCES = [
-  // Jupiter (prices for paper practice go through our API; listed for the wallet stack's use).
+  // Jupiter (our own requests go through the server; listed for the wallet stack's use).
   "https://api.jup.ag",
   "https://lite-api.jup.ag",
   // Pyth Hermes reference prices.

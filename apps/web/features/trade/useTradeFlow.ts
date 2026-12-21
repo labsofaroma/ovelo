@@ -1,35 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer } from "react";
 import { useSigner } from "../wallet/context";
-import { tradeApi } from "./api";
 import {
   flowReducer,
   initialFlow,
   PENDING_TRADE_KEY,
   type FlowError,
 } from "./flow";
-import {
-  buildPaperQuote,
-  fillPaper,
-  loadPaperAccount,
-  PAPER_KEY,
-  type PaperLeg,
-} from "./paper";
 import { useFunnelEvents } from "../onboarding/useFunnelEvents";
 import { useQuoteMutation, useSubmitMutation, useTradeStatus } from "./queries";
 import type { QuoteRequestBody } from "./schema";
 
 /**
- * One client state machine for stock, basket and paper trading (see flow.ts). Live orders: quote →
+ * One client state machine for stock and basket trading (see flow.ts): quote →
  * review (with a live expiry clock) → the wallet signs the exact unsigned bytes → submit →
  * confirmation polling. The in-flight trade id is kept in sessionStorage so a refresh resumes
- * tracking instead of inviting a duplicate order. Paper orders never build a transaction.
+ * tracking instead of inviting a duplicate order.
  */
 
 export type TradeTarget =
-  | { kind: "spot"; mint: string; legs: PaperLeg[] }
-  | { kind: "basket"; basketId: string; legs: PaperLeg[] };
+  { kind: "spot"; mint: string } | { kind: "basket"; basketId: string };
 
 const toError = (error: unknown): FlowError => {
   const e = error as { code?: unknown; message?: unknown };
@@ -55,10 +46,6 @@ export function useTradeFlow(target: TradeTarget) {
   const signer = useSigner();
   const quoteMutation = useQuoteMutation();
   const submitMutation = useSubmitMutation();
-  const lastPaper = useRef<{
-    amountUsd: string;
-    prices: Awaited<ReturnType<typeof tradeApi.prices>>;
-  } | null>(null);
 
   // Recovery after refresh.
   useEffect(() => {
@@ -97,28 +84,12 @@ export function useTradeFlow(target: TradeTarget) {
 
   const quote = useCallback(
     async (input: {
-      channel: "live" | "paper";
       amount: string;
       inputMint: string;
       slippageBps?: number;
     }) => {
       dispatch({ type: "QUOTE" });
       try {
-        if (input.channel === "paper") {
-          const prices = await tradeApi.prices(target.legs.map((l) => l.mint));
-          lastPaper.current = { amountUsd: input.amount, prices };
-          dispatch({
-            type: "QUOTED",
-            quote: buildPaperQuote(
-              target.kind,
-              target.legs,
-              input.amount,
-              prices,
-              Date.now(),
-            ),
-          });
-          return;
-        }
         if (!signer)
           throw {
             code: "WALLET_REQUIRED",
@@ -136,7 +107,7 @@ export function useTradeFlow(target: TradeTarget) {
           supportedTransactionVersions: signer.supportedTransactionVersions,
         };
         const response = await quoteMutation.mutateAsync(body);
-        dispatch({ type: "QUOTED", quote: { ...response, channel: "live" } });
+        dispatch({ type: "QUOTED", quote: response });
       } catch (error) {
         dispatch({ type: "FAIL", error: toError(error) });
       }
@@ -147,36 +118,6 @@ export function useTradeFlow(target: TradeTarget) {
   const sign = useCallback(async () => {
     if (state.step !== "review") return;
     const quote = state.quote;
-    if (quote.channel === "paper") {
-      try {
-        const paper = lastPaper.current;
-        if (!paper) throw new Error("Request a new paper quote.");
-        if (Date.now() >= quote.expiresAt) {
-          dispatch({ type: "TICK", now: Date.now() });
-          return;
-        }
-        const storage = (() => {
-          try {
-            return window.localStorage;
-          } catch {
-            return null;
-          }
-        })();
-        const next = fillPaper(
-          loadPaperAccount(storage),
-          target.kind,
-          target.legs,
-          paper.amountUsd,
-          paper.prices,
-          new Date().toISOString(),
-        );
-        storage?.setItem(PAPER_KEY, JSON.stringify(next));
-        dispatch({ type: "PAPER_FILLED" });
-      } catch (error) {
-        dispatch({ type: "FAIL", error: toError(error) });
-      }
-      return;
-    }
     const now = Date.now();
     dispatch({ type: "SIGN", now });
     if (now >= quote.expiresAt) return;
@@ -197,7 +138,7 @@ export function useTradeFlow(target: TradeTarget) {
     } catch (error) {
       dispatch({ type: "FAIL", error: toError(error) });
     }
-  }, [signer, state, submitMutation, target]);
+  }, [signer, state, submitMutation]);
 
   const cancel = useCallback(() => dispatch({ type: "CANCEL" }), []);
   return { state, quote, sign, cancel, signerConnected: Boolean(signer) };

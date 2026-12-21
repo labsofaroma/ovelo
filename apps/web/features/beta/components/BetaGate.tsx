@@ -30,8 +30,8 @@ export function BetaGate({ signer }: { signer: Signer }) {
       <p className="mt-1.5 leading-body text-muted">
         Ovelo is in a private beta with small limits. To buy with this wallet,
         enter the invite code you were given. Your wallet signs a message to
-        link the invite to it; the signature does not move funds. Browsing,
-        research and paper practice stay open to everyone.
+        link the invite to it; the signature does not move funds. Browsing and
+        research stay open to everyone.
       </p>
       {signer.signMessage ? (
         <form className="mt-4 grid gap-3" onSubmit={submit}>

@@ -18,7 +18,7 @@ export function JurisdictionNotice({
       <p className="mt-1.5 leading-body text-muted">
         {jurisdiction === "unknown"
           ? "Your location could not be confirmed, so mainnet purchases are turned off. Nothing will be quoted or sent."
-          : "Mainnet purchases are not offered in your location. You can still browse market information and use paper practice."}
+          : "Mainnet purchases are not offered in your location. You can still browse market information."}
       </p>
       <p className="mt-2 text-caption text-muted">
         This check uses your network location only. It is not identity

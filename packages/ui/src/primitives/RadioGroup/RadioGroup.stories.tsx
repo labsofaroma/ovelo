@@ -4,9 +4,9 @@ import { RadioGroup, RadioGroupItem } from "./RadioGroup";
 export default { title: "Primitives/RadioGroup" };
 
 const Sample = () => (
-  <RadioGroup aria-label="Practice mode" defaultValue="paper">
+  <RadioGroup aria-label="Order type" defaultValue="curated">
     <RadioGroupItem value="mainnet" label="Mainnet spot" />
-    <RadioGroupItem value="paper" label="Paper practice" />
+    <RadioGroupItem value="curated" label="Curated basket" />
     <RadioGroupItem value="devnet" label="Devnet recurring" disabled />
   </RadioGroup>
 );

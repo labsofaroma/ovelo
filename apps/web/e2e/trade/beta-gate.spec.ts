@@ -96,9 +96,6 @@ test("no access: refused by the API, redeem step in the ticket, Action disabled,
   await expect(ticket.getByRole("button", { name: "Get quote" })).toHaveCount(
     0,
   );
-  // Paper practice stays open.
-  await ticket.getByRole("radio", { name: "Paper practice" }).check();
-  await expect(ticket.getByRole("button", { name: "Get quote" })).toBeVisible();
 });
 
 for (const theme of THEMES)

@@ -48,11 +48,6 @@ export default function SettingsPage() {
     //   title: "Devnet recurring test",
     //   body: "Recurring plans on Solana devnet with test tokens of no value. Not mainnet investing.",
     // },
-    {
-      kind: "paper",
-      title: "Paper practice",
-      body: "Simulated orders kept in this browser. No transaction, no funds.",
-    },
   ];
   return (
     <main id="main-content" className={pageContainer}>

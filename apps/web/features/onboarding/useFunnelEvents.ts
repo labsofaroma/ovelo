@@ -11,8 +11,7 @@ export function useFunnelEvents(
 ): void {
   const reported = useRef<string | null>(null);
   useEffect(() => {
-    if (state.step === "review" && state.quote.channel === "live")
-      firstQuote(target);
+    if (state.step === "review") firstQuote(target);
     if (
       state.step === "done" &&
       state.outcome === "confirmed" &&

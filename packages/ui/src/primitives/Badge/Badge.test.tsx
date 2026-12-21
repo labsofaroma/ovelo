@@ -13,7 +13,7 @@ describe("Badge", () => {
           Devnet only
         </Badge>
         <Badge tone="up">Mainnet</Badge>
-        <Badge>Paper</Badge>
+        <Badge>Pending</Badge>
       </div>,
     );
     expect(screen.getByText("Devnet only")).toHaveAttribute(

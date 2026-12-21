@@ -55,11 +55,7 @@ for (const theme of THEMES)
     await useTheme(page, theme);
     await page.goto("/settings");
     await expectPageBasics(page, theme);
-    for (const mode of [
-      "Mainnet spot purchase",
-      "Devnet recurring test",
-      "Paper practice",
-    ])
+    for (const mode of ["Mainnet spot purchase", "Devnet recurring test"])
       await expect(page.getByText(mode, { exact: true })).toBeVisible();
     await expect(page.getByText(/No wallet connected/)).toBeVisible();
     await expectNoAxeViolations(page);

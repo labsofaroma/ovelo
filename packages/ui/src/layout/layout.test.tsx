@@ -93,7 +93,6 @@ describe("NetworkBadge", () => {
   it.each([
     ["mainnet-spot", "Mainnet · spot purchase"],
     ["devnet-test", "Devnet · test tokens only"],
-    ["paper", "Paper · practice, no real funds"],
   ] as const)("labels %s with fixed copy", (kind, text) => {
     render(<NetworkBadge kind={kind} />);
     expect(screen.getByText(text)).toBeInTheDocument();

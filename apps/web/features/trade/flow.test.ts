@@ -7,27 +7,16 @@ import {
   type FlowEvent,
   type FlowState,
   type LiveQuote,
-  type PaperQuote,
 } from "./flow";
 import type { TradeRecordView } from "./schema";
 
 const NOW = 1_800_000_000_000;
 const live = (expiresAt = NOW + 60_000) =>
   ({
-    channel: "live",
     requestId: "r1",
     expiresAt,
     quote: { quotedAt: new Date(NOW).toISOString() },
   }) as unknown as LiveQuote;
-const paper = (): PaperQuote => ({
-  channel: "paper",
-  kind: "spot",
-  amountUsd: "10",
-  legs: [],
-  pricesObservedAt: null,
-  quotedAt: new Date(NOW).toISOString(),
-  expiresAt: NOW + 60_000,
-});
 const record = (
   status: TradeRecordView["status"],
   id = "r1",
@@ -145,15 +134,6 @@ describe("trade flow", () => {
       error: { code: "NOT_FOUND" },
     });
     expect(flowReducer(initialFlow, { type: "UNTRACKED" })).toBe(initialFlow);
-  });
-
-  it("paper mode never enters signing; it fills locally", () => {
-    const review = run([{ type: "QUOTE" }, { type: "QUOTED", quote: paper() }]);
-    expect(flowReducer(review, { type: "SIGN", now: NOW })).toBe(review);
-    expect(flowReducer(review, { type: "PAPER_FILLED" })).toMatchObject({
-      step: "done",
-      outcome: "paper",
-    });
   });
 
   it("errors keep the quote for context; a stray event in the wrong step is ignored", () => {

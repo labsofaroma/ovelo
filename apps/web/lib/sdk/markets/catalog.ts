@@ -199,7 +199,7 @@ export async function getMainnetMarkets(
       warnings.push(
         isRateLimited(error)
           ? JUPITER_RATE_LIMITED_WARNING
-          : "Some Jupiter prices and token metadata are unavailable. Unpriced assets cannot be traded in paper mode.",
+          : "Some Jupiter prices and token metadata are unavailable.",
       );
     }
   };
@@ -313,7 +313,7 @@ export async function getMainnetMarkets(
     const unpriced = assets.filter((asset) => asset.priceUsd === null).length;
     if (unpriced > 0)
       snapshotWarnings.push(
-        `${unpriced} issuer-listed assets have no observed token market price. Underlying reference quotes are shown separately where available and cannot fund paper trades.`,
+        `${unpriced} issuer-listed assets have no observed token market price. Underlying reference quotes are shown separately where available.`,
       );
     if (assets.some((asset) => asset.tradingHalted))
       snapshotWarnings.push(

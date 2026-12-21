@@ -18,8 +18,8 @@ async function buy(page: Page, path: string, amount: string) {
     has: page.getByRole("heading", { name: /^Buy / }),
   });
   await expect(
-    ticket.getByRole("radio", { name: "Mainnet spot purchase" }),
-  ).toBeChecked();
+    ticket.getByText("Mainnet · spot purchase").first(),
+  ).toBeVisible();
   await ticket.getByRole("button", { name: "Connect wallet" }).click();
   await expect(
     ticket.getByRole("button", { name: /Disconnect/ }),
@@ -164,26 +164,6 @@ test("rate limit: the trade bucket answers 429 with { code, message }", async ({
   expect(statuses.at(-1)).toBe(429);
 });
 
-test("paper trade end to end: practice order, no transaction, no wallet", async ({
-  page,
-}) => {
-  await page.goto(`/stock/${STOCK}`);
-  const ticket = page.locator("section", {
-    has: page.getByRole("heading", { name: /^Buy / }),
-  });
-  await ticket.getByRole("radio", { name: "Paper practice" }).check();
-  await ticket.getByLabel(/Amount/).fill("25");
-  await ticket.getByRole("button", { name: "Get quote" }).click();
-  const review = ticket.getByRole("region", {
-    name: /Review paper practice order/,
-  });
-  await expect(review).toBeVisible();
-  await review.getByRole("button", { name: "Place paper order" }).click();
-  await expect(
-    ticket.getByText(/Paper order filled\. This was practice/),
-  ).toBeVisible();
-});
-
 for (const theme of THEMES) {
   test(`new pages have zero axe violations (${theme})`, async ({ page }) => {
     await useTheme(page, theme);
@@ -197,11 +177,12 @@ for (const theme of THEMES) {
     const ticket = page.locator("section", {
       has: page.getByRole("heading", { name: /^Buy / }),
     });
-    await ticket.getByRole("radio", { name: "Paper practice" }).check();
-    await ticket.getByLabel(/Amount/).fill("10");
+    await ticket.getByRole("button", { name: "Connect wallet" }).click();
+    // The recorded stock order (e2e/fork/run.ts records a route for 1 USDC).
+    await ticket.getByLabel(/Amount/).fill("1");
     await ticket.getByRole("button", { name: "Get quote" }).click();
     await expect(
-      ticket.getByRole("region", { name: /Review paper/ }),
+      ticket.getByRole("region", { name: /Review mainnet spot purchase/ }),
     ).toBeVisible();
     await expectNoAxeViolations(page);
   });

@@ -1,12 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Signer } from "../../wallet/context";
 import { TradeComplianceGate } from "./TradeComplianceGate";
@@ -34,13 +28,13 @@ const status = (over: Record<string, unknown>) => ({
   ...over,
 });
 
-function renderGate(s: Signer | null, live = true) {
+function renderGate(s: Signer | null) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
     <QueryClientProvider client={client}>
-      <TradeComplianceGate live={live} signer={s}>
+      <TradeComplianceGate signer={s}>
         <button type="button">Get quote</button>
       </TradeComplianceGate>
     </QueryClientProvider>,
@@ -128,12 +122,5 @@ describe("TradeComplianceGate", () => {
     mockFetch(() => status({}));
     renderGate(signer(null));
     expect(await screen.findByText(/cannot sign messages/)).toBeTruthy();
-  });
-
-  it("paper practice is never gated (no request is made)", async () => {
-    const fetch = mockFetch(() => status({ trade: false }));
-    renderGate(null, false);
-    expect(screen.getByRole("button", { name: "Get quote" })).toBeTruthy();
-    await waitFor(() => expect(fetch).not.toHaveBeenCalled());
   });
 });

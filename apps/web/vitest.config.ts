@@ -44,7 +44,6 @@ export default defineConfig({
         "lib/sdk/markets/**/*.ts",
         "lib/sdk/research/**/*.ts",
         "lib/sdk/baskets/**/*.ts",
-        "lib/sdk/paper/**/*.ts",
         "lib/sdk/trade/**/*.ts",
         // M4 gate (REWRITE-PLAN §8): server infrastructure and feature server modules, 80%.
         "server/**/*.ts",

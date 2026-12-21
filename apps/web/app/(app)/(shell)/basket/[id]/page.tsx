@@ -159,12 +159,6 @@ function BasketBuy({
       target={{
         kind: "basket",
         basketId: basket.id,
-        legs: basket.members.map((m) => ({
-          mint: m.mint,
-          symbol: m.symbol,
-          name: byMint.get(m.mint)?.name ?? m.symbol,
-          weightBps: m.weightBps,
-        })),
       }}
     />
   );
