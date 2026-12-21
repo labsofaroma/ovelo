@@ -1,9 +1,28 @@
+import { Suspense } from "react";
 import { BrandLogo } from "../../shared/components/BrandLogo";
+import type { LandingResearch } from "../live";
+import { BasketPreview, ResearchPreview } from "./live/FeaturePreviews";
+import type { ChartsPromise, MarketPromise } from "./live/HeroCards";
+import { MarketBoard } from "./live/MarketBoard";
+import { MarketTape } from "./live/MarketTape";
+import styles from "./live/live.module.css";
 
-/** "Built with", "Research, build and automate" and the tools grid. Copy and product facts only. */
-export function LandingSections() {
+/** The price line, "Built with", the live market, how it works and the tools grid. */
+export function LandingSections({
+  market,
+  charts,
+  research,
+}: {
+  market: MarketPromise;
+  charts: ChartsPromise;
+  research: Promise<LandingResearch | null>;
+}) {
+  const waiting = <div className={styles.preview} aria-hidden="true" />;
   return (
     <>
+      <Suspense fallback={<div className={styles.tape} aria-hidden="true" />}>
+        <MarketTape market={market} />
+      </Suspense>
       <section className="lp-s74">
         <p className="lp-s75">Built with</p>
         <ul className="lp-logo-row lp-fade-up lp-s76" aria-label="Built with">
@@ -24,6 +43,22 @@ export function LandingSections() {
             Pyth
           </li>
         </ul>
+      </section>
+      <section className="lp-s78" id="live-market">
+        <h2 className="lp-section-title lp-fade-up lp-s80">
+          The market,
+          <br />
+          as it trades
+        </h2>
+        <p className="lp-s81">
+          Tokenized stocks trade on Solana day and night. Every figure here
+          comes from the market and moves when it does.
+        </p>
+        <Suspense
+          fallback={<div className={styles.boardWait} aria-hidden="true" />}
+        >
+          <MarketBoard market={market} charts={charts} />
+        </Suspense>
       </section>
       <section className="lp-s78" id="how-it-works">
         <span className="lp-s79">
@@ -48,25 +83,9 @@ export function LandingSections() {
         </p>
         <div className="lp-feature-grid lp-s82">
           <article>
-            <div className="lp-s83" aria-hidden="true">
-              <div className="lp-s84"></div>
-              <div className="lp-s85">
-                <span className="lp-s86">Overview</span>
-                <span className="lp-s87">Technicals</span>
-                <span className="lp-s87">Fundamentals</span>
-              </div>
-              <div className="lp-s88"></div>
-              <div className="lp-s89"></div>
-              <div className="lp-s90"></div>
-              <div className="lp-s91">
-                <div className="lp-s92">News</div>
-                <div className="lp-s93">Where available</div>
-              </div>
-              <div className="lp-s94">
-                <div className="lp-s92">Data status</div>
-                <div className="lp-s93">Stale stays visible</div>
-              </div>
-            </div>
+            <Suspense fallback={waiting}>
+              <ResearchPreview research={research} />
+            </Suspense>
             <h3 className="lp-s95">
               <svg
                 width={23}
@@ -91,9 +110,9 @@ export function LandingSections() {
             <div className="lp-s97" aria-hidden="true">
               <div className="lp-s98">
                 <span className="lp-s99"></span>
-                <span className="lp-s100">Paper fills</span>
-                <span className="lp-s101">Simulated</span>
-                <span className="lp-s102">virtual, no holdings</span>
+                <span className="lp-s100">Mainnet purchase</span>
+                <span className="lp-s101">You sign</span>
+                <span className="lp-s102">in your own wallet</span>
               </div>
               <div className="lp-s103">
                 <span className="lp-s104"></span>
@@ -123,35 +142,9 @@ export function LandingSections() {
             </p>
           </article>
           <article>
-            <div className="lp-s106" aria-hidden="true">
-              <div className="lp-s107"></div>
-              <span className="lp-s108">Sample allocation</span>
-              <div className="lp-s109"></div>
-              <div className="lp-s110"></div>
-              <div className="lp-s111"></div>
-              <div className="lp-s112"></div>
-              <div className="lp-s113"></div>
-              <span className="lp-s114">NVIDIA (NVDAx)</span>
-              <span className="lp-s115">Apple (AAPLx)</span>
-              <span className="lp-s116">Microsoft (MSFTx)</span>
-              <span className="lp-s117">Tesla (TSLAx)</span>
-              <span className="lp-s118">40%</span>
-              <span className="lp-s119">30%</span>
-              <span className="lp-s120">20%</span>
-              <span className="lp-s121">10%</span>
-              <div className="lp-s122">
-                <div className="lp-s123"></div>
-              </div>
-              <div className="lp-s124">
-                <div className="lp-s125"></div>
-              </div>
-              <div className="lp-s126">
-                <div className="lp-s127"></div>
-              </div>
-              <div className="lp-s128">
-                <div className="lp-s129"></div>
-              </div>
-            </div>
+            <Suspense fallback={waiting}>
+              <BasketPreview market={market} />
+            </Suspense>
             <h3 className="lp-s95">
               <svg
                 width={18}
@@ -183,8 +176,8 @@ export function LandingSections() {
           before you sign
         </h2>
         <p className="lp-s133">
-          Browse, build and practice first. Check every debit, minimum output
-          and fee when you are ready.
+          Browse and build first. Check every debit, minimum output and fee when
+          you are ready.
         </p>
         <div className="lp-tool-grid lp-s134">
           <article className="lp-tool-card lp-s135">
@@ -244,10 +237,10 @@ export function LandingSections() {
               <circle cx="31" cy="7" r="5"></circle>
               <path d="M10 19h9M10 27h16"></path>
             </svg>
-            <h3 className="lp-s137">Paper practice</h3>
+            <h3 className="lp-s137">Review before you sign</h3>
             <p className="lp-s138">
-              Practise with simulated paper fills on any stock&rsquo;s buy
-              ticket. Paper fills are not a forecast of real execution.
+              Every buy ticket shows the route, fees, price impact and minimum
+              received before your wallet is asked to sign.
             </p>
           </article>
         </div>

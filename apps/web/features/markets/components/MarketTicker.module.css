@@ -1,0 +1,54 @@
+.viewport {
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  animation: run var(--ticker-duration) linear infinite;
+}
+
+.track > * {
+  flex-shrink: 0;
+}
+
+/* Two identical copies: moving by exactly one of them loops without a jump. */
+@keyframes run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.paused .track,
+.viewport:active .track {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .viewport:hover .track {
+    animation-play-state: paused;
+  }
+}
+
+/* Keyboard focus: back to the start, so the browser can scroll any focused link into view. */
+.viewport:has(:focus-visible) .track {
+  animation: none;
+}
+
+/* Reduced motion: one still copy that scrolls by hand. */
+@media (prefers-reduced-motion: reduce) {
+  .viewport {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .track {
+    animation: none;
+  }
+
+  .copy,
+  .toggle {
+    display: none;
+  }
+}
