@@ -21,5 +21,12 @@ export const CHART_PROVIDERS = [
   },
 ] as const;
 
+/**
+ * DexScreener's chart for a thumbnail: an area line with the side toolbar, tabs and the visitor's
+ * saved chart settings off, so every row of a table draws the same way.
+ */
+export const thumbnailUrl = (mint: string): string =>
+  `${CHART_PROVIDERS[0].embedUrl(mint)}&tabs=0&loadChartSettings=0&chartLeftToolbar=0&chartDefaultOnMobile=1&chartTheme=dark&chartStyle=3&chartType=usd&interval=15`;
+
 export type ChartProvider = (typeof CHART_PROVIDERS)[number];
 export type ChartProviderId = ChartProvider["id"];

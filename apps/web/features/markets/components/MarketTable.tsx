@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import {
   AssetAvatar,
+  Skeleton,
   Table,
   TableBody,
   TableCaption,
@@ -11,13 +13,16 @@ import {
 } from "@ovelo/ui";
 import { LiveFeed } from "../../live/components/LiveFeed";
 import { LiveChange, LiveCompact } from "../../live/components/LiveFigures";
+import { BrandLogo } from "../../shared/components/BrandLogo";
 import { NextAvatarImage } from "../../shared/components/NextAvatarImage";
 import { formatObservedAt } from "../../shared/freshness";
 import { routes } from "../../shared/routes";
+import { getMintsWithoutPool } from "../../stock/pools";
 import { WatchToggle } from "../../watchlist/components/WatchToggle";
 import type { MarketRow } from "../schema";
 import { CatalogSourceBadge } from "./CatalogSourceBadge";
 import { PriceCell } from "./PriceCell";
+import { RowChart } from "./RowChart";
 
 export interface MarketTableProps {
   rows: readonly MarketRow[];
@@ -25,6 +30,21 @@ export interface MarketTableProps {
   caption: string;
   /** Hide the watch column (e.g. a compact table on another page). */
   watchable?: boolean;
+}
+
+/** Streams in after the table: the pool lookup never delays the listings. */
+async function ChartCell({
+  row,
+  withoutPool,
+}: {
+  row: MarketRow;
+  withoutPool: Promise<ReadonlySet<string>>;
+}) {
+  return (await withoutPool).has(row.mint) ? (
+    <span className="text-caption text-muted">No pool to chart</span>
+  ) : (
+    <RowChart mint={row.mint} symbol={row.symbol} />
+  );
 }
 
 /**
@@ -37,6 +57,7 @@ export function MarketTable({
   caption,
   watchable = true,
 }: MarketTableProps) {
+  const withoutPool = getMintsWithoutPool(rows.map((row) => row.mint));
   return (
     <div className="overflow-hidden rounded-tile border border-line">
       <LiveFeed mints={rows.map((row) => row.mint)} />
@@ -45,10 +66,21 @@ export function MarketTable({
           {caption} Snapshot {formatObservedAt(asOf) ?? "time unavailable"}.
           Figures are token-market observations; a missing value means it was
           not observed.
+          <span className="max-xl:hidden">
+            {" "}
+            Charts are by DexScreener, a third party, and cover the token’s
+            Solana pools.
+          </span>
         </TableCaption>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead scope="col">Asset</TableHead>
+            <TableHead scope="col" className="px-1 max-xl:hidden">
+              <span className="inline-flex items-center gap-1.5">
+                Chart
+                <BrandLogo brand="dexscreener" size={12} />
+              </span>
+            </TableHead>
             <TableHead scope="col" className="text-right">
               Token price
             </TableHead>
@@ -61,11 +93,11 @@ export function MarketTable({
             <TableHead scope="col" className="text-right max-lg:hidden">
               Market cap
             </TableHead>
-            <TableHead scope="col" className="max-lg:hidden">
+            <TableHead scope="col" className="px-2 max-lg:hidden">
               Catalog
             </TableHead>
             {watchable ? (
-              <TableHead scope="col">
+              <TableHead scope="col" className="pl-0">
                 <span className="sr-only">Watchlist</span>
               </TableHead>
             ) : null}
@@ -74,7 +106,7 @@ export function MarketTable({
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.mint}>
-              <TableCell className="relative py-2.5">
+              <TableCell className="relative py-2.5 pr-2">
                 <span className="flex items-center gap-3">
                   <AssetAvatar
                     asset={{
@@ -93,11 +125,19 @@ export function MarketTable({
                     >
                       {row.symbol}
                     </Link>
-                    <span className="truncate text-caption text-muted">
+                    <span
+                      title={row.name}
+                      className="max-w-36 truncate text-caption text-muted 2xl:max-w-56"
+                    >
                       {row.name}
                     </span>
                   </span>
                 </span>
+              </TableCell>
+              <TableCell className="w-42 px-1 py-2 max-xl:hidden">
+                <Suspense fallback={<Skeleton className="h-14 w-40" />}>
+                  <ChartCell row={row} withoutPool={withoutPool} />
+                </Suspense>
               </TableCell>
               <TableCell className="text-right">
                 <PriceCell row={row} />
@@ -111,11 +151,11 @@ export function MarketTable({
               <TableCell className="text-right text-muted max-lg:hidden">
                 <LiveCompact row={row} field="marketCap" />
               </TableCell>
-              <TableCell className="max-lg:hidden">
+              <TableCell className="px-2 max-lg:hidden">
                 <CatalogSourceBadge row={row} />
               </TableCell>
               {watchable ? (
-                <TableCell className="w-14 py-1 text-right">
+                <TableCell className="w-14 py-1 pl-0 text-right">
                   <WatchToggle mint={row.mint} symbol={row.symbol} />
                 </TableCell>
               ) : null}

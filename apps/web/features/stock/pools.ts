@@ -39,3 +39,54 @@ export async function getHasPool(mint: string): Promise<boolean | null> {
     return null;
   }
 }
+
+/** DexScreener's limit of addresses per request. */
+const BATCH = 30;
+
+const batchSchema = z.array(
+  z.object({ baseToken: z.object({ address: z.string().min(1) }) }),
+);
+
+/** Uncached: the mints of one batch that DexScreener lists no Solana pool for. Throws on failure. */
+async function fetchWithoutPool(mints: readonly string[]): Promise<string[]> {
+  const response = await fetch(
+    `https://api.dexscreener.com/tokens/v1/solana/${mints.map(encodeURIComponent).join(",")}`,
+    { signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" },
+  );
+  if (!response.ok) throw new Error(`DexScreener HTTP ${response.status}`);
+  const pooled = new Set(
+    batchSchema.parse(await response.json()).map((p) => p.baseToken.address),
+  );
+  return mints.filter((mint) => !pooled.has(mint));
+}
+
+/**
+ * The mints known to have no pool to chart, for a table of listings. A batch that could not be
+ * checked adds nothing (and is never cached), so its rows keep their live chart.
+ */
+export async function getMintsWithoutPool(
+  mints: readonly string[],
+): Promise<ReadonlySet<string>> {
+  if (upstreamOutageSimulated()) return new Set();
+  // Sorted, so the same listings in another order share the cache entry.
+  const sorted = [...new Set(mints)].sort();
+  const batches = Array.from(
+    { length: Math.ceil(sorted.length / BATCH) },
+    (_, i) => sorted.slice(i * BATCH, (i + 1) * BATCH),
+  );
+  const missing = await Promise.all(
+    batches.map(async (batch) => {
+      try {
+        return await unstable_cache(
+          () => fetchWithoutPool(batch),
+          ["v1-mints-without-pool", "1", ...batch],
+          { revalidate: POOLS_REVALIDATE_SECONDS },
+        )();
+      } catch (error) {
+        logger.warn({ err: error, mints: batch.length }, "pool lookup failed");
+        return [];
+      }
+    }),
+  );
+  return new Set(missing.flat());
+}

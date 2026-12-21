@@ -74,7 +74,8 @@ test("every price on markets carries a source and a time", async ({ page }) => {
   await expect(page.locator("caption")).toContainText(
     /Snapshot \d{1,2} \w+ \d{4}/,
   );
-  const firstPriceCell = page.locator("tbody tr").first().locator("td").nth(1);
+  // Asset, chart, price.
+  const firstPriceCell = page.locator("tbody tr").first().locator("td").nth(2);
   await expect(firstPriceCell).toContainText(/Jupiter|issuer|No token price/);
 });
 
