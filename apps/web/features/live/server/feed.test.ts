@@ -98,6 +98,17 @@ describe("live observations", () => {
 });
 
 describe("LiveFeed", () => {
+  it("gives a first render fresh rows only while its last answer is recent", async () => {
+    const { feed } = setup(empty);
+    expect(feed.freshRows(60_000)).toBeNull();
+    const leave = feed.subscribe(pulseQuery, "ip", noop, noop);
+    await run(10);
+    leave();
+    expect(feed.freshRows(60_000)?.length).toBeGreaterThan(0);
+    await run(61_000);
+    expect(feed.freshRows(60_000)).toBeNull();
+  });
+
   it("polls only while someone watches, one request per tick for all viewers", async () => {
     const { feed, urls } = setup(empty);
     await run(10_000);

@@ -110,6 +110,17 @@ export class LiveFeed {
     };
   }
 
+  /**
+   * The snapshot's rows with what the feed has seen since, for a first render that is as fresh as
+   * the stream. Null when the feed has not answered lately (nobody was watching).
+   */
+  freshRows(maxAgeMs: number): MarketRow[] | null {
+    const view = this.deps.view();
+    if (!view || !this.lastAt) return null;
+    if (this.deps.now() - Date.parse(this.lastAt) > maxAgeMs) return null;
+    return view.rows.map((row) => mergeRow(row, this.seen.get(row.mint)));
+  }
+
   /** End every stream (SIGTERM), so open pages never hold the shutdown drain. */
   closeAll(): void {
     for (const subscriber of [...this.subscribers]) subscriber.close();
