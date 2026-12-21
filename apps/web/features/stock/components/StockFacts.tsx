@@ -1,15 +1,11 @@
-import { Section, StatTile } from "@ovelo/ui";
+import { Section } from "@ovelo/ui";
 import { ExternalLink } from "lucide-react";
 import {
   ISSUER_LABEL,
   PRICE_SOURCE_LABEL,
-  PRICE_SOURCE_URL,
   REFERENCE_SOURCE_LABEL,
 } from "../../markets/labels";
 import type { MarketRow } from "../../markets/schema";
-import { AsOf } from "../../shared/components/AsOf";
-import { formatCompactUsd } from "../../shared/fixed";
-import { STALE_AFTER_MS } from "../../shared/freshness";
 import type { ResearchView } from "../schema";
 
 const KIND = {
@@ -31,7 +27,7 @@ function SourceLink({ href, children }: { href: string; children: string }) {
   );
 }
 
-/** Token facts: market figures, the mint and every source behind the page's numbers. */
+/** Token facts: the mint, asset type and every source behind the page's numbers. */
 export function StockFacts({
   row,
   research,
@@ -48,39 +44,6 @@ export function StockFacts({
       description="What you would hold, where it trades and where these numbers come from."
     >
       <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTile
-              label="24h token volume"
-              value={
-                row.volume24h ? formatCompactUsd(row.volume24h) : "Not observed"
-              }
-            />
-            <StatTile
-              label="Pool liquidity"
-              value={
-                row.liquidity ? formatCompactUsd(row.liquidity) : "Not observed"
-              }
-            />
-            <StatTile
-              label="Token market cap"
-              value={
-                row.marketCap ? formatCompactUsd(row.marketCap) : "Not observed"
-              }
-            />
-            <StatTile label="Asset type" value={KIND[row.kind]} />
-          </div>
-          <AsOf
-            observedAt={row.priceObservedAt}
-            source={priceSource}
-            sourceUrl={
-              row.priceSource ? PRICE_SOURCE_URL[row.priceSource] : null
-            }
-            staleAfterMs={STALE_AFTER_MS.tokenPrice}
-            label="Observed"
-          />
-        </div>
-
         <div className="flex flex-col gap-2 rounded-tile border border-line bg-raised p-4">
           <span className="text-caption font-medium text-muted">
             {row.verified ? "Verified mainnet mint" : "Mainnet mint"}
@@ -99,6 +62,10 @@ export function StockFacts({
         </div>
 
         <dl className="flex flex-col divide-y divide-line rounded-tile border border-line px-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-small">
+            <dt className="text-muted">Asset type</dt>
+            <dd className="text-ink">{KIND[row.kind]}</dd>
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-small">
             <dt className="text-muted">Token price source</dt>
             <dd className="text-ink">{priceSource ?? "Not observed"}</dd>

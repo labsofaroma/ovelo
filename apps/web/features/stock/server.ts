@@ -11,6 +11,7 @@ import {
   type Loaded,
 } from "../shared/upstream";
 import { toResearchView } from "./normalize";
+import { getHasPool } from "./pools";
 import {
   researchViewSchema,
   symbolParamSchema,
@@ -70,6 +71,8 @@ export type StockPage =
       state: "ok";
       lookup: Extract<AssetLookup, { state: "ok" }>;
       research: Loaded<ResearchView>;
+      /** A Solana pool to chart; null when that could not be checked. */
+      hasPool: boolean | null;
     }
   | { state: "not-found" }
   | Extract<AssetLookup, { state: "unavailable" }>;
@@ -83,5 +86,9 @@ export async function getStockPage(segment: string): Promise<StockPage> {
   if (!parsed.success) return { state: "not-found" };
   const lookup = await getAsset(parsed.data);
   if (lookup.state !== "ok") return lookup;
-  return { state: "ok", lookup, research: await getResearch(lookup.row) };
+  const [research, hasPool] = await Promise.all([
+    getResearch(lookup.row),
+    getHasPool(lookup.row.mint),
+  ]);
+  return { state: "ok", lookup, research, hasPool };
 }

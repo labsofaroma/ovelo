@@ -16,7 +16,7 @@ Final routes since the M9 cutover (the old `/v1/*`, `/landing`, `/app`, `/sip`, 
 | Route | Purpose | Network | Label shown |
 |---|---|---|---|
 | `/` | editorial landing page | mainnet data | mainnet spot, devnet test, paper practice |
-| `/markets`, `/stock/[symbol]` | catalog, research, news, charts, trade ticket | mainnet data; mainnet buy | mainnet spot purchase or paper practice (ticket) |
+| `/markets`, `/stock/[symbol]` | catalog, token chart (DexScreener or GMGN embed, labelled third-party; the labelled share-price history when the token has no pool), trade ticket, research, news | mainnet data; mainnet buy | mainnet spot purchase or paper practice (ticket) |
 | `/baskets`, `/basket/[id]`, `/basket/new` | curated and creator baskets, builder | mainnet buy | mainnet spot purchase or paper practice (ticket) |
 | `/invest` | recurring investing | **devnet only** | "Devnet test plans: test tokens, no real value", under a "Mainnet recurring: coming" notice that gives the reason and no date (M10, Path B) |
 | `/portfolio` (activity at `/portfolio#activity`), `/watchlist` | holdings, orders, profit and loss, CSV export, saved assets | mainnet + paper | mainnet holdings; P&L "average cost of what this wallet bought through Ovelo; 1 USDC counted as 1 USD"; "cost basis unknown" with the reason for anything else; paper practice kept in the browser |

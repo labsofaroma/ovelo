@@ -12,14 +12,16 @@ import { TradeTicket } from "./TradeTicket";
 export function TradeIsland({
   target,
   title,
+  layout,
 }: {
   target: TradeTarget;
   title: string;
+  layout?: "wide" | "panel";
 }) {
   return (
     <QueryProvider>
       <WalletBoundary>
-        <TradeTicket target={target} title={title} />
+        <TradeTicket target={target} title={title} layout={layout} />
       </WalletBoundary>
     </QueryProvider>
   );

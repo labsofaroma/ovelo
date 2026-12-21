@@ -70,9 +70,12 @@ export const FORBIDDEN_NAMES = [
 export const E2E_MARKERS = ["oveloE2EWallet"];
 /** Localnet-only wallet code (features/wallet/cluster.ts) that must be compiled out likewise. */
 export const LOCALNET_MARKERS = ["oveloLocalnetCluster"];
-/** A JSON array of exactly 64 integers in 0..255: the shape of a Solana secret key file. */
+/**
+ * A JSON array of exactly 64 integers in 0..255: the shape of a Solana secret key file. Each number
+ * must match in ONE way only (not `1?\d?\d`), or a long near-miss list backtracks exponentially.
+ */
 const KEY_ARRAY =
-  /\[\s*(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\s*,\s*){63}(?:25[0-5]|2[0-4]\d|1?\d?\d)\s*\]/g;
+  /\[\s*(?:(?:25[0-5]|2[0-4]\d|1\d\d|\d?\d)\s*,\s*){63}(?:25[0-5]|2[0-4]\d|1\d\d|\d?\d)\s*\]/g;
 /** Random key bytes are varied; library constants (zero buffers, tables) are not. */
 const MIN_DISTINCT = 16;
 

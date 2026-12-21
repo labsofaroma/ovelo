@@ -2,17 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { Callout, Section, Stack } from "@ovelo/ui";
+import { Callout, Section, Stack, cn } from "@ovelo/ui";
 import { PRICE_SOURCE_LABEL } from "@/features/markets/labels";
 import { formatUsd } from "@/features/shared/fixed";
 import { formatObservedAt } from "@/features/shared/freshness";
 import { v1Metadata } from "@/features/shared/metadata";
 import { routes } from "@/features/shared/routes";
 import { linkButtonSmall, pageContainer } from "@/features/shared/styles";
-import { ResearchSections } from "@/features/stock/components/ResearchSections";
+import {
+  PriceHistory,
+  ResearchSections,
+} from "@/features/stock/components/ResearchSections";
 import { StickyBuyBar } from "@/features/stock/components/StickyBuyBar";
 import { StockFacts } from "@/features/stock/components/StockFacts";
 import { StockHeader } from "@/features/stock/components/StockHeader";
+import { TokenChart } from "@/features/stock/components/TokenChart";
 import { TradeUnavailable } from "@/features/stock/components/TradePlaceholder";
 import { TradeIsland } from "@/features/trade/components/TradeIsland";
 import { getStockPage } from "@/features/stock/server";
@@ -49,7 +53,10 @@ export default async function StockPage({ params }: Props) {
   return (
     <main
       id="main-content"
-      className={`${pageContainer} flex flex-col gap-4 py-6 pb-24 md:gap-5 md:py-8 lg:pb-20`}
+      className={cn(
+        pageContainer,
+        "flex flex-col gap-4 py-6 pb-24 md:gap-5 md:px-8 lg:pb-20",
+      )}
     >
       <nav
         aria-label="Breadcrumb"
@@ -100,6 +107,13 @@ function StockBody({
 }) {
   const { row } = page.lookup;
   const research = page.research;
+  // With no pool there is no token chart: the share's own history takes the main slot instead.
+  const history =
+    page.hasPool === false &&
+    research.state === "ok" &&
+    research.data.closes.length
+      ? research.data
+      : null;
   const tradable = !row.tradingHalted && row.verified;
   const observed = row.priceObservedAt
     ? formatObservedAt(row.priceObservedAt)
@@ -107,39 +121,59 @@ function StockBody({
   return (
     <Stack>
       <StockHeader row={row} />
-      {tradable ? (
-        <TradeIsland
-          title={`Buy ${row.symbol}`}
-          target={{
-            kind: "spot",
-            mint: row.mint,
-            legs: [
-              {
-                mint: row.mint,
-                symbol: row.symbol,
-                name: row.name,
-                weightBps: 10_000,
-              },
-            ],
-          }}
-        />
-      ) : (
-        <TradeUnavailable
-          name={row.symbol}
-          reason={
-            row.tradingHalted
-              ? "The issuer has paused trading for this asset."
-              : "This listing is not verified by its issuer, so it cannot be bought here."
-          }
-        />
-      )}
-      <ResearchSections
-        research={research}
-        underlyingSymbol={row.underlyingSymbol}
-      />
+      <div className="grid grid-cols-1 gap-4 md:gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
+        {page.hasPool !== false ? (
+          <TokenChart mint={row.mint} symbol={row.symbol} />
+        ) : history ? (
+          <PriceHistory
+            data={history}
+            underlyingSymbol={row.underlyingSymbol}
+            note={`This is the share price, not the ${row.symbol} token price. DexScreener lists no Solana pool for ${row.symbol}, so there is no token chart.`}
+          />
+        ) : (
+          <Section title="No price chart yet">
+            <p className="text-body text-muted">
+              DexScreener lists no Solana pool for {row.symbol}, and no share
+              price history was observed.
+            </p>
+          </Section>
+        )}
+        {tradable ? (
+          <TradeIsland
+            layout="panel"
+            title={`Buy ${row.symbol}`}
+            target={{
+              kind: "spot",
+              mint: row.mint,
+              legs: [
+                {
+                  mint: row.mint,
+                  symbol: row.symbol,
+                  name: row.name,
+                  weightBps: 10_000,
+                },
+              ],
+            }}
+          />
+        ) : (
+          <TradeUnavailable
+            name={row.symbol}
+            reason={
+              row.tradingHalted
+                ? "The issuer has paused trading for this asset."
+                : "This listing is not verified by its issuer, so it cannot be bought here."
+            }
+          />
+        )}
+      </div>
       <StockFacts
         row={row}
         research={research.state === "ok" ? research.data : null}
+      />
+      <ResearchSections
+        research={research}
+        underlyingSymbol={row.underlyingSymbol}
+        showHistory={!history}
       />
       {tradable ? (
         <StickyBuyBar

@@ -70,7 +70,7 @@ export function MarketTable({
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.mint}>
-              <TableCell className="py-2.5">
+              <TableCell className="relative py-2.5">
                 <span className="flex items-center gap-3">
                   <AssetAvatar
                     asset={{
@@ -85,7 +85,7 @@ export function MarketTable({
                   <span className="flex min-w-0 flex-col">
                     <Link
                       href={routes.stock(row.symbol)}
-                      className="w-fit rounded-badge text-small font-semibold text-ink underline-offset-2 hover:underline focus-ring"
+                      className="w-fit rounded-badge text-small font-semibold text-ink underline-offset-2 after:absolute after:inset-0 hover:underline focus-ring"
                     >
                       {row.symbol}
                     </Link>

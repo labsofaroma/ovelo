@@ -116,7 +116,9 @@ export function buildCsp(input: {
     `img-src 'self' data: blob: ${IMAGE_HOSTS.map((host) => `https://${host}`).join(" ")} https://api.web3modal.org`,
     "font-src 'self' data:",
     `connect-src ${connectSources(env).join(" ")}`,
-    "frame-src https://verify.walletconnect.org https://verify.walletconnect.com https://challenges.cloudflare.com",
+    // dexscreener.com, www.gmgn.cc: the token charts on /stock/[symbol] (features/stock/token-charts.ts).
+    // Listed for every route: a client-side navigation keeps the CSP of the page it started from.
+    "frame-src https://verify.walletconnect.org https://verify.walletconnect.com https://challenges.cloudflare.com https://dexscreener.com https://www.gmgn.cc",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     ...(development ? [] : ["upgrade-insecure-requests"]),

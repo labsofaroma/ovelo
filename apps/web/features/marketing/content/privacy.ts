@@ -11,7 +11,7 @@ export const privacyDocument = {
     "How Ovelo handles local paper accounts, wallet information and optional analytics.",
   introduction:
     "A clear view of the information used when you explore, practise and trade with Ovelo.",
-  updated: "2026-11-15",
+  updated: "2026-12-21",
   sections: [
     {
       heading: "Who operates this interface",
@@ -36,6 +36,7 @@ export const privacyDocument = {
       heading: "Market providers and technical requests",
       paragraphs: [
         "The server requests asset metadata, prices and company research from the sources identified in the app, including Jupiter, asset issuers, Yahoo Finance and Wikipedia. Hosting and network providers receive technical information such as your IP address, request path, browser details and request timing. Retention of their operational logs depends on the deployment and provider settings. Ovelo does not promise that external providers retain no logs.",
+        "Stock pages embed a live token chart from DexScreener or, if you choose it, GMGN. Your browser loads that chart directly from the provider, which receives your IP address, browser details and the token being viewed, and may use its own cookies or storage. Ovelo does not send it your wallet address.",
       ],
     },
     {

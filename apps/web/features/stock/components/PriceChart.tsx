@@ -20,6 +20,8 @@ const PAD = 4;
 export interface PriceChartProps {
   closes: ClosePoint[];
   symbol: string;
+  /** Taller plot, for the main chart slot of the page. */
+  tall?: boolean;
 }
 
 /**
@@ -27,7 +29,11 @@ export interface PriceChartProps {
  * The range buttons are the only interaction; the summary sentence carries the same information
  * for screen readers, so the SVG itself is decorative.
  */
-export default function PriceChart({ closes, symbol }: PriceChartProps) {
+export default function PriceChart({
+  closes,
+  symbol,
+  tall = false,
+}: PriceChartProps) {
   const [range, setRange] = useState<RangeId>("6m");
   const labelId = useId();
   const gradientId = `${useId().replace(/:/g, "")}-fill`;
@@ -61,7 +67,10 @@ export default function PriceChart({ closes, symbol }: PriceChartProps) {
       {path ? (
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-          className="h-48 w-full overflow-visible md:h-56"
+          className={cn(
+            "h-48 w-full overflow-visible",
+            tall ? "md:h-80" : "md:h-56",
+          )}
           preserveAspectRatio="none"
           aria-hidden="true"
           focusable="false"

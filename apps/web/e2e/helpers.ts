@@ -16,9 +16,11 @@ export async function useTheme(page: Page, theme: Theme): Promise<void> {
   }, theme);
 }
 
-/** WCAG 2.0/2.1/2.2 A + AA and best practice, on the whole page. Nothing is disabled. */
+/** WCAG 2.0/2.1/2.2 A + AA and best practice, on the whole page. No rule is disabled; only the
+ * contents of the third-party chart frames (DexScreener, GMGN) are out of scope. */
 export async function expectNoAxeViolations(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page })
+    .exclude("iframe[data-third-party-chart]")
     .withTags([
       "wcag2a",
       "wcag2aa",

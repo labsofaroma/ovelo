@@ -32,9 +32,12 @@ const CHANNELS = [
 export function TradeTicket({
   target,
   title,
+  layout = "wide",
 }: {
   target: TradeTarget;
   title: string;
+  /** `panel`: a narrow column beside a chart; the header controls move into the body. */
+  layout?: "wide" | "panel";
 }) {
   const ids = { amount: useId(), funding: useId(), heading: useId() };
   const wallet = useWallet();
@@ -55,9 +58,20 @@ export function TradeTicket({
   const requestQuote = () =>
     void flow.quote({ channel, amount: amount.trim(), inputMint: funding });
 
+  const panel = layout === "panel";
+  const controls = (
+    <>
+      <NetworkBadge kind={live ? "mainnet-spot" : "paper"} />
+      {live ? <ConnectButton /> : null}
+    </>
+  );
+
   return (
     <Section
       id="trade"
+      className={
+        panel ? "xl:[&>[data-slot=section-body]]:px-5 xl:[&>header]:px-5" : ""
+      }
       eyebrow="Trade"
       title={title}
       description={
@@ -65,14 +79,14 @@ export function TradeTicket({
           ? "Buy from your own wallet on Solana mainnet. You review and sign every transaction."
           : "Practice at observed prices. No transaction is created and no real funds move."
       }
-      actions={
-        <>
-          <NetworkBadge kind={live ? "mainnet-spot" : "paper"} />
-          {live ? <ConnectButton /> : null}
-        </>
-      }
+      actions={panel ? undefined : controls}
     >
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+        {panel ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {controls}
+          </div>
+        ) : null}
         <fieldset className="flex flex-col gap-4" disabled={!editing}>
           <legend className="sr-only">Order type</legend>
           <PillRadioGroup
