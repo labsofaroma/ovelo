@@ -2,17 +2,19 @@
 
 `exact-in.ts` contains only the four supported ExactIn instructions and their transitively referenced Borsh types. It is protocol metadata, not generated market data. The validator is exported from the server SDK entry, so the IDL is not included in the native entry.
 
-Source: Jupiter's program-owned Anchor IDL on Solana mainnet, read at finalized slot **446741075** on 2026-09-13.
+Source: Jupiter's program-owned Anchor IDL on Solana mainnet, read at finalized slot **484161533** on 2026-12-21.
 
 - Program / IDL owner: `JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4`
 - IDL account: `C88XWfp26heEmDkmfSzeXP7Fd7GQJ2j9dDTUsyiZbUTa`
 - Mainnet genesis: `5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d`
 - IDL authority observed: `9u9iZBWqGsp5hXBxkVZtBTuLSGNAG9gEQLgpuVw39ASg`
-- SHA-256 of the complete inflated IDL JSON bytes: `3f0edbf2d65ec7be16b655348bcf63af70f3e64d19c68d9535048808167cc460`
+- SHA-256 of the complete inflated IDL JSON bytes: `37a4cdae0cf060f5ffa3e8b9a78ac8c77d1735ec39a142155f3469ee9f13866a`
+
+The 2026-12-21 refresh only appended enum variants (`Swap` 186 → 230, `CandidateSwap` 16 → 27). The four instructions, their arguments and accounts, and every earlier variant are unchanged from the 2026-09-13 read (slot 446741075, SHA-256 `3f0edbf2d65ec7be16b655348bcf63af70f3e64d19c68d9535048808167cc460`, still cited by the program source).
 
 [Onchain IDL account](https://explorer.solana.com/address/C88XWfp26heEmDkmfSzeXP7Fd7GQJ2j9dDTUsyiZbUTa), [official Jupiter build API](https://developers.jup.ag/docs/api-reference/swap/build), [Jupiter's original CPI repository](https://github.com/jup-ag/jupiter-cpi).
 
-The older CPI IDL has only 39 swap variants; the fetched mainnet IDL has 186. The Surfpool scenario IDL has different discriminators and enum ordering and was not used. In particular, current `route_v2` puts amounts before its route vector and uses u16 fee fields. Reading an assumed footer is unsafe because it both misses V2 layouts and can accept trailing attacker-controlled data.
+The older CPI IDL has only 39 swap variants; the fetched mainnet IDL has 230. The Surfpool scenario IDL has different discriminators and enum ordering and was not used. In particular, current `route_v2` puts amounts before its route vector and uses u16 fee fields. Reading an assumed footer is unsafe because it both misses V2 layouts and can accept trailing attacker-controlled data.
 
 ## Validation
 
