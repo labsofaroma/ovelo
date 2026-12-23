@@ -3,11 +3,13 @@ import { AppError } from "../errors";
 import {
   blockhash,
   otherSigner,
+  reorderV1Accounts,
   signEncoded,
   signer,
   testKeypair,
   v0Transfer,
   v1Transfer,
+  v1TwoTransfers,
 } from "../test/transactions";
 import { createKeyring, openAuthorization, sealAuthorization } from "./trade";
 import {
@@ -166,6 +168,42 @@ describe("single transaction (trading.test.mjs, composed-transactions.test.ts)",
         verifySignedTransactions(
           authorization,
           [v0Transfer(1, { signed: true })],
+          keyring,
+        ),
+      ),
+    ).toBe("TRANSACTION_MISMATCH");
+  });
+
+  it("accepts a wallet reordering of the reviewed v1 accounts", async () => {
+    const unsigned = await v1TwoTransfers();
+    const { authorization } = await authorizeTransactions(
+      { ...meta(), transactions: [unsigned] },
+      keyring,
+    );
+    const reordered = await reorderV1Accounts(unsigned);
+    expect(reordered).not.toBe(unsigned);
+    const signed = await signEncoded(reordered);
+    const payload = await verifySignedTransactions(
+      authorization,
+      [signed],
+      keyring,
+    );
+    expect(payload.transactionVersion).toBe(1);
+    expect(payload.canonicalMessageHashes).toHaveLength(1);
+  });
+
+  it("still refuses a reordered message whose transfer amount changed", async () => {
+    const unsigned = await v1TwoTransfers();
+    const { authorization } = await authorizeTransactions(
+      { ...meta(), transactions: [unsigned] },
+      keyring,
+    );
+    const changed = await reorderV1Accounts(await v1TwoTransfers(1, 9));
+    expect(
+      await code(
+        verifySignedTransactions(
+          authorization,
+          [await signEncoded(changed)],
           keyring,
         ),
       ),

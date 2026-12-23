@@ -9,6 +9,10 @@ import { VersionedTransaction } from "@solana/web3.js";
 import { getAddressEncoder, type Address } from "@solana/kit";
 import { inspectWalletTransaction } from "@/lib/sdk/baskets/mainnet";
 import {
+  canonicalMessageHash,
+  type CanonicalCompiledMessage,
+} from "./canonical-message";
+import {
   BASKET_MAX_ACCOUNTS,
   BASKET_MAX_TRANSACTIONS,
   MAX_BASKET_TRANSACTION_BASE64_LENGTH,
@@ -25,8 +29,9 @@ import {
 /**
  * Transaction checks for trade authorization, ported from bundle-authorization.ts and
  * composed-transactions.ts. The server never holds a key: it hashes the exact message bytes it
- * built, and at submit time requires the SAME bytes back with a valid Ed25519 signature from the
- * bound wallet, which must be the only signer and the fee payer.
+ * built, and at submit time requires those bytes back, or a wallet re-serialization of the same
+ * reviewed trade, with a valid Ed25519 signature from the bound wallet, which must be the only
+ * signer and the fee payer.
  */
 
 type Inspected = Awaited<ReturnType<typeof inspectWalletTransaction>>;
@@ -146,6 +151,11 @@ export async function authorizeTransactions(
       publicMessage: "An order contains a duplicate transaction.",
       detail: "duplicate message",
     });
+  const canonicalMessageHashes = await Promise.all(
+    inspected.map((item) =>
+      canonicalMessageHash(item.message as CanonicalCompiledMessage),
+    ),
+  );
   const payload: TradePayload = {
     kind: "trade",
     requestId: randomUUID(),
@@ -154,6 +164,7 @@ export async function authorizeTransactions(
     lastValidBlockHeight: input.lastValidBlockHeight,
     transactionVersion,
     messageHashes,
+    canonicalMessageHashes,
     receipt: input.receipt,
   };
   return {
@@ -173,15 +184,40 @@ function publicKeyOf(taker: string) {
 }
 
 /**
+ * True when the signed message is the authorized bytes, or a re-serialization of that same
+ * reviewed trade (same accounts, roles, instructions, fee payer, blockhash and v1 config).
+ */
+export async function reviewedMessageMatches(
+  messageBytes: ArrayLike<number>,
+  message: CanonicalCompiledMessage,
+  payload: TradePayload,
+  index: number,
+): Promise<boolean> {
+  if (messageHash(messageBytes) === payload.messageHashes[index]) return true;
+  const expected = payload.canonicalMessageHashes?.[index];
+  if (!expected) return false;
+  try {
+    return (await canonicalMessageHash(message)) === expected;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Submit-time check: the authorization is genuine and unexpired, the signed transactions are the
- * authorized messages byte for byte (same count, same order, same SHA-256), every one is signed by
- * the bound wallet with a valid Ed25519 signature, and nothing else signs.
+ * authorized messages (same count, same order, exact bytes or an equivalent wallet rewrite),
+ * every one is signed by the bound wallet with a valid Ed25519 signature, and nothing else signs.
  */
 export async function verifySignedTransactions(
   authorization: unknown,
   signed: readonly unknown[],
   keyring: TradeKeyring,
-  options: { now?: number; allowExpired?: boolean } = {},
+  options: {
+    now?: number;
+    allowExpired?: boolean;
+    /** Wallet signed a rewritten message. Caller must re-check the reviewed settlement. */
+    allowRewrite?: boolean;
+  } = {},
 ): Promise<TradePayload> {
   const payload = openAuthorization(authorization, keyring, options);
   if (signed.length !== payload.messageHashes.length)
@@ -190,14 +226,19 @@ export async function verifySignedTransactions(
     });
   const key = publicKeyOf(payload.taker);
   const inspected = await Promise.all(signed.map(inspectTradeTransaction));
-  inspected.forEach((item, index) => {
+  for (const [index, item] of inspected.entries()) {
     if (item.version !== payload.transactionVersion)
       throw new AppError("TRANSACTION_MISMATCH", {
         detail: "transaction version differs",
       });
     if (
-      messageHash(item.transaction.messageBytes) !==
-      payload.messageHashes[index]
+      !(await reviewedMessageMatches(
+        item.transaction.messageBytes,
+        item.message as CanonicalCompiledMessage,
+        payload,
+        index,
+      )) &&
+      !options.allowRewrite
     )
       throw new AppError("TRANSACTION_MISMATCH", {
         detail: `message ${index} differs from the authorized bytes`,
@@ -218,6 +259,6 @@ export async function verifySignedTransactions(
       throw new AppError("SIGNATURE_INVALID", {
         detail: `signature ${index} invalid or missing`,
       });
-  });
+  }
   return payload;
 }

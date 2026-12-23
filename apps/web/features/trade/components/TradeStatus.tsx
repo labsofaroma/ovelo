@@ -53,23 +53,25 @@ export function TradeStatus({
         Submitting to Solana mainnet…
       </p>
     );
-  if (state.step === "confirming")
+  if (state.step === "confirming") {
+    const checking = state.record === null;
     return (
       <div
         role="status"
         className="flex flex-col gap-3 rounded-tile border border-line bg-raised p-4 text-small leading-body text-ink"
       >
         <Badge tone="warning" className="w-fit">
-          Confirming
+          {checking ? "Checking" : "Confirming"}
         </Badge>
         <p>
-          Submitted. Waiting for mainnet confirmation; this page keeps checking,
-          even after a refresh. Do not place the same order again while it is
-          pending.
+          {checking
+            ? "Checking whether this order was submitted. This page keeps checking until the server answers."
+            : "Submitted. Waiting for mainnet confirmation; this page keeps checking, even after a refresh. Do not place the same order again while it is pending."}
         </p>
         <Signatures signatures={state.record?.signatures ?? []} />
       </div>
     );
+  }
   if (state.step === "done") {
     const tone =
       state.outcome === "confirmed"

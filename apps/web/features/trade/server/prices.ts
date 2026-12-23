@@ -22,34 +22,79 @@ export const pricesQuerySchema = z
 
 export { pricesResponseSchema, type PricesResponse } from "../prices-schema";
 
+const LITE_PRICE_URL = "https://lite-api.jup.ag/price/v3";
+
+function jupiterApiKey(): string | undefined {
+  return process.env.JUPITER_API_KEY?.split(",")[0]?.trim() || undefined;
+}
+
 /** api.jup.ag needs a key; without one, Jupiter's keyless host (rate-limited) is used. */
 function defaultPriceClient(): JupiterPriceClient {
-  const apiKey = process.env.JUPITER_API_KEY?.split(",")[0]?.trim();
+  const apiKey = jupiterApiKey();
   return new JupiterPriceClient(
-    apiKey ? { apiKey } : { baseUrl: "https://lite-api.jup.ag/price/v3" },
+    apiKey ? { apiKey } : { baseUrl: LITE_PRICE_URL },
   );
+}
+
+function retryablePriceError(error: unknown): boolean {
+  if (error instanceof TypeError || error instanceof DOMException) return true;
+  const status = (error as { statusCode?: unknown }).statusCode;
+  return status === 429 || (typeof status === "number" && status >= 500);
+}
+
+async function readPrices(
+  client: Pick<JupiterPriceClient, "getPrices">,
+  mints: readonly string[],
+  attempts = 3,
+): Promise<Record<string, number>> {
+  let last: unknown;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      return await client.getPrices([...mints]);
+    } catch (error) {
+      last = error;
+      if (!retryablePriceError(error) || attempt === attempts - 1) throw error;
+      const status = (error as { statusCode?: unknown }).statusCode;
+      await new Promise((resolve) =>
+        setTimeout(resolve, status === 429 ? 1_500 : 300 * (attempt + 1)),
+      );
+    }
+  }
+  throw last;
 }
 
 export async function freshPrices(
   mints: readonly string[],
-  client: Pick<JupiterPriceClient, "getPrices"> = defaultPriceClient(),
+  client?: Pick<JupiterPriceClient, "getPrices">,
   now: () => number = Date.now,
 ): Promise<PricesResponse> {
   let prices: Record<string, number>;
   try {
-    try {
-      prices = await client.getPrices([...mints]);
-    } catch (first) {
-      // One paced retry when Jupiter rate-limits (keyless deployments share a small quota).
-      if ((first as { statusCode?: unknown }).statusCode !== 429) throw first;
-      await new Promise((resolve) => setTimeout(resolve, 1_500));
-      prices = await client.getPrices([...mints]);
-    }
+    // A keyed 429 will still be a 429 after a sleep. The keyless host is the faster retry.
+    prices = await readPrices(
+      client ?? defaultPriceClient(),
+      mints,
+      client || !jupiterApiKey() ? 3 : 1,
+    );
   } catch (cause) {
-    throw new AppError("UPSTREAM_UNAVAILABLE", {
-      detail: "Jupiter price request failed",
-      cause,
-    });
+    // Catalog refresh and swaps share the keyed quota. A SOL cap check can use the keyless
+    // host when that quota is busy, rather than refusing the order.
+    if (client || !jupiterApiKey())
+      throw new AppError("UPSTREAM_UNAVAILABLE", {
+        detail: "Jupiter price request failed",
+        cause,
+      });
+    try {
+      prices = await readPrices(
+        new JupiterPriceClient({ baseUrl: LITE_PRICE_URL }),
+        mints,
+      );
+    } catch (fallback) {
+      throw new AppError("UPSTREAM_UNAVAILABLE", {
+        detail: "Jupiter price request failed",
+        cause: fallback,
+      });
+    }
   }
   return pricesResponseSchema.parse({
     source: "Jupiter Price V3",

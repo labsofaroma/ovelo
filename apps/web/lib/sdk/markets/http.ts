@@ -96,6 +96,23 @@ export async function request(
     cache: "no-store",
   });
   if (jupiter) noteJupiterWindow(response);
+  // The keyed host and the keyless host have separate windows. A spent key should not stall a
+  // catalog refresh (or a quote waiting on one) while the public host can still answer.
+  if (
+    response.status === 429 &&
+    url.startsWith("https://api.jup.ag/") &&
+    jupiterApiKey
+  ) {
+    const lite = await (options.fetcher ?? fetch)(
+      url.replace("https://api.jup.ag/", "https://lite-api.jup.ag/"),
+      {
+        headers: { Accept: "application/json" },
+        signal: requestSignal(options),
+        cache: "no-store",
+      },
+    );
+    if (lite.ok) return lite.json() as Promise<unknown>;
+  }
   // Jupiter shares its short rate-limit window across Tokens and Price requests.
   // Respect the actual reset; retrying a full catalog after one second loses whole batches.
   // Concurrent batches can land in the same exhausted window more than once, so keep waiting for

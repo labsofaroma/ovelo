@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -324,7 +324,8 @@ describe("VERCEL* is read only by server/platform.ts", () => {
     )
       .split("\n")
       .filter(Boolean)
-      .filter((f) => f !== "server/platform.ts" && !/\.test\.tsx?$/.test(f));
+      .filter((f) => f !== "server/platform.ts" && !/\.test\.tsx?$/.test(f))
+      .filter((f) => existsSync(join(root, f)));
     const offenders = files.filter((file) =>
       /\.VERCEL[A-Z_]*\b|\[\s*["']VERCEL[A-Z_]*["']\s*\]/.test(
         readFileSync(join(root, file), "utf8"),

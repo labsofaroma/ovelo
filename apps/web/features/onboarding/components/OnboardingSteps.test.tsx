@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { canPay } from "../funds";
 import { onboardingCopy } from "../copy";
 
 const { OnboardingSteps } = await import("./OnboardingSteps");
@@ -9,8 +10,9 @@ afterEach(cleanup);
 const WALLET = "7e5pxK83ceXb2iWXBizF1U8MdL7C5VcVBBXpDWaYo3x1";
 const base = {
   suggestion: { id: "sol-core", name: "Solana Core", tokens: 3 },
-  capText: "$50 per purchase",
+  capText: "$50",
   paused: false,
+  beta: false,
   pageUrl: "https://ovelo.example/get-started",
 };
 const funds = (over = {}) => ({
@@ -19,8 +21,26 @@ const funds = (over = {}) => ({
   error: false,
   sol: 10_000_000n,
   usdc: 25_000_000n,
+  usdt: 0n,
   needed: 6_000_000n,
   ...over,
+});
+
+describe("canPay", () => {
+  it("accepts USDC, USDT, or SOL left after token-account rent", () => {
+    expect(
+      canPay({ sol: 6_000_000n, usdc: 1n, usdt: 0n, needed: 6_000_000n }),
+    ).toBe(true);
+    expect(
+      canPay({ sol: 6_000_000n, usdc: 0n, usdt: 1n, needed: 6_000_000n }),
+    ).toBe(true);
+    expect(
+      canPay({ sol: 6_000_001n, usdc: 0n, usdt: 0n, needed: 6_000_000n }),
+    ).toBe(true);
+    expect(
+      canPay({ sol: 6_000_000n, usdc: 0n, usdt: 0n, needed: 6_000_000n }),
+    ).toBe(false);
+  });
 });
 
 describe("OnboardingSteps", () => {
@@ -28,7 +48,7 @@ describe("OnboardingSteps", () => {
     render(
       <OnboardingSteps
         address={null}
-        funds={funds({ step: "wallet", sol: null, usdc: null })}
+        funds={funds({ step: "wallet", sol: null, usdc: null, usdt: null })}
         {...base}
       />,
     );
@@ -64,22 +84,24 @@ describe("OnboardingSteps", () => {
   it("real balances, the SOL needed for the suggested basket, and whether it is enough", () => {
     render(<OnboardingSteps address={WALLET} funds={funds()} {...base} />);
     expect(
-      screen.getByText(onboardingCopy.balances("0.0100", "25.00")),
+      screen.getByText(onboardingCopy.balances("0.0100", "25.00", "0.00")),
     ).toBeTruthy();
     expect(screen.getByText(/has 3 tokens/)).toBeTruthy();
     expect(screen.getByText(onboardingCopy.solOk)).toBeTruthy();
+    expect(screen.getByText(onboardingCopy.payWith)).toBeTruthy();
+    expect(screen.queryByText(onboardingCopy.noPayment)).toBeNull();
   });
 
-  it("short of SOL and no USDC: says how much SOL is missing; links to no exchange", () => {
+  it("short of SOL and no payment token: says how much SOL is missing; links to no exchange", () => {
     render(
       <OnboardingSteps
         address={WALLET}
-        funds={funds({ sol: 1_000_000n, usdc: 0n })}
+        funds={funds({ sol: 1_000_000n, usdc: 0n, usdt: 0n })}
         {...base}
       />,
     );
     expect(screen.getByText(onboardingCopy.solShort("0.0050"))).toBeTruthy();
-    expect(screen.getByText(onboardingCopy.usdcNone)).toBeTruthy();
+    expect(screen.getByText(onboardingCopy.noPayment)).toBeTruthy();
     const hrefs = screen
       .getAllByRole("link")
       .map((a) => a.getAttribute("href") ?? "");
@@ -88,11 +110,23 @@ describe("OnboardingSteps", () => {
     ).toEqual([]);
   });
 
+  it("no USDC: leftover SOL still counts as a payment token", () => {
+    render(
+      <OnboardingSteps
+        address={WALLET}
+        funds={funds({ sol: 10_000_000n, usdc: 0n, usdt: 0n })}
+        {...base}
+      />,
+    );
+    expect(screen.queryByText(onboardingCopy.noPayment)).toBeNull();
+    expect(screen.getByText(onboardingCopy.payWith)).toBeTruthy();
+  });
+
   it("balances unavailable: says so, never a zero", () => {
     render(
       <OnboardingSteps
         address={WALLET}
-        funds={funds({ error: true, sol: null, usdc: null })}
+        funds={funds({ error: true, sol: null, usdc: null, usdt: null })}
         {...base}
       />,
     );
@@ -113,7 +147,22 @@ describe("OnboardingSteps", () => {
         .getAttribute("href"),
     ).toBe("/basket/sol-core");
     expect(screen.getByText(/not a recommendation/)).toBeTruthy();
+    expect(screen.getByText(onboardingCopy.gates)).toBeTruthy();
+    expect(screen.queryByText(onboardingCopy.gatesBeta)).toBeNull();
     expect(screen.queryByText(/%|return|perform/i)).toBeNull();
+  });
+
+  it("private beta: the ticket note includes the invite", () => {
+    render(
+      <OnboardingSteps
+        address={WALLET}
+        funds={funds({ step: "first_buy" })}
+        {...base}
+        beta
+      />,
+    );
+    expect(screen.getByText(onboardingCopy.gatesBeta)).toBeTruthy();
+    expect(screen.queryByText(onboardingCopy.gates)).toBeNull();
   });
 
   it("no basket available: points to Markets", () => {

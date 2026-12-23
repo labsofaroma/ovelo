@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { tradeApi } from "./api";
+import { TradeApiError, tradeApi } from "./api";
 import type { QuoteRequestBody, SubmitRequestBody } from "./schema";
 
 /** TanStack Query v5 server state for trading (REWRITE-PLAN §3). */
@@ -25,16 +25,23 @@ export function useSubmitMutation() {
   });
 }
 
-/** Polls a submitted trade until it is final (confirmed or failed). */
+const missingTrade = (error: unknown) =>
+  error instanceof TradeApiError && error.code === "NOT_FOUND";
+
+const FINAL = new Set(["confirmed", "failed", "unknown"]);
+
+/** Polls a submitted trade until it is final (confirmed, failed, or unknown). */
 export function useTradeStatus(id: string | null) {
   return useQuery({
     queryKey: tradeKeys.status(id ?? "none"),
     queryFn: () => tradeApi.status(id!),
     enabled: Boolean(id),
     refetchInterval: (query) => {
+      if (missingTrade(query.state.error)) return false;
       const status = query.state.data?.status;
-      return status === "confirmed" || status === "failed" ? false : 2_000;
+      return status && FINAL.has(status) ? false : 2_000;
     },
-    retry: 3,
+    // A missing id was never stored. Retrying it only keeps the ticket on "pending".
+    retry: (failureCount, error) => !missingTrade(error) && failureCount < 3,
   });
 }

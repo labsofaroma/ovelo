@@ -7,7 +7,14 @@ import { AppError, ERROR_CODES, mapError } from "@/server/errors";
 import { logger } from "@/server/logger";
 import { bundleStatus, sendJitoBundle, type JitoRpc } from "./bundle";
 import { tradeEvent } from "@/server/telemetry";
-import { assertMainnet, RpcError, type MainnetRpc } from "./rpc";
+import type { QuotedTradeStore } from "./quoted-store";
+import { assertRewrittenTradeSettles } from "./rewrite-settlement";
+import {
+  assertMainnet,
+  RpcError,
+  type MainnetRpc,
+  type SimulationResult,
+} from "./rpc";
 import { RpcUnavailable } from "./rpc-pool";
 import {
   receiptRows,
@@ -16,22 +23,7 @@ import {
   type TradeStore,
 } from "./store";
 
-/**
- * Submit (rewrite of trade/execute, transaction/execute and bundles/execute|status):
- * 1. verify the authorization and that the signed bytes are the authorized messages;
- * 2. claim the request id (idempotency): a replay returns the stored record, no rebroadcast;
- * 3. cluster, V1 activation and blockhash-height checks, all BEFORE any broadcast;
- * 4. derive every signature before sending, so a lost response still leaves recovery material;
- * 5. broadcast (single: sendTransaction with preflight; basket: one Jito bundle, never split).
- *    M9 failover: if the single send fails in TRANSPORT (never on a JSON-RPC refusal), the SAME
- *    signed bytes are re-sent to the other RPC endpoint (idempotent by signature; nothing is
- *    re-signed or rebuilt). After an uncertain first send, a refused re-send is "unknown", never
- *    "failed": the first one may have been broadcast;
- * 6. write pending receipts, then track confirmation. An acknowledged broadcast whose receipt
- *    cannot be read is "unknown", never "failed" and never a safe retry. Polling stops when the
- *    chain is past the blockhash's last valid height with no status: it can never land.
- */
-
+/** Verify, claim, broadcast and track a signed trade. A replay returns the stored record. */
 export type SubmitDeps = {
   keyring: TradeKeyring;
   rpc: MainnetRpc;
@@ -45,6 +37,11 @@ export type SubmitDeps = {
   resend?: () => MainnetRpc | null;
   /** A fresh RPC handle pinned to one endpoint, for one status poll (consistent reads). */
   reads?: () => MainnetRpc;
+  quotes?: QuotedTradeStore;
+  simulate?: (
+    transaction: string,
+    addresses: readonly string[],
+  ) => Promise<SimulationResult>;
 };
 
 const SEND_OPTIONS = {
@@ -63,11 +60,40 @@ export async function submitTrade(
   input: { authorization: unknown; signedTransactions: readonly unknown[] },
   deps: SubmitDeps,
 ): Promise<TradeRecord> {
-  const payload = await verifySignedTransactions(
-    input.authorization,
-    input.signedTransactions,
-    deps.keyring,
-  );
+  let payload: TradePayload;
+  try {
+    payload = await verifySignedTransactions(
+      input.authorization,
+      input.signedTransactions,
+      deps.keyring,
+    );
+  } catch (error) {
+    if (!(error instanceof AppError) || error.code !== "TRANSACTION_MISMATCH")
+      throw error;
+    // Solflare signs its enriched simulation, not the reviewed bytes. The signature still
+    // has to be the taker's, and the rewritten trade still has to settle as reviewed.
+    payload = await verifySignedTransactions(
+      input.authorization,
+      input.signedTransactions,
+      deps.keyring,
+      { allowRewrite: true },
+    );
+    if (!deps.quotes || !deps.simulate)
+      throw new AppError("TRANSACTION_MISMATCH", {
+        detail: "wallet rewrite cannot be checked",
+      });
+    await assertRewrittenTradeSettles({
+      requestId: payload.requestId,
+      signed: input.signedTransactions as string[],
+      quotes: deps.quotes,
+      rpc: deps.rpc,
+      simulate: deps.simulate,
+    });
+    logger.info(
+      { tradeId: payload.requestId },
+      "trade submit accepted a wallet rewrite that still settles as reviewed",
+    );
+  }
   const signed = input.signedTransactions as string[];
   const mode = signed.length > 1 ? "bundle" : "single";
   if (mode === "bundle" && !deps.jito)
@@ -261,6 +287,11 @@ async function refresh(
         error: publicError("BLOCKHASH_EXPIRED"),
       });
     }
+    // Past the decision window a missing status is inconclusive, not still pending.
+    if (state === null && (await pastDecisionWindow(record, rpc)))
+      return record.status === "unknown"
+        ? record
+        : save(deps, record, { status: "unknown" });
   } catch {
     return record.status === "unknown"
       ? record
@@ -283,6 +314,9 @@ async function refresh(
     ["confirmed", "finalized"].includes(state.confirmationStatus ?? "")
   )
     return confirm(record, deps, state.slot, rpc);
+  // A crashed submit that has not landed yet is pending, not still "submitting".
+  if (record.status === "submitting")
+    return save(deps, record, { status: "pending" });
   return record;
 }
 
@@ -291,7 +325,7 @@ async function refresh(
  * transaction never landed: every node keeps signatures of recent blockhashes in its in-memory
  * status cache (about 300 slots), so one that is past the expiry and has no status saw none.
  * Later, a null may only mean the node lacks history (or a history lookup failed silently), so
- * the record keeps its status: never "failed" from an absence of evidence.
+ * the record becomes "unknown": never "failed" from an absence of evidence.
  */
 export const EXPIRY_DECISION_WINDOW = 150;
 
@@ -304,6 +338,16 @@ async function expired(record: TradeRecord, rpc: MainnetRpc): Promise<boolean> {
     height > record.lastValidBlockHeight &&
     height <= record.lastValidBlockHeight + EXPIRY_DECISION_WINDOW
   );
+}
+
+async function pastDecisionWindow(
+  record: TradeRecord,
+  rpc: MainnetRpc,
+): Promise<boolean> {
+  const height = await rpc<number>("getBlockHeight", [
+    { commitment: "finalized" },
+  ]);
+  return height > record.lastValidBlockHeight + EXPIRY_DECISION_WINDOW;
 }
 
 async function confirm(
@@ -336,6 +380,16 @@ export async function getTrade(
   if (!record) return null;
   if (record.status === "confirmed" || record.status === "failed")
     return record;
-  if (record.status === "submitting") return record;
+  // A live submit is still writing this record. After the grace window, settle it from chain
+  // so a crash mid-submit cannot leave the ticket in flight forever.
+  if (record.status === "submitting" && !submitIsStale(record)) return record;
   return refresh(record, deps);
+}
+
+/** A submit older than this was interrupted; GET may resolve it from the signatures. */
+export const SUBMIT_STALE_MS = 30_000;
+
+function submitIsStale(record: TradeRecord): boolean {
+  const updated = Date.parse(record.updatedAt);
+  return !Number.isFinite(updated) || Date.now() - updated >= SUBMIT_STALE_MS;
 }

@@ -36,7 +36,7 @@ for (const theme of THEMES)
         .click();
       await expect(
         page.getByText(
-          /^This wallet has .* SOL and .* USDC on Solana mainnet\.$/,
+          /^This wallet has .* SOL, .* USDC and .* USDT on Solana mainnet\.$/,
         ),
       ).toBeVisible();
       await expectNoAxeViolations(page);

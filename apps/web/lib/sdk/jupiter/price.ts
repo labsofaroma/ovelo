@@ -168,6 +168,7 @@ export class JupiterPriceClient {
     const response = await fetch(`${this.baseUrl}${endpoint}`, {
       method: "GET",
       headers,
+      signal: AbortSignal.timeout(8_000),
     });
 
     if (!response.ok) {

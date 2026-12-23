@@ -33,6 +33,16 @@ const toError = (error: unknown): FlowError => {
   };
 };
 
+/** A refusal before the server stores the trade. A lost response must keep tracking. */
+const SUBMIT_UNSENT = new Set([
+  "NETWORK",
+  "TIMEOUT",
+  "INTERNAL",
+  "INVALID_RESPONSE",
+  "UPSTREAM_UNAVAILABLE",
+  "SERVICE_UNAVAILABLE",
+]);
+
 function session(): Storage | null {
   try {
     return window.sessionStorage;
@@ -137,7 +147,12 @@ export function useTradeFlow(target: TradeTarget) {
       });
       dispatch({ type: "SUBMITTED", record });
     } catch (error) {
-      dispatch({ type: "FAIL", error: toError(error) });
+      const flowError = toError(error);
+      // The id is stored before submit so a lost response can still be tracked. A refusal
+      // that never created a trade must not come back after refresh as a pending order.
+      if (!SUBMIT_UNSENT.has(flowError.code))
+        session()?.removeItem(PENDING_TRADE_KEY);
+      dispatch({ type: "FAIL", error: flowError });
     }
   }, [signer, state, submitMutation]);
 

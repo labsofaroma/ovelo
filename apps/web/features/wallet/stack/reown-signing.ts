@@ -48,6 +48,22 @@ export function standardWalletOf(
   return wallet;
 }
 
+/** The wallet's current account for this address. Wallets such as Solflare replace the object. */
+export function liveStandardAccount(
+  wallet: StandardWallet | null | undefined,
+  address: string,
+): StandardAccount | undefined {
+  return wallet?.accounts.find((item) => item.address === address);
+}
+
+export const WALLET_ACCOUNT_STALE =
+  "The wallet account changed. Reconnect the wallet and try again.";
+
+function isInvalidAccount(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /invalid account/i.test(message);
+}
+
 export function versionsFor(
   provider: ReownProvider,
   address: string,
@@ -56,7 +72,7 @@ export function versionsFor(
   if (wallet) {
     const feature = wallet.features["solana:signTransaction"] as
       StandardSignFeature | undefined;
-    const account = wallet.accounts.find((item) => item.address === address);
+    const account = liveStandardAccount(wallet, address);
     return advertisedVersions(
       feature?.supportedTransactionVersions,
       Boolean(
@@ -74,14 +90,40 @@ export function messageSignerFor(
 ): ((message: Uint8Array) => Promise<Uint8Array>) | null {
   const wallet = standardWalletOf(provider);
   if (wallet) {
-    const account = wallet.accounts.find((item) => item.address === address);
+    const account = liveStandardAccount(wallet, address);
     const standard = wallet.features["solana:signMessage"] as
       StandardMessageFeature | undefined;
     if (
       standard?.signMessage &&
       account?.features?.includes("solana:signMessage")
     )
-      return (message) => signMessageWithStandard(standard, account, message);
+      return async (message) => {
+        // Resolve the account at sign time. Solflare throws "Invalid account" when the
+        // object is not the one it currently holds, and it replaces that object after connect.
+        const liveWallet = standardWalletOf(provider) ?? wallet;
+        const live = liveStandardAccount(liveWallet, address);
+        const feature = liveWallet.features["solana:signMessage"] as
+          StandardMessageFeature | undefined;
+        if (!live || !feature?.signMessage)
+          throw new Error(WALLET_ACCOUNT_STALE);
+        try {
+          return await signMessageWithStandard(feature, live, message);
+        } catch (error) {
+          if (!isInvalidAccount(error)) throw error;
+          const again = liveStandardAccount(
+            standardWalletOf(provider) ?? liveWallet,
+            address,
+          );
+          if (!again || again === live) throw new Error(WALLET_ACCOUNT_STALE);
+          try {
+            return await signMessageWithStandard(feature, again, message);
+          } catch (retryError) {
+            if (isInvalidAccount(retryError))
+              throw new Error(WALLET_ACCOUNT_STALE);
+            throw retryError;
+          }
+        }
+      };
     return null;
   }
   if (!provider.signMessage) return null;
@@ -106,10 +148,26 @@ export async function signWithProvider(input: {
   if (wallet) {
     const feature = wallet.features["solana:signTransaction"] as
       StandardSignFeature | undefined;
-    const account = wallet.accounts.find((item) => item.address === address);
+    const account = liveStandardAccount(wallet, address);
     if (!feature || !account)
       throw new Error("This wallet cannot sign transactions.");
-    return signWithStandard(feature, account, unsigned, chain);
+    try {
+      return await signWithStandard(feature, account, unsigned, chain);
+    } catch (error) {
+      if (!isInvalidAccount(error)) throw error;
+      const liveWallet = standardWalletOf(provider) ?? wallet;
+      const again = liveStandardAccount(liveWallet, address);
+      const liveFeature = liveWallet.features["solana:signTransaction"] as
+        StandardSignFeature | undefined;
+      if (!again || again === account || !liveFeature)
+        throw new Error(WALLET_ACCOUNT_STALE);
+      try {
+        return await signWithStandard(liveFeature, again, unsigned, chain);
+      } catch (retryError) {
+        if (isInvalidAccount(retryError)) throw new Error(WALLET_ACCOUNT_STALE);
+        throw retryError;
+      }
+    }
   }
   if (version !== 0 || !provider.signTransaction)
     throw new Error("This wallet has not advertised v1 transaction signing.");

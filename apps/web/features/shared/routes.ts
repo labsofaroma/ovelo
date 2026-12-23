@@ -15,9 +15,10 @@ export const routes = {
   privacy: "/privacy",
   terms: "/terms",
   ambassadors: "/ambassadors",
+  /** Hidden with the `_team` route. Restore the sitemap entry with the page. */
   team: "/team",
   settings: "/settings",
-  /** M11: wallet onboarding (wallet → SOL and USDC → first buy). */
+  /** M11: wallet onboarding (wallet → SOL and a payment token → first buy). */
   getStarted: "/get-started",
   /** Opens the app with the guided tour running (features/tour). */
   guide: "/markets?guide=1",
@@ -33,7 +34,6 @@ export const SITEMAP_PATHS = [
   routes.creators,
   routes.getStarted,
   routes.ambassadors,
-  routes.team,
   routes.privacy,
   routes.terms,
 ] as const;

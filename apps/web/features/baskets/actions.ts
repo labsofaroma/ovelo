@@ -22,7 +22,11 @@ import type { PreparedQuote } from "@/features/trade/server/quote";
 import type { MainnetRpc } from "@/features/trade/server/rpc";
 import { receiptRows, type ReceiptWriter } from "@/features/trade/server/store";
 import { openAuthorization, type TradeKeyring } from "@/server/auth/trade";
-import { messageHash } from "@/server/auth/trade-transactions";
+import {
+  messageHash,
+  reviewedMessageMatches,
+} from "@/server/auth/trade-transactions";
+import type { CanonicalCompiledMessage } from "@/server/auth/canonical-message";
 import { AppError } from "@/server/errors";
 import { routes } from "@/features/shared/routes";
 import { disclosureSentence } from "@/features/compliance/disclosures";
@@ -268,7 +272,12 @@ export async function recordActionPurchase(
   const feePayer = message.staticAccounts[0];
   const signature = feePayer ? transaction.signatures[feePayer] : null;
   if (
-    messageHash(transaction.messageBytes) !== payload.messageHashes[0] ||
+    !(await reviewedMessageMatches(
+      transaction.messageBytes,
+      message as CanonicalCompiledMessage,
+      payload,
+      0,
+    )) ||
     feePayer !== payload.taker ||
     !signature ||
     getBase58Decoder().decode(signature) !== body.data.signature

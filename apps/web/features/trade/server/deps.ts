@@ -6,11 +6,16 @@ import { getDb } from "@/server/db/client";
 import { localNeonProxy } from "@/server/db/local-neon";
 import { AppError } from "@/server/errors";
 import { logger } from "@/server/logger";
-import { getRedis } from "@/server/redis";
+import { getRedis, requireRedis } from "@/server/redis";
 import { createJitoRpc, jitoEndpoint, prepareJitoTip } from "./bundle";
 import { fetchJupiterBuild } from "./jupiter";
 import { loadVerifiedLookupTables } from "./lookup-tables";
 import { localStores } from "./local";
+import {
+  memoryQuotedTradeStore,
+  redisQuotedTradeStore,
+  type QuotedTradeStore,
+} from "./quoted-store";
 import type { QuoteDeps } from "./quote";
 import { dbReceipts } from "./receipts-db";
 import {
@@ -71,6 +76,15 @@ export function mintDecimals(rpc: MainnetRpc) {
 }
 
 let memory: { store: TradeStore; receipts: ReceiptWriter } | null = null;
+let memoryQuotes: QuotedTradeStore | null = null;
+
+function quotedTrades(): QuotedTradeStore {
+  if (localStores()) {
+    memoryQuotes ??= memoryQuotedTradeStore();
+    return memoryQuotes;
+  }
+  return redisQuotedTradeStore(requireRedis());
+}
 
 function stores(): { store: TradeStore; receipts: ReceiptWriter } {
   if (localStores()) {
@@ -129,6 +143,7 @@ export function quoteDeps(): QuoteDeps {
       );
       return { requestId, authorization };
     },
+    rememberQuote: (quote) => quotedTrades().save(quote),
     now: Date.now,
   };
 }
@@ -153,5 +168,7 @@ export function submitDeps(): SubmitDeps {
     resend: () =>
       pool.on(rpc.endpoint() === "fallback" ? "primary" : "fallback"),
     reads: () => pool.pinned(),
+    quotes: quotedTrades(),
+    simulate: (tx, addresses) => simulateTransaction(tx, addresses, rpc),
   };
 }

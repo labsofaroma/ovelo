@@ -24,7 +24,8 @@ export const maxDuration = 60;
 /**
  * POST /api/v1/trade/submit: `{ authorization, signedTransactions[] }`. State-changing, so it
  * requires the HMAC authorization from /quote AND a valid wallet signature on every authorized
- * message (AGENTS.md rule 2). Idempotent per request id: a replay returns the same trade and is
+ * message (AGENTS.md rule 2). A wallet may re-serialize that message; the reviewed trade must
+ * still match. Idempotent per request id: a replay returns the same trade and is
  * never broadcast twice. 202 while the outcome is pending or unknown.
  */
 export async function POST(request: Request): Promise<Response> {

@@ -4,12 +4,22 @@ import { resetEnvCacheForTests } from "@/server/env";
 import { resetRedisForTests } from "@/server/redis";
 import { GENESIS_HASHES } from "@/server/rpc";
 import { fingerprint, redactIdentifiers, tradeEvent } from "@/server/telemetry";
+import type * as NextServer from "next/server";
 import { toMarketsView } from "../../markets/normalize";
 import { mint, snapshot } from "../../test/fixtures";
 
 /** Production wiring (deps.ts), the service layer and trade telemetry. */
-const markets = vi.hoisted(() => ({ getMarkets: vi.fn() }));
+const markets = vi.hoisted(() => ({
+  getMarkets: vi.fn(),
+  issuerCatalogView: vi.fn(),
+  lastMarketsView: vi.fn((): unknown => null),
+}));
 vi.mock("@/features/markets/server", () => markets);
+const next = vi.hoisted(() => ({ after: vi.fn() }));
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof NextServer>()),
+  after: next.after,
+}));
 
 const deps = await import("./deps");
 const service = await import("./service");
@@ -20,6 +30,11 @@ beforeEach(() => {
   vi.stubEnv("OVELO_TRADE_SECRET", SECRET);
   resetEnvCacheForTests();
   resetRedisForTests();
+  markets.lastMarketsView.mockReset().mockReturnValue(null);
+  markets.issuerCatalogView
+    .mockReset()
+    .mockRejectedValue(new Error("no issuer"));
+  next.after.mockReset();
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -124,6 +139,59 @@ describe("service", () => {
         supportedTransactionVersions: [0],
       }),
     ).rejects.toMatchObject({ code: "ASSET_UNAVAILABLE" });
+  });
+  it("quotes against the snapshot already in memory instead of waiting for a catalog refresh", async () => {
+    const view = toMarketsView(snapshot());
+    markets.lastMarketsView.mockReturnValue({ view, readAt: 0 });
+    markets.getMarkets.mockReturnValue(new Promise(() => {}));
+    await expect(
+      service.catalogForQuote({
+        target: { kind: "spot", mint: mint(1) },
+        inputMint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        amount: "1",
+        taker: mint(5),
+        slippageBps: 100,
+        supportedTransactionVersions: [0],
+      }),
+    ).resolves.toBe(view);
+    expect(markets.getMarkets).not.toHaveBeenCalled();
+    expect(next.after).toHaveBeenCalledOnce();
+    void next.after.mock.calls[0]![0]();
+    expect(markets.getMarkets).toHaveBeenCalledOnce();
+  });
+  it("quotes from the issuer catalog instead of waiting for Jupiter prices", async () => {
+    const view = toMarketsView(snapshot());
+    markets.issuerCatalogView.mockResolvedValue(view);
+    markets.getMarkets.mockReturnValue(new Promise(() => {}));
+    await expect(
+      service.catalogForQuote({
+        target: { kind: "spot", mint: mint(1) },
+        inputMint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        amount: "1",
+        taker: mint(5),
+        slippageBps: 100,
+        supportedTransactionVersions: [0],
+      }),
+    ).resolves.toBe(view);
+    expect(markets.getMarkets).not.toHaveBeenCalled();
+    expect(next.after).toHaveBeenCalledOnce();
+  });
+  it("waits for a refresh when the remembered snapshot does not list the requested mint", async () => {
+    const view = toMarketsView(snapshot());
+    markets.lastMarketsView.mockReturnValue({ view, readAt: 0 });
+    markets.getMarkets.mockResolvedValue({ state: "ok", data: view });
+    await expect(
+      service.catalogForQuote({
+        target: { kind: "spot", mint: mint(99) },
+        inputMint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        amount: "1",
+        taker: mint(5),
+        slippageBps: 100,
+        supportedTransactionVersions: [0],
+      }),
+    ).resolves.toBe(view);
+    expect(markets.getMarkets).toHaveBeenCalledOnce();
+    expect(next.after).not.toHaveBeenCalled();
   });
   it("publicRecord exposes status fields only, never the receipt or taker", () => {
     const shown = service.publicRecord({

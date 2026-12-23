@@ -76,12 +76,23 @@ export const tradePayloadSchema = z
     transactionVersion: z.union([z.literal(0), z.literal(1)]),
     /** SHA-256 of each authorized message, in submission order. One entry: single transaction. */
     messageHashes: z.array(sha256Hex).min(1).max(5),
+    /**
+     * Order-independent fingerprints of the same messages. Present on quotes issued after
+     * wallet re-serialization support; older tokens omit it and still require exact bytes.
+     */
+    canonicalMessageHashes: z.array(sha256Hex).min(1).max(5).optional(),
     receipt: tradeReceiptSchema,
   })
   .strict()
   .refine((p) => new Set(p.messageHashes).size === p.messageHashes.length, {
     message: "duplicate message",
-  });
+  })
+  .refine(
+    (p) =>
+      !p.canonicalMessageHashes ||
+      p.canonicalMessageHashes.length === p.messageHashes.length,
+    { message: "canonical hash count" },
+  );
 export type TradePayload = z.infer<typeof tradePayloadSchema>;
 
 export type TradeKey = { kid: string; secret: string };

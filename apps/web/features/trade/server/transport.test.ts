@@ -131,6 +131,21 @@ describe("Jupiter build", () => {
     expect(seen).toEqual(["32"]);
   });
 
+  it("a keyed 429 falls back to the keyless host instead of waiting out the cooldown", async () => {
+    vi.stubEnv("JUPITER_API_KEY", "k1");
+    const hosts: string[] = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      const parsed = new URL(url);
+      hosts.push(parsed.host);
+      if ((init.headers as Record<string, string>)["x-api-key"] === "k1")
+        return json({}, 429, { "retry-after": "30" });
+      return json({ ok: true });
+    });
+    const response = await fetchJupiterBuild(params);
+    expect(response.ok).toBe(true);
+    expect(hosts).toEqual(["api.jup.ag", "api.jup.ag"]);
+  });
+
   it("keyless production is unavailable; a 429 becomes RATE_LIMITED; transport errors are upstream", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("JUPITER_API_KEY", "");

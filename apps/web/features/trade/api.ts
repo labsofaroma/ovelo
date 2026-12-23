@@ -19,6 +19,11 @@ export class TradeApiError extends Error implements FlowError {
   }
 }
 
+/** The quote route may run up to 60s; the ticket must not wait past that with no answer. */
+const QUOTE_TIMEOUT_MS = 70_000;
+/** Status polling must fail and retry instead of leaving the ticket on confirmation forever. */
+const STATUS_TIMEOUT_MS = 15_000;
+
 async function call<S extends z.ZodType>(
   url: string,
   schema: S,
@@ -27,10 +32,16 @@ async function call<S extends z.ZodType>(
   let response: Response;
   try {
     response = await fetch(url, { ...init, cache: "no-store" });
-  } catch {
+  } catch (error) {
+    const timedOut =
+      error instanceof DOMException && error.name === "TimeoutError";
     throw new TradeApiError(
-      "NETWORK",
-      "The network request failed. Check your connection and try again.",
+      timedOut ? "TIMEOUT" : "NETWORK",
+      timedOut
+        ? url.includes("/trade/quote")
+          ? "The quote took too long. Try again."
+          : "The request took too long. Try again."
+        : "The network request failed. Check your connection and try again.",
     );
   }
   const body: unknown = await response.json().catch(() => null);
@@ -60,9 +71,14 @@ const json = (body: unknown): RequestInit => ({
 
 export const tradeApi = {
   quote: (body: QuoteRequestBody) =>
-    call("/api/v1/trade/quote", quoteResponseSchema, json(body)),
+    call("/api/v1/trade/quote", quoteResponseSchema, {
+      ...json(body),
+      signal: AbortSignal.timeout(QUOTE_TIMEOUT_MS),
+    }),
   submit: (body: SubmitRequestBody) =>
     call("/api/v1/trade/submit", tradeRecordSchema, json(body)),
   status: (id: string) =>
-    call(`/api/v1/trade/${encodeURIComponent(id)}`, tradeRecordSchema),
+    call(`/api/v1/trade/${encodeURIComponent(id)}`, tradeRecordSchema, {
+      signal: AbortSignal.timeout(STATUS_TIMEOUT_MS),
+    }),
 };

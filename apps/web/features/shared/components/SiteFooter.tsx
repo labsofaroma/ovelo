@@ -50,11 +50,6 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link className={link} href={routes.team}>
-                  Team
-                </Link>
-              </li>
-              <li>
                 <Link className={link} href={routes.home}>
                   Ovelo home
                 </Link>

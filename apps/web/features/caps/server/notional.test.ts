@@ -1,8 +1,15 @@
 import fc from "fast-check";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SOL_MINT, USDC_MINT, USDT_MINT } from "@/features/trade/schema";
 import { AppError } from "@/server/errors";
-import { usdcNotional } from "./notional";
+import {
+  jupiterPrice,
+  resetPriceCacheForTests,
+  usdcNotional,
+} from "./notional";
+
+const prices = vi.hoisted(() => ({ freshPrices: vi.fn() }));
+vi.mock("@/features/trade/server/prices", () => prices);
 
 const price =
   (raw: string, decimals = 8) =>
@@ -17,6 +24,50 @@ const code = async (run: () => Promise<unknown>) => {
 };
 
 describe("USDC notional (W3)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    resetPriceCacheForTests();
+    prices.freshPrices.mockReset();
+  });
+
+  it("reuses a just-observed SOL price for the next cap check", async () => {
+    prices.freshPrices.mockResolvedValueOnce({
+      prices: [{ mint: SOL_MINT, price: { raw: "10000000000", decimals: 8 } }],
+    });
+    expect(await jupiterPrice(SOL_MINT)).toEqual({
+      raw: "10000000000",
+      decimals: 8,
+    });
+    expect(await jupiterPrice(SOL_MINT)).toEqual({
+      raw: "10000000000",
+      decimals: 8,
+    });
+    expect(prices.freshPrices).toHaveBeenCalledOnce();
+    expect(await usdcNotional(SOL_MINT, 100_000_000n, jupiterPrice)).toBe(
+      10_000_000n,
+    );
+  });
+
+  it("refuses a SOL order when the remembered price is older than 30 seconds and the lookup fails", async () => {
+    vi.useFakeTimers();
+    prices.freshPrices.mockResolvedValueOnce({
+      prices: [{ mint: SOL_MINT, price: { raw: "10000000000", decimals: 8 } }],
+    });
+    expect(await jupiterPrice(SOL_MINT)).toEqual({
+      raw: "10000000000",
+      decimals: 8,
+    });
+    vi.advanceTimersByTime(30_001);
+    prices.freshPrices.mockRejectedValue(new Error("429"));
+    expect(await jupiterPrice(SOL_MINT)).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it("still refuses a SOL order when no current or recent price exists", async () => {
+    prices.freshPrices.mockRejectedValue(new Error("down"));
+    expect(await jupiterPrice(SOL_MINT)).toBeNull();
+  });
+
   it("USDC counts 1:1 and never asks for a price", async () => {
     const never = async () => {
       throw new Error("no price call for USDC");

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { jurisdictionOf } from "@/features/compliance/jurisdiction";
@@ -298,7 +298,8 @@ describe("one header parser", () => {
           !/\.test\.tsx?$/.test(f) &&
           // E2E specs and fixtures SEND these headers as a client would (an edge stand-in).
           !f.startsWith("e2e/"),
-      );
+      )
+      .filter((f) => existsSync(join(root, f)));
     // String literals only: doc comments may name a header in backticks.
     const NAMES =
       /["'](x-forwarded-for|x-forwarded-host|x-forwarded-proto|x-real-ip|true-client-ip|cf-connecting-ip|cf-ipcountry|x-vercel-ip-country)["']/i;

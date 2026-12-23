@@ -1,7 +1,11 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { after } from "next/server";
-import { getMainnetMarkets, type MarketOptions } from "@/lib/sdk/markets";
+import {
+  getMainnetCatalog,
+  getMainnetMarkets,
+  type MarketOptions,
+} from "@/lib/sdk/markets";
 import { tryGetEnv } from "@/server/env";
 import {
   load,
@@ -33,6 +37,20 @@ export async function fetchMarketsView(
   options: MarketOptions = marketOptions(),
 ): Promise<MarketsView> {
   return toMarketsView(await getMainnetMarkets(options));
+}
+
+/**
+ * Issuer listings only. A quote needs the mint, halt and basket membership; Jupiter prices can
+ * follow. This returns in the catalog's own budget instead of the full snapshot deadline.
+ */
+export async function issuerCatalogView(): Promise<MarketsView> {
+  return marketsViewSchema.parse(
+    toMarketsView(
+      await getMainnetCatalog(
+        upstreamOutageSimulated() ? { fetcher: offlineFetch } : marketOptions(),
+      ),
+    ),
+  );
 }
 
 /**

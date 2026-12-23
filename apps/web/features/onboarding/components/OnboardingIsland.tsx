@@ -11,6 +11,7 @@ export function OnboardingIsland(props: {
   suggestion: Suggestion | null;
   capText: string;
   paused: boolean;
+  beta: boolean;
   pageUrl: string;
 }) {
   return (
@@ -26,6 +27,7 @@ function Connected(props: {
   suggestion: Suggestion | null;
   capText: string;
   paused: boolean;
+  beta: boolean;
   pageUrl: string;
 }) {
   const wallet = useWallet();

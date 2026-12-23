@@ -106,3 +106,87 @@ export async function v1Transfer(
   });
   return built.transaction;
 }
+
+/** Two writable recipients, so a wallet-style account reorder changes the message bytes. */
+export async function v1TwoTransfers(
+  firstLamports = 1,
+  secondLamports = 2,
+): Promise<string> {
+  const built = await composeV1Transaction({
+    payer: signer.publicKey.toBase58(),
+    blockhash,
+    lastValidBlockHeight: 100,
+    allowV1: true,
+    instructions: [
+      SystemProgram.transfer({
+        fromPubkey: signer.publicKey,
+        toPubkey: recipient,
+        lamports: firstLamports,
+      }),
+      SystemProgram.transfer({
+        fromPubkey: signer.publicKey,
+        toPubkey: testKeypair(5).publicKey,
+        lamports: secondLamports,
+      }),
+    ],
+  });
+  return built.transaction;
+}
+
+/**
+ * Re-serialize a v1 transaction with static accounts reversed inside each role group.
+ * Instruction bytes stay the same; only account order and indices change.
+ */
+export async function reorderV1Accounts(encoded: string): Promise<string> {
+  const kit = await import("@solana/kit");
+  const bytes = Buffer.from(encoded, "base64");
+  const transaction = kit.getTransactionDecoder().decode(bytes);
+  const message = kit
+    .getCompiledTransactionMessageDecoder()
+    .decode(transaction.messageBytes) as {
+    header: {
+      numSignerAccounts: number;
+      numReadonlyNonSignerAccounts: number;
+    };
+    staticAccounts: string[];
+    instructionHeaders: { programAccountIndex: number }[];
+    instructionPayloads: { instructionAccountIndices: number[] }[];
+  };
+  const start = message.header.numSignerAccounts;
+  const end =
+    message.staticAccounts.length - message.header.numReadonlyNonSignerAccounts;
+  const accounts = [...message.staticAccounts];
+  const writable = accounts.slice(start, end).reverse();
+  const readonly = accounts.slice(end).reverse();
+  accounts.splice(start, writable.length, ...writable);
+  accounts.splice(end, readonly.length, ...readonly);
+  const indexOf = new Map(accounts.map((address, index) => [address, index]));
+  const remap = (index: number) => {
+    const next = indexOf.get(message.staticAccounts[index]!);
+    if (next === undefined) throw new Error("missing account");
+    return next;
+  };
+  const rewritten = {
+    ...message,
+    staticAccounts: accounts,
+    instructionHeaders: message.instructionHeaders.map((header) => ({
+      ...header,
+      programAccountIndex: remap(header.programAccountIndex),
+    })),
+    instructionPayloads: message.instructionPayloads.map((payload) => ({
+      ...payload,
+      instructionAccountIndices: [...payload.instructionAccountIndices].map(
+        remap,
+      ),
+    })),
+  };
+  const messageBytes = kit
+    .getCompiledTransactionMessageEncoder()
+    .encode(rewritten as never);
+  return Buffer.from(
+    kit.getTransactionEncoder().encode({
+      ...transaction,
+      messageBytes: messageBytes as typeof transaction.messageBytes,
+    }),
+  ).toString("base64");
+}

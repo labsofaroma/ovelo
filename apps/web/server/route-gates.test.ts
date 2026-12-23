@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { NextRequest } from "next/server";
@@ -10,14 +10,8 @@ import { isGonePath } from "./gone";
 import { bucketFor } from "./request-guard";
 
 /**
- * M9 Step 4: every page and API route, with the gates it must have, after the move from /v1 to
- * the root. Routes are discovered from app/; a route without an entry here, or an entry without
- * a route, fails the test, so a new route cannot ship without deciding its gates.
- *
- * API columns: the rate-limit bucket of each method; the geo gate (middleware + route re-check)
- * and the beta gate on the trading POSTs; the handler-level gates a trading entry point must call
- * (location → beta → terms, caps). Creator basket buys go through the quote route and the Action
- * POST, so they are covered by those rows. Page column: whether browse=block can hide it.
+ * Every page and API route needs a gate entry. Discovery walks app/; a missing entry fails.
+ * Page column: whether browse=block can hide it.
  */
 const WEB = fileURLToPath(new URL("..", import.meta.url));
 
@@ -242,7 +236,8 @@ const PAGES: Record<string, { sample: string; browseBlockable: boolean }> = {
   "/settings": { sample: "/settings", browseBlockable: true },
   "/get-started": { sample: "/get-started", browseBlockable: true },
   "/ambassadors": { sample: "/ambassadors", browseBlockable: true },
-  "/team": { sample: "/team", browseBlockable: true },
+  // Team hidden (app/(marketing)/(site)/_team): restore with the route.
+  // "/team": { sample: "/team", browseBlockable: true },
   "/ui-preview": { sample: "/ui-preview", browseBlockable: true },
   "/privacy": { sample: "/privacy", browseBlockable: false },
   "/terms": { sample: "/terms", browseBlockable: false },
@@ -266,7 +261,8 @@ function discovered(): { apis: string[]; pages: string[] } {
     .split("\n")
     .filter((f) => /\/(page|route)\.tsx?$|^app\/(robots|sitemap)\.ts$/.test(f))
     // Next does not route private folders (`_name`), e.g. the hidden `_invest`.
-    .filter((f) => !/\/_[^/]+\//.test(f));
+    .filter((f) => !/\/_[^/]+\//.test(f))
+    .filter((f) => existsSync(`${WEB}/${f}`));
   const urls = files.map((f) => {
     const special = f.match(/^app\/(robots|sitemap)\.ts$/);
     if (special)
