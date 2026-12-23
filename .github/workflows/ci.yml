@@ -70,8 +70,10 @@ jobs:
         # .env.example holds placeholders only. The build validates them exactly like a real deploy.
         run: grep -E '^[A-Z][A-Z0-9_]*=' apps/web/.env.example >> "$GITHUB_ENV"
 
+      # The web app only, like image.yml. The contract build needs the program keypair, which is
+      # never on GitHub; contracts.yml covers the program.
       - name: Build
-        run: pnpm build
+        run: pnpm build:web
 
       - name: Dependency audit (informational)
         run: pnpm audit --prod --audit-level=high
