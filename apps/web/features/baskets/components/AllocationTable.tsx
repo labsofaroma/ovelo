@@ -44,14 +44,19 @@ export function AllocationTable({
           </TableCaption>
           <TableHeader>
             <TableRow>
-              <TableHead scope="col">Constituent</TableHead>
-              <TableHead scope="col" className="text-right md:w-64">
+              <TableHead scope="col" className="max-md:px-1">
+                Constituent
+              </TableHead>
+              <TableHead scope="col" className="text-right md:w-64 max-md:px-1">
                 Weight
               </TableHead>
-              <TableHead scope="col" className="text-right">
+              <TableHead
+                scope="col"
+                className="text-right max-md:px-1 max-md:whitespace-normal"
+              >
                 Token price
               </TableHead>
-              <TableHead scope="col" className="text-right">
+              <TableHead scope="col" className="text-right max-md:hidden">
                 24h change
               </TableHead>
             </TableRow>
@@ -61,10 +66,10 @@ export function AllocationTable({
               const row = byMint.get(member.mint);
               return (
                 <TableRow key={member.mint}>
-                  <TableCell>
+                  <TableCell className="max-md:px-1">
                     {row ? (
                       <Link
-                        className="group flex min-w-0 items-center gap-3 rounded-control focus-ring"
+                        className="group flex min-w-0 items-center gap-3 rounded-control focus-ring max-md:gap-2"
                         href={routes.stock(row.symbol)}
                       >
                         <AssetAvatar
@@ -82,7 +87,7 @@ export function AllocationTable({
                           <span className="font-medium text-ink underline-offset-4 group-hover:underline">
                             {row.symbol}
                           </span>
-                          <span className="truncate text-caption text-muted">
+                          <span className="truncate text-caption text-muted max-[359px]:hidden">
                             {row.name}
                           </span>
                         </span>
@@ -93,7 +98,7 @@ export function AllocationTable({
                       </span>
                     )}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right max-md:px-1">
                     <span className="flex items-center justify-end gap-3">
                       <span
                         aria-hidden="true"
@@ -111,14 +116,19 @@ export function AllocationTable({
                       </span>
                     </span>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right max-md:px-1">
                     {row ? (
-                      <PriceCell row={row} />
+                      <span className="flex flex-col items-end gap-0.5">
+                        <PriceCell row={row} compact />
+                        <span className="md:hidden">
+                          <LiveChange row={row} />
+                        </span>
+                      </span>
                     ) : (
                       <span className="text-muted">Not observed</span>
                     )}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right max-md:hidden">
                     {row ? (
                       <LiveChange row={row} />
                     ) : (

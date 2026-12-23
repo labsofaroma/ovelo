@@ -776,6 +776,22 @@
     left: 78% !important;
   }
 }
+/* The hero line is one nowrap sentence; below ~820px it runs off both edges. */
+@media (max-width: 820px) {
+  .lp .lp-s43,
+  .lp.lp-s43 {
+    left: 24px !important;
+    right: 24px !important;
+    white-space: normal !important;
+    line-height: 24px !important;
+  }
+}
+@media (min-width: 721px) and (max-width: 820px) {
+  .lp .lp-s44,
+  .lp.lp-s44 {
+    top: 575px !important;
+  }
+}
 @media (max-width: 720px) {
   .lp-hero {
     height: 1370px !important;

@@ -150,7 +150,7 @@
   }
 }
 @media (max-width: 359px) {
-  .menu {
-    display: none;
+  .button {
+    padding: 0 10px;
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@ovelo/ui";
 import { Tick } from "../../live/components/Tick";
 import { useLiveRow } from "../../live/store";
 import { formatUsd } from "../../shared/fixed";
@@ -10,8 +11,15 @@ import { BrandLogos } from "../../shared/components/BrandLogo";
 /**
  * Token price with its source, or the honest "no token price" state. An underlying-share
  * reference quote is shown only as a separately labelled line, never as the token price.
+ * Compact tables hide the source line on phones so the price itself stays on screen.
  */
-export function PriceCell({ row: rendered }: { row: MarketRow }) {
+export function PriceCell({
+  row: rendered,
+  compact = false,
+}: {
+  row: MarketRow;
+  compact?: boolean;
+}) {
   const row = useLiveRow(rendered);
   return (
     <span className="flex flex-col items-end gap-0.5">
@@ -21,7 +29,12 @@ export function PriceCell({ row: rendered }: { row: MarketRow }) {
             <Tick text={formatUsd(row.price)} value={row.price} />
           </span>
           {row.priceSource ? (
-            <span className="inline-flex items-center gap-1 text-micro text-muted">
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 text-micro text-muted",
+                compact && "max-md:hidden",
+              )}
+            >
               <BrandLogos
                 text={livePriceSource(row.priceSource).label}
                 size={12}
@@ -34,7 +47,9 @@ export function PriceCell({ row: rendered }: { row: MarketRow }) {
         <span className="text-muted">No token price</span>
       )}
       {!row.price && row.reference ? (
-        <span className="text-micro text-muted">
+        <span
+          className={cn("text-micro text-muted", compact && "max-md:hidden")}
+        >
           Share ref. {formatUsd(row.reference.price)} (
           <BrandLogos
             text={REFERENCE_SOURCE_LABEL[row.reference.source]}

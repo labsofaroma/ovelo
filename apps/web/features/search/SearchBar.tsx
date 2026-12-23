@@ -129,7 +129,7 @@ export function SearchBar({ className }: { className?: string }) {
       action={routes.markets}
       onSubmit={(e) => void submit(e)}
       data-tour="search"
-      className={cn("relative min-w-0", className)}
+      className={cn("group relative min-w-0", className)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
@@ -137,7 +137,7 @@ export function SearchBar({ className }: { className?: string }) {
       <label className="sr-only" htmlFor={`${id}-input`}>
         {copy.label}
       </label>
-      <div className="flex h-11 items-center gap-2 rounded-full border border-line bg-raised px-3 md:px-4 text-ink transition-colors motion-base hover:border-border-strong focus-within:border-border-strong focus-within:ring-2 focus-within:ring-focus">
+      <div className="flex h-11 items-center gap-2 rounded-full border border-line bg-raised px-3 text-ink transition-colors motion-base hover:border-border-strong focus-within:border-border-strong focus-within:ring-2 focus-within:ring-focus md:px-4 max-md:justify-center max-md:px-0 max-md:group-focus-within:justify-start max-md:group-focus-within:px-3">
         <Search className="size-4 shrink-0 text-muted" aria-hidden />
         <input
           ref={inputRef}
@@ -166,7 +166,8 @@ export function SearchBar({ className }: { className?: string }) {
           onKeyDown={onKeyDown}
           placeholder={copy.placeholder}
           // 16px on phones, so iOS does not zoom the page on focus.
-          className="min-w-0 flex-1 bg-transparent text-[1rem] text-ink outline-none placeholder:text-muted lg:text-small"
+          // On a phone the field is a 44px icon until it is focused, then it takes the bar.
+          className="min-w-0 flex-1 bg-transparent text-[1rem] text-ink outline-none placeholder:text-muted lg:text-small max-md:absolute max-md:inset-0 max-md:opacity-0 max-md:group-focus-within:static max-md:group-focus-within:opacity-100"
         />
         <kbd className="shrink-0 rounded-badge border border-line px-1.5 text-micro text-muted max-lg:hidden">
           {copy.shortcut}

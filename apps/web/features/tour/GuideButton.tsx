@@ -28,10 +28,10 @@ export function GuideButton() {
         type="button"
         aria-label={copy.buttonLabel}
         onClick={() => setRunning(true)}
-        className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-line bg-raised-2 px-4 text-small font-medium text-ink transition-colors motion-base hover:border-border-strong focus-ring"
+        className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-line bg-raised-2 px-4 text-small font-medium text-ink transition-colors motion-base hover:border-border-strong focus-ring max-md:size-11 max-md:justify-center max-md:px-0"
       >
-        <CircleHelp className="size-4 text-muted max-md:hidden" aria-hidden />
-        {copy.button}
+        <CircleHelp className="size-4 text-muted" aria-hidden />
+        <span className="max-md:hidden">{copy.button}</span>
       </button>
       {running ? <GuideTour onClose={() => setRunning(false)} /> : null}
     </>

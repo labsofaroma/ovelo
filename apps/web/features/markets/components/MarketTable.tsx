@@ -61,14 +61,19 @@ export function MarketTable({
         </TableCaption>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead scope="col">Asset</TableHead>
+            <TableHead scope="col" className="max-md:px-1">
+              Asset
+            </TableHead>
             <TableHead scope="col" className="px-1 max-xl:hidden">
               Chart
             </TableHead>
-            <TableHead scope="col" className="text-right">
+            <TableHead
+              scope="col"
+              className="text-right max-md:px-1 max-md:whitespace-normal"
+            >
               Token price
             </TableHead>
-            <TableHead scope="col" className="text-right">
+            <TableHead scope="col" className="text-right max-md:hidden">
               24h change
             </TableHead>
             <TableHead scope="col" className="text-right max-md:hidden">
@@ -81,7 +86,7 @@ export function MarketTable({
               Catalog
             </TableHead>
             {watchable ? (
-              <TableHead scope="col" className="pl-0">
+              <TableHead scope="col" className="pl-0 max-md:w-11 max-md:px-0">
                 <span className="sr-only">Watchlist</span>
               </TableHead>
             ) : null}
@@ -90,8 +95,8 @@ export function MarketTable({
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.mint}>
-              <TableCell className="relative py-2.5 pr-2">
-                <span className="flex items-center gap-3">
+              <TableCell className="relative py-2.5 pr-2 max-md:w-px max-md:px-1">
+                <span className="flex items-center gap-3 max-md:gap-2 max-[359px]:gap-0">
                   <AssetAvatar
                     asset={{
                       symbol: row.symbol,
@@ -101,6 +106,7 @@ export function MarketTable({
                       logoUrl: row.logoUrl,
                     }}
                     ImageComponent={NextAvatarImage}
+                    className="max-[359px]:hidden"
                   />
                   <span className="flex min-w-0 flex-col">
                     <Link
@@ -111,7 +117,7 @@ export function MarketTable({
                     </Link>
                     <span
                       title={row.name}
-                      className="max-w-36 truncate text-caption text-muted 2xl:max-w-56"
+                      className="max-w-36 truncate text-caption text-muted max-md:max-w-20 max-[359px]:hidden 2xl:max-w-56"
                     >
                       {row.name}
                     </span>
@@ -121,10 +127,15 @@ export function MarketTable({
               <TableCell className="w-42 px-1 py-2 max-xl:hidden">
                 <RowChart row={row} />
               </TableCell>
-              <TableCell className="text-right">
-                <PriceCell row={row} />
+              <TableCell className="text-right max-md:px-1">
+                <span className="flex flex-col items-end gap-0.5">
+                  <PriceCell row={row} compact />
+                  <span className="md:hidden">
+                    <LiveChange row={row} />
+                  </span>
+                </span>
               </TableCell>
-              <TableCell className="text-right">
+              <TableCell className="text-right max-md:hidden">
                 <LiveChange row={row} />
               </TableCell>
               <TableCell className="text-right text-muted max-md:hidden">
@@ -137,7 +148,7 @@ export function MarketTable({
                 <CatalogSourceBadge row={row} />
               </TableCell>
               {watchable ? (
-                <TableCell className="w-14 py-1 pl-0 text-right">
+                <TableCell className="w-14 py-1 pl-0 text-right max-md:w-11 max-md:px-0">
                   <WatchToggle mint={row.mint} symbol={row.symbol} />
                 </TableCell>
               ) : null}

@@ -97,12 +97,13 @@ export function AppShell({
           <div className={cn(pageContainer, "flex h-16 items-center gap-2")}>
             <AppBrand className="mr-1 max-md:[&>span:last-child]:hidden lg:hidden" />
             {/* On phones the focused field takes the whole bar, so there is room to type. */}
-            <SearchBar className="peer flex-1 max-md:focus-within:absolute max-md:focus-within:inset-x-4 max-md:focus-within:z-10 md:max-w-xl" />
+            <SearchBar className="peer flex-1 max-md:w-11 max-md:flex-none max-md:focus-within:absolute max-md:focus-within:inset-x-4 max-md:focus-within:z-10 max-md:focus-within:w-auto md:max-w-xl" />
             <div className="ml-auto flex items-center gap-2 max-md:peer-focus-within:invisible">
               {/* Invest uses its own devnet wallet, so that page keeps its own control. */}
               {path.startsWith("/invest") ? null : <ConnectButton />}
               <GuideButton />
-              <div className="lg:hidden">
+              {/* Phones already reach Settings from More; the account chip returns from sm. */}
+              <div className="max-sm:hidden lg:hidden">
                 <AccountMenu compact />
               </div>
             </div>
