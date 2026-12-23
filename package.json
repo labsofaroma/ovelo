@@ -2,7 +2,7 @@
   "name": "ovelo-monorepo",
   "version": "0.1.0",
   "private": true,
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "packageManager": "pnpm@10.31.0",
   "engines": {
     "node": ">=24.12.0",

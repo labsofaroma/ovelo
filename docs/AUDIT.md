@@ -212,6 +212,8 @@ _Fixed:_ three web tests imported `packages/sdk/node_modules/@solana/kit-v1`. Th
 
 **M9 (Phase B): Partial (owner).** `LICENSE` is still a placeholder: choosing the license is the owner's decision (listed in the Phase B open items). Everything else in L-3 is addressed.
 
+**2026-12-23:** `LICENSE` is the MIT License. Copyright Aroma Labs.
+
 ---
 
 ## 4. Product gaps
