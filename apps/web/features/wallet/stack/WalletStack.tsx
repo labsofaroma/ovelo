@@ -125,17 +125,35 @@ function Bridge({
       kind: standardVersions.length ? "standard" : "adapter",
       cluster: cluster.cluster,
       supportedTransactionVersions: versions,
-      signMessage: messageSigner({
-        standard: messageFeature,
-        account,
-        legacy: adapter.signMessage,
-      }),
+      signMessage: (() => {
+        const available = messageSigner({
+          standard: messageFeature,
+          account,
+          legacy: adapter.signMessage,
+        });
+        if (!available) return null;
+        return async (message: Uint8Array) => {
+          const live =
+            standard?.accounts.find((item) => item.address === address) ??
+            account;
+          const sign = messageSigner({
+            standard: messageFeature,
+            account: live,
+            legacy: adapter.signMessage,
+          });
+          if (!sign) throw new Error("This wallet cannot sign messages.");
+          return sign(message);
+        };
+      })(),
       async signTransactions(unsigned, version) {
         assertCanSign(versions, version, unsigned.length);
+        const live =
+          standard?.accounts.find((item) => item.address === address) ??
+          account;
         if (standardVersions.includes(version) && feature)
           return signWithStandard(
             feature,
-            account,
+            live,
             unsigned,
             CHAIN_ID[cluster.cluster],
           );

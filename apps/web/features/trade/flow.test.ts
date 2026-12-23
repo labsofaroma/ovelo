@@ -85,7 +85,7 @@ describe("trade flow", () => {
     const signing = flowReducer(review, { type: "SIGN", now: NOW });
     expect(flowReducer(signing, { type: "CANCEL" })).toBe(signing);
     const confirming = run(
-      [{ type: "SIGNED" }, { type: "SUBMITTED", record: record("unknown") }],
+      [{ type: "SIGNED" }, { type: "SUBMITTED", record: record("pending") }],
       signing,
     );
     expect(flowReducer(confirming, { type: "CANCEL" })).toBe(confirming);
@@ -122,6 +122,18 @@ describe("trade flow", () => {
     ).toMatchObject({
       outcome: "failed",
     });
+  });
+
+  it("an unknown confirmation ends tracking so the ticket is not left pending", () => {
+    const confirming = run([
+      { type: "QUOTE" },
+      { type: "QUOTED", quote: live() },
+      { type: "SIGN", now: NOW },
+      { type: "SIGNED" },
+      { type: "SUBMITTED", record: record("unknown") },
+    ]);
+    expect(confirming).toMatchObject({ step: "done", outcome: "unknown" });
+    expect(flowReducer(confirming, { type: "CANCEL" })).toEqual(initialFlow);
   });
 
   it("an unknown recovered id stops tracking with an explanation", () => {

@@ -12,8 +12,10 @@ import { logger } from "@/server/logger";
  * with pacing and 429 cooldowns, and account-tier widening ONLY when Jupiter says "no route".
  * Auth failures, rate limits and malformed instructions never widen routing.
  *
- * Production needs JUPITER_API_KEY (comma-separated keys rotate). E2E builds may point at a
- * loopback stand-in with recorded routes (OVELO_V1_TEST_JUPITER_URL, test switches only).
+ * Production needs JUPITER_API_KEY (comma-separated keys rotate). When that quota is spent, the
+ * same build is retried on Jupiter's keyless hosts so a quote is not held for the keyed cooldown.
+ * E2E builds may point at a loopback stand-in with recorded routes (OVELO_V1_TEST_JUPITER_URL,
+ * test switches only).
  */
 
 type KeyState = { key: string; nextRequestAt: number; cooldownUntil: number };
@@ -69,6 +71,35 @@ async function acquire(states: KeyState[]): Promise<KeyState | null> {
   return selected;
 }
 
+async function sendBuild(
+  base: string,
+  params: URLSearchParams,
+  key?: string,
+): Promise<Response> {
+  try {
+    return await fetch(`${base}/swap/v2/build?${params}`, {
+      headers: key ? { "x-api-key": key } : {},
+      cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch (cause) {
+    throw new AppError("UPSTREAM_UNAVAILABLE", {
+      detail: "Jupiter build transport failed",
+      cause,
+    });
+  }
+}
+
+/** Keyed quota is exhausted; the public hosts still answer a single build. */
+async function keylessBuild(params: URLSearchParams): Promise<Response | null> {
+  for (const host of ["https://api.jup.ag", "https://lite-api.jup.ag"]) {
+    const response = await sendBuild(host, params);
+    if (response.status !== 429) return response;
+    logger.warn({ host }, "Jupiter build rate limited");
+  }
+  return null;
+}
+
 async function fetchOnce(params: URLSearchParams): Promise<Response> {
   const base = jupiterBase();
   const local = base !== "https://api.jup.ag";
@@ -80,19 +111,7 @@ async function fetchOnce(params: URLSearchParams): Promise<Response> {
   const attempts = Math.max(1, Math.min(states.length * 2, 4));
   for (let attempt = 0; attempt < attempts; attempt++) {
     const state = await acquire(states);
-    let response: Response;
-    try {
-      response = await fetch(`${base}/swap/v2/build?${params}`, {
-        headers: state ? { "x-api-key": state.key } : {},
-        cache: "no-store",
-        signal: AbortSignal.timeout(15_000),
-      });
-    } catch (cause) {
-      throw new AppError("UPSTREAM_UNAVAILABLE", {
-        detail: "Jupiter build transport failed",
-        cause,
-      });
-    }
+    const response = await sendBuild(base, params, state?.key);
     if (response.status !== 429) return response;
     const reset = Number(response.headers.get("x-ratelimit-reset"));
     const retry = Number(response.headers.get("retry-after") ?? 5);
@@ -103,6 +122,10 @@ async function fetchOnce(params: URLSearchParams): Promise<Response> {
           ? Math.max(2000, reset * 1000 - Date.now() + 250)
           : retry * 1000);
     logger.warn({ attempt }, "Jupiter build rate limited");
+    if (state && !local) {
+      const open = await keylessBuild(params);
+      if (open) return open;
+    }
     if (!state) break;
   }
   throw new AppError("RATE_LIMITED", {

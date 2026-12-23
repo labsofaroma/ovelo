@@ -314,11 +314,10 @@ Under the production rules, the Action POST stays off unless `OVELO_ACTIONS=on`.
 | Baskets | `/baskets`, `/basket/[id]`, `/basket/new` | Curated baskets, creator baskets, and the builder |
 | Portfolio | `/portfolio` | Holdings, activity, profit and loss, CSV export |
 | Watchlist | `/watchlist` | Saved assets, kept in this browser |
-| Get started | `/get-started` | Wallet, SOL and USDC, then a first buy |
+| Get started | `/get-started` | Wallet, SOL for token accounts, a payment in USDC, USDT, or SOL, then a first buy |
 | Creators | `/creators`, `/creators/dashboard` | Directory, invite-only publishing, and the signed-in creator's own baskets |
 | Settings | `/settings` | Privacy, notifications, and wallet terms status |
 | Ambassadors | `/ambassadors` | Live on Discord; content posting on X is the main rule; the $10,000 pool every 2 months |
-| Team | `/team` | Amaan Sayyad, CEO, and six contractors |
 | Legal | `/privacy`, `/terms`, `/restricted` | Policies and the restricted-location notice |
 
 | Payment token | Role |
@@ -601,7 +600,7 @@ No date is set for mainnet recurring or for the token launch. Engineering milest
 
 ## 16. Team
 
-Built by [Amaan Sayyad](https://x.com/amaanbiz) ([@amaanbiz](https://x.com/amaanbiz) on X), CEO of Ovelo ([@ovelofun](https://x.com/ovelofun)), with 6 contractors based in the USA, Europe, Nigeria, Turkey, and India. The public page is [`/team`](https://ovelo.fun/team).
+Built by [Amaan Sayyad](https://x.com/amaanbiz) ([@amaanbiz](https://x.com/amaanbiz) on X), CEO of Ovelo ([@ovelofun](https://x.com/ovelofun)), with 6 contractors based in the USA, Europe, Nigeria, Turkey, and India.
 
 The repository and license name Aroma Labs. The GitHub owner is [labsofaroma](https://github.com/labsofaroma).
 

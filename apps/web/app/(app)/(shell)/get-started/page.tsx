@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { betaGateOn } from "@/features/beta/config";
 import { capsConfig, usd } from "@/features/caps/config";
 import { getMarkets } from "@/features/markets/server";
 import { onboardingCopy } from "@/features/onboarding/copy";
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = v1Metadata({
   title: onboardingCopy.title,
   description:
-    "Connect your own Solana wallet, add a little SOL and USDC, and make a first purchase.",
+    "Connect your own Solana wallet, add SOL plus USDC, USDT, or more SOL, and make a first purchase.",
   path: routes.getStarted,
 });
 
@@ -41,7 +42,7 @@ async function suggestion(): Promise<Suggestion | null> {
 
 function capText(): string {
   try {
-    return `${usd(capsConfig(process.env).perTrade)} per purchase`;
+    return usd(capsConfig(process.env).perTrade);
   } catch {
     return "a small amount per purchase";
   }
@@ -64,6 +65,7 @@ export default async function GetStartedPage() {
         suggestion={await suggestion()}
         capText={capText()}
         paused={tradingOff(process.env)}
+        beta={betaGateOn(process.env)}
         pageUrl={`${site}${routes.getStarted}`}
       />
     </main>

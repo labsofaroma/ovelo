@@ -2,9 +2,18 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { walletTransactionSignature } from "@/lib/sdk/baskets/mainnet";
 import { createKeyring } from "@/server/auth/trade";
 import { authorizeTransactions } from "@/server/auth/trade-transactions";
+import { MAINNET_SOL_MINT } from "@/lib/sdk/trade/types";
 import { GENESIS_HASHES } from "@/server/rpc";
-import { signer, testKeypair, v0Transfer } from "@/server/test/transactions";
+import {
+  reorderV1Accounts,
+  signEncoded,
+  signer,
+  testKeypair,
+  v0Transfer,
+  v1TwoTransfers,
+} from "@/server/test/transactions";
 import { RpcError, type MainnetRpc } from "./rpc";
+import { memoryQuotedTradeStore } from "./quoted-store";
 import { memoryReceipts, memoryTradeStore } from "./store";
 import { getTrade, submitTrade, type SubmitDeps } from "./submit";
 
@@ -106,6 +115,129 @@ describe("submitTrade", () => {
       amountIn: "1000000",
       slot: 7n,
     });
+  });
+
+  it("broadcasts a wallet-reordered v1 transaction that still matches the quote", async () => {
+    const unsigned = await v1TwoTransfers();
+    const { authorization } = await authorizeTransactions(
+      {
+        transactions: [unsigned],
+        taker,
+        expiresAt: Date.now() + 60_000,
+        lastValidBlockHeight: 100,
+        receipt: {
+          kind: "spot",
+          basketId: null,
+          inputMint: testKeypair(2).publicKey.toBase58(),
+          inAmount: "1000050",
+          legs: [
+            {
+              mint: testKeypair(4).publicKey.toBase58(),
+              inputAmount: "1000000",
+              outAmount: "10",
+              minimumAmount: "9",
+              tx: 0,
+            },
+          ],
+        },
+      },
+      keyring,
+    );
+    const signed = await signEncoded(await reorderV1Accounts(unsigned));
+    const record = await submitTrade(
+      { authorization, signedTransactions: [signed] },
+      run.deps,
+    );
+    expect(record.status).toBe("confirmed");
+    expect(run.calls.filter((c) => c === "sendTransaction")).toHaveLength(1);
+  });
+
+  it("broadcasts a signed wallet rewrite that still settles the reviewed trade", async () => {
+    const unsigned = v0Transfer(5);
+    const { authorization, requestId } = await authorizeTransactions(
+      {
+        transactions: [unsigned],
+        taker,
+        expiresAt: Date.now() + 60_000,
+        lastValidBlockHeight: 100,
+        receipt: {
+          kind: "spot",
+          basketId: null,
+          inputMint: testKeypair(2).publicKey.toBase58(),
+          inAmount: "1000050",
+          legs: [
+            {
+              mint: testKeypair(4).publicKey.toBase58(),
+              inputAmount: "1000000",
+              outAmount: "10",
+              minimumAmount: "9",
+              tx: 0,
+            },
+          ],
+        },
+      },
+      keyring,
+    );
+    const quotes = memoryQuotedTradeStore();
+    const destination = testKeypair(6).publicKey.toBase58();
+    const mint = testKeypair(4).publicKey.toBase58();
+    await quotes.save({
+      requestId,
+      taker,
+      inputMint: MAINNET_SOL_MINT,
+      inputAccount: null,
+      inAmount: "1000050",
+      walletDebit: "20000",
+      legs: [{ mint, minimumAmount: "9", tx: 0, destination }],
+      expiresAt: Date.now() + 60_000,
+    });
+    const token = (amount: bigint) => {
+      const data = Buffer.alloc(165);
+      testKeypair(4).publicKey.toBuffer().copy(data, 0);
+      signer.publicKey.toBuffer().copy(data, 32);
+      data.writeBigUInt64LE(amount, 64);
+      return {
+        data: [data.toString("base64"), "base64"] as [string, string],
+        owner: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        executable: false,
+        lamports: 2_039_280,
+      };
+    };
+    const wallet = (lamports: number) => ({
+      data: ["", "base64"] as [string, string],
+      owner: "11111111111111111111111111111111",
+      executable: false,
+      lamports,
+    });
+    const rewritten = harness();
+    rewritten.deps.quotes = quotes;
+    rewritten.deps.rpc = (async <T>(method: string): Promise<T> => {
+      rewritten.calls.push(method);
+      if (method === "getGenesisHash")
+        return GENESIS_HASHES["mainnet-beta"] as T;
+      if (method === "getBlockHeight") return 50 as T;
+      if (method === "getMultipleAccounts")
+        return { value: [token(0n), wallet(1_000_000)] } as T;
+      if (method === "sendTransaction") return SIGNATURE as T;
+      if (method === "getSignatureStatuses")
+        return {
+          value: [{ err: null, confirmationStatus: "confirmed", slot: 7 }],
+        } as T;
+      if (method === "getBlockTime") return 1_800_000_000 as T;
+      throw new Error(`unexpected ${method}`);
+    }) as typeof rewritten.deps.rpc;
+    rewritten.deps.simulate = async () => ({
+      accounts: [token(10n), wallet(980_000)],
+    });
+    const record = await submitTrade(
+      {
+        authorization,
+        signedTransactions: [v0Transfer(6, { signed: true })],
+      },
+      rewritten.deps,
+    );
+    expect(record.status).toBe("confirmed");
+    expect(rewritten.calls).toContain("sendTransaction");
   });
 
   it("is idempotent: the same request is never broadcast twice (replay)", async () => {

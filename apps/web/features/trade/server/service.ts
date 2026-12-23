@@ -1,5 +1,12 @@
 import "server-only";
-import { getMarkets } from "@/features/markets/server";
+import { after } from "next/server";
+import { findRow } from "@/features/markets/filter";
+import {
+  getMarkets,
+  issuerCatalogView,
+  lastMarketsView,
+} from "@/features/markets/server";
+import type { MarketsView } from "@/features/markets/schema";
 import { AppError, mapError } from "@/server/errors";
 import { tradeEvent } from "@/server/telemetry";
 import type { QuoteRequestBody, SubmitRequestBody } from "../schema";
@@ -15,14 +22,51 @@ import { creatorBasketId, loadCreatorTarget } from "./creator-target";
  * mapError (§5.4). Each stage leaves a structured, redacted log line and a Sentry breadcrumb.
  */
 
-export async function quoteTrade(
+/**
+ * A catalog refresh can take most of a minute, and Next holds the quote route open until it
+ * finishes. The stock page already loaded a snapshot; quote against that and refresh afterwards.
+ */
+export async function catalogForQuote(
   body: QuoteRequestBody,
-): Promise<PreparedQuote> {
+): Promise<MarketsView> {
+  const last = lastMarketsView();
+  const spotReady =
+    body.target.kind !== "spot" ||
+    Boolean(last && findRow(last.view.rows, body.target.mint));
+  if (last && spotReady) {
+    after(() => {
+      void getMarkets();
+    });
+    return last.view;
+  }
+  // The priced snapshot can take most of a minute after a cold start. Issuer catalogs already
+  // name every listing a quote may trade, so the route does not wait on Jupiter prices.
+  try {
+    const issuer = await issuerCatalogView();
+    const issuerReady =
+      body.target.kind !== "spot" ||
+      Boolean(findRow(issuer.rows, body.target.mint));
+    if (issuerReady) {
+      after(() => {
+        void getMarkets();
+      });
+      return issuer;
+    }
+  } catch {
+    // The priced snapshot below is the remaining source of the listing.
+  }
   const markets = await getMarkets();
   if (markets.state !== "ok")
     throw new AppError("UPSTREAM_UNAVAILABLE", {
       detail: "issuer catalog unavailable for trade",
     });
+  return markets.data;
+}
+
+export async function quoteTrade(
+  body: QuoteRequestBody,
+): Promise<PreparedQuote> {
+  const markets = await catalogForQuote(body);
   const creatorId =
     body.target.kind === "basket"
       ? creatorBasketId(body.target.basketId)
@@ -30,7 +74,7 @@ export async function quoteTrade(
   const creator = creatorId
     ? await loadCreatorTarget(creatorDb(), creatorId)
     : null;
-  const target = resolveTarget(body, markets.data, creator);
+  const target = resolveTarget(body, markets, creator);
   tradeEvent("quote.requested", {
     kind: target.kind,
     legs: target.legs.length,

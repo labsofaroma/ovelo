@@ -8,15 +8,36 @@ import { USDC_DECIMALS } from "../config";
 /**
  * The USDC notional of an order (W3): its maximum funding debit, the amount the trade
  * authorization carries (for a basket, the total across every leg). USDC counts 1:1. Any other
- * funding token (USDT, SOL) is valued with the existing price path (Jupiter Price V3, fetched
- * now, so fresh) in bigint fixed-point, rounded UP; without a price the order is refused, never
- * guessed (TRADE_CAP_UNAVAILABLE).
+ * funding token (USDT, SOL) is valued with the existing price path (Jupiter Price V3) in bigint
+ * fixed-point, rounded UP; without a price the order is refused, never guessed
+ * (TRADE_CAP_UNAVAILABLE).
  */
 export type PriceLookup = (mint: string) => Promise<Fixed | null>;
 
+/** Last observed funding-token price, reused for the second cap check on the same quote. */
+const PRICE_TTL_MS = 30_000;
+const lastPrice = new Map<string, { price: Fixed; at: number }>();
+
+export function resetPriceCacheForTests(): void {
+  lastPrice.clear();
+}
+
 export const jupiterPrice: PriceLookup = async (mint) => {
-  const response = await freshPrices([mint]);
-  return response.prices.find((p) => p.mint === mint)?.price ?? null;
+  const remembered = lastPrice.get(mint);
+  if (remembered && Date.now() - remembered.at <= PRICE_TTL_MS)
+    return remembered.price;
+  try {
+    const response = await freshPrices([mint]);
+    const price = response.prices.find((p) => p.mint === mint)?.price ?? null;
+    if (price) lastPrice.set(mint, { price, at: Date.now() });
+    if (price) return price;
+  } catch {
+    // A just-observed price still values the order; a missing one stays refused below.
+  }
+  const fallback = lastPrice.get(mint);
+  if (fallback && Date.now() - fallback.at <= PRICE_TTL_MS)
+    return fallback.price;
+  return null;
 };
 
 const unpriced = (detail: string, cause?: unknown) =>

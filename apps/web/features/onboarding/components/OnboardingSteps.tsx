@@ -17,7 +17,7 @@ export type Suggestion = { id: string; name: string; tokens: number };
 
 const sol = (lamports: bigint) =>
   formatUnits(lamports, 9, { fractionDigits: 4 }).text;
-const usdc = (raw: bigint) => formatUnits(raw, 6, { fractionDigits: 2 }).text;
+const stable = (raw: bigint) => formatUnits(raw, 6, { fractionDigits: 2 }).text;
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
 const muted = "text-small leading-body text-muted";
@@ -31,16 +31,18 @@ export function OnboardingSteps({
   suggestion,
   capText,
   paused,
+  beta,
   pageUrl,
 }: {
   address: string | null;
   funds: Pick<
     ReturnType<typeof useOnboarding>,
-    "step" | "loading" | "error" | "sol" | "usdc" | "needed"
+    "step" | "loading" | "error" | "sol" | "usdc" | "usdt" | "needed"
   >;
   suggestion: Suggestion | null;
   capText: string;
   paused: boolean;
+  beta: boolean;
   pageUrl: string;
 }) {
   return (
@@ -115,12 +117,19 @@ export function OnboardingSteps({
               <p role="status" className={muted}>
                 {copy.balancesLoading}
               </p>
-            ) : funds.error || funds.sol === null || funds.usdc === null ? (
+            ) : funds.error ||
+              funds.sol === null ||
+              funds.usdc === null ||
+              funds.usdt === null ? (
               <Callout tone="warning">{copy.balancesUnavailable}</Callout>
             ) : (
               <div className="flex flex-col gap-2 rounded-tile border border-line bg-raised p-4">
                 <p className="text-small font-medium leading-body text-ink tabular-nums">
-                  {copy.balances(sol(funds.sol), usdc(funds.usdc))}
+                  {copy.balances(
+                    sol(funds.sol),
+                    stable(funds.usdc),
+                    stable(funds.usdt),
+                  )}
                 </p>
                 <p className={muted}>
                   {copy.solNeeded(suggestion?.tokens ?? 1, sol(funds.needed))}
@@ -132,15 +141,18 @@ export function OnboardingSteps({
                     ? copy.solOk
                     : copy.solShort(sol(funds.needed - funds.sol))}
                 </p>
-                {funds.usdc === 0n ? (
+                <p className={muted}>{copy.payWith}</p>
+                {funds.usdc === 0n &&
+                funds.usdt === 0n &&
+                funds.sol <= funds.needed ? (
                   <p className="text-small leading-body text-warning">
-                    {copy.usdcNone}
+                    {copy.noPayment}
                   </p>
                 ) : null}
               </div>
             )}
             <p className={muted}>{copy.fund}</p>
-            <p className={muted}>{copy.usdcLimit(capText)}</p>
+            <p className={muted}>{copy.purchaseLimit(capText)}</p>
           </div>
         </Section>
       </li>
@@ -155,7 +167,7 @@ export function OnboardingSteps({
                   {copy.suggestion(suggestion.name, suggestion.tokens)}
                 </p>
                 <p className={muted}>{copy.suggestionWhy}</p>
-                <p className={muted}>{copy.gates}</p>
+                <p className={muted}>{beta ? copy.gatesBeta : copy.gates}</p>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Link
                     href={routes.basket(suggestion.id)}

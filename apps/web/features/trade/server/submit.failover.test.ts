@@ -289,7 +289,7 @@ describe("confirmation polling stops at lastValidBlockHeight", () => {
     const chain = { landed: false, height: LAST_VALID };
     const { record, run } = await pending(chain);
     chain.height = LAST_VALID + EXPIRY_DECISION_WINDOW + 1;
-    expect(await getTrade(record.id, run)).toMatchObject({ status: "pending" });
+    expect(await getTrade(record.id, run)).toMatchObject({ status: "unknown" });
     expect((await run.receipts.listByWallet(taker, 5))[0]?.status).toBe(
       "pending",
     );

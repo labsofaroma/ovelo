@@ -104,7 +104,7 @@ export const ambassadorCopy = {
       id: "onboarding",
       title: "Onboarding help",
       points: [
-        "Help someone use Get started: connect their own wallet, add SOL and USDC, and review a first purchase.",
+        "Help someone use Get started: connect their own wallet, add SOL plus USDC, USDT, or more SOL, and review a first purchase.",
         "Point them at Connect wallet.",
         "Never ask for a seed phrase, a private key, or a transfer to you.",
       ],
@@ -181,7 +181,7 @@ export const ambassadorCopy = {
     {
       label: "Get started",
       href: routes.getStarted,
-      note: "Wallet connection, SOL and USDC, and a first purchase.",
+      note: "Wallet connection, SOL for token accounts, a payment in USDC, USDT, or SOL, and a first purchase.",
     },
     {
       label: "Markets",

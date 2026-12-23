@@ -1,3 +1,7 @@
+/*
+ * HIDDEN: `_team` is a private folder, so Next does not serve /team. To restore: rename the
+ * folder back to `team`, put `/team` back in SITEMAP_PATHS, and restore the Team footer links.
+ */
 import type { Metadata } from "next";
 import { TeamPage } from "@/features/team/components/TeamPage";
 import { teamCopy } from "@/features/team/content";

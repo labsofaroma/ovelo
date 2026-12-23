@@ -40,7 +40,7 @@ export default function SettingsPage() {
     {
       kind: "mainnet-spot",
       title: "Mainnet spot purchase",
-      body: `Real tokenized stocks bought on Solana mainnet from your own wallet. ${mainnet}`,
+      body: `Real tokenized stocks bought on Solana mainnet from your own wallet, paid in USDC, USDT, or SOL. ${mainnet}`,
     },
     // Invest hidden: recurring is off the frontend until mainnet recurring ships (see _invest).
     // {

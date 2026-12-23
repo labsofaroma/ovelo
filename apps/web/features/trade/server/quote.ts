@@ -18,12 +18,6 @@ import { fetchLegRoute, type Route } from "./route";
 import type { MainnetRpc, RpcAccount, SimulationResult } from "./rpc";
 import { maximumDebit, tokenBalance, verifySettlement } from "./settlement";
 
-/**
- * Quote → build → simulate → authorize (rewrite of basket-order.ts on lib/sdk). The target is
- * already resolved and checked against the issuer catalog (target.ts). Nothing here signs: the
- * result holds unsigned transactions and an authorization bound to their exact bytes.
- */
-
 export const QUOTE_TTL_MS = 60_000;
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
@@ -64,6 +58,21 @@ export type QuoteDeps = ComposeDeps & {
     lastValidBlockHeight: number;
     receipt: TradeReceipt;
   }) => Promise<{ requestId: string; authorization: string }>;
+  rememberQuote?: (quote: {
+    requestId: string;
+    taker: string;
+    inputMint: string;
+    inputAccount: string | null;
+    inAmount: string;
+    walletDebit: string;
+    legs: {
+      mint: string;
+      minimumAmount: string;
+      tx: number;
+      destination: string;
+    }[];
+    expiresAt: number;
+  }) => Promise<void>;
   now: () => number;
 };
 
@@ -106,20 +115,15 @@ export type PreparedQuote = {
   };
 };
 
-const TOKEN_PROGRAMS = [
-  TOKEN_PROGRAM_ID.toBase58(),
-  TOKEN_2022_PROGRAM_ID.toBase58(),
-];
+const TOKEN_PROGRAMS = [TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].map(
+  (program) => program.toBase58(),
+);
 
 function fundingSymbol(mint: string): string {
   if (mint === USDC) return "USDC";
   if (mint === MAINNET_USDT_MINT) return "USDT";
   if (mint === MAINNET_SOL_MINT) return "SOL";
   return "the funding token";
-}
-
-function hops(route: Route | null): number | null {
-  return Array.isArray(route?.routePlan) ? route.routePlan.length : null;
 }
 
 export async function prepareQuote(
@@ -285,7 +289,7 @@ export async function prepareQuote(
     throw new AppError("UPSTREAM_UNAVAILABLE", {
       detail: "Basket starting balances could not be verified.",
     });
-  const { unitsConsumed } = await verifySettlement({
+  const { unitsConsumed, walletDebit } = await verifySettlement({
     chunks,
     addresses,
     walletIndex,
@@ -316,7 +320,7 @@ export async function prepareQuote(
         route?.priceImpactPct === undefined || route.priceImpactPct === null
           ? null
           : String(route.priceImpactPct),
-      hops: hops(route),
+      hops: Array.isArray(route?.routePlan) ? route.routePlan.length : null,
       tx: Math.max(0, txOf(i)),
     };
   });
@@ -324,6 +328,20 @@ export async function prepareQuote(
   const now = deps.now();
   const expiresAt = now + QUOTE_TTL_MS;
   const transactions = chunks.map((chunk) => chunk.transaction);
+  const receiptLegs = quoteLegs.flatMap((leg, i) =>
+    routes[i] === null
+      ? []
+      : [
+          {
+            mint: leg.mint,
+            inputAmount: leg.inputAmount,
+            outAmount: leg.outAmount,
+            minimumAmount: leg.minimumAmount,
+            tx: leg.tx,
+            destination: destinations[i]!,
+          },
+        ],
+  );
   const { requestId, authorization } = await deps.authorize({
     transactions,
     taker,
@@ -335,16 +353,23 @@ export async function prepareQuote(
       ...(target.basketVersion ? { basketVersion: target.basketVersion } : {}),
       inputMint,
       inAmount: maxDebit,
-      legs: quoteLegs
-        .filter((_, i) => routes[i] !== null)
-        .map((leg) => ({
-          mint: leg.mint,
-          inputAmount: leg.inputAmount,
-          outAmount: leg.outAmount,
-          minimumAmount: leg.minimumAmount,
-          tx: leg.tx,
-        })),
+      legs: receiptLegs.map(({ destination: _, ...leg }) => leg),
     },
+  });
+  await deps.rememberQuote?.({
+    requestId,
+    taker,
+    inputMint,
+    inputAccount: inputMint === MAINNET_SOL_MINT ? null : inputAta,
+    inAmount: maxDebit,
+    walletDebit: walletDebit.toString(),
+    legs: receiptLegs.map((leg) => ({
+      mint: leg.mint,
+      minimumAmount: leg.minimumAmount,
+      tx: leg.tx,
+      destination: leg.destination,
+    })),
+    expiresAt,
   });
   return {
     requestId,

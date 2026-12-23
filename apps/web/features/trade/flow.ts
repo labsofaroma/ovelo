@@ -45,13 +45,13 @@ export type FlowEvent =
 
 export const initialFlow: FlowState = { step: "idle" };
 
-const FINAL = new Set(["confirmed", "failed"]);
+const FINAL = new Set(["confirmed", "failed", "unknown"]);
 
 function settle(record: TradeRecordView): FlowState {
   if (FINAL.has(record.status))
     return {
       step: "done",
-      outcome: record.status as "confirmed" | "failed",
+      outcome: record.status as "confirmed" | "failed" | "unknown",
       record,
     };
   return { step: "confirming", tradeId: record.id, record };

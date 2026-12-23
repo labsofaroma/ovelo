@@ -35,7 +35,6 @@ export const footerColumns: { title: string; items: FooterItem[] }[] = [
       { label: "Stake" },
       { label: "Buy $OVELO" },
       { label: "Chart" },
-      { label: "Team", href: routes.team },
       { label: "Blog" },
       { label: "Docs", href: `${REPOSITORY}#readme` },
     ],

@@ -7,9 +7,9 @@ export const onboardingCopy = {
   headerEyebrow: "Three steps",
   pickerLink: "New to Solana wallets? Get started step by step",
   intro:
-    "Three steps to a first purchase from your own wallet: a Solana wallet, a little SOL and USDC, then a first buy. Ovelo never holds your keys or funds.",
+    "Three steps to a first purchase from your own wallet: a Solana wallet, SOL for token accounts, a payment in USDC, USDT, or SOL, then a first buy. Ovelo never holds your keys or funds.",
   step1: "1. A Solana wallet",
-  step2: "2. SOL and USDC in that wallet",
+  step2: "2. SOL and a payment token in that wallet",
   step3: "3. A first buy",
   connected: (short: string) => `Connected: ${short}`,
   noWallet:
@@ -23,18 +23,20 @@ export const onboardingCopy = {
   balancesLoading: "Reading this wallet's balances from Solana mainnet…",
   balancesUnavailable:
     "Balances are unavailable right now. Try again in a minute.",
-  balances: (sol: string, usdc: string) =>
-    `This wallet has ${sol} SOL and ${usdc} USDC on Solana mainnet.`,
+  balances: (sol: string, usdc: string, usdt: string) =>
+    `This wallet has ${sol} SOL, ${usdc} USDC and ${usdt} USDT on Solana mainnet.`,
   solNeeded: (tokens: number, sol: string) =>
     `The suggested basket below has ${tokens} token${tokens === 1 ? "" : "s"}. A first buy of each needs about ${NEW_STOCK_ACCOUNT_SOL} SOL for its token account (${sol} SOL in all), plus network fees, paid to the Solana network, not to Ovelo.`,
   solOk:
     "That is enough SOL for those token accounts (network fees come on top).",
   solShort: (missing: string) =>
     `You need about ${missing} SOL more for those token accounts, plus network fees.`,
-  usdcNone: "This wallet has no USDC. Ovelo's purchases are paid in USDC.",
-  usdcLimit: (cap: string) =>
-    `During the beta each purchase is limited to ${cap}.`,
-  fund: "To add SOL or USDC, use the Buy feature inside your wallet app, or send them from an exchange account you already have. Ovelo does not sell or exchange crypto and links to no exchange.",
+  payWith:
+    "The ticket can pay with USDC, USDT, or SOL. A SOL payment uses SOL from this wallet, on top of token accounts and network fees.",
+  noPayment:
+    "This wallet has no USDC or USDT, and no SOL left after the token-account amount. A purchase can be paid in USDC, USDT, or SOL.",
+  purchaseLimit: (cap: string) => `Each purchase is limited to ${cap}.`,
+  fund: "To add SOL, USDC, or USDT, use the Buy feature inside your wallet app, or send them from an exchange account you already have. Ovelo does not sell or exchange crypto and links to no exchange.",
   suggestion: (name: string, tokens: number) =>
     `${name} (${tokens} token${tokens === 1 ? "" : "s"})`,
   suggestionWhy:
@@ -43,7 +45,8 @@ export const onboardingCopy = {
     "No basket is available right now. You can still buy a single stock from Markets.",
   open: "Open the trade ticket",
   orStock: "Or choose any stock in Markets",
-  gates:
-    "The ticket asks you to accept the terms and, during the private beta, to redeem an invite before the first quote.",
+  gates: "The ticket asks you to accept the terms before the first quote.",
+  gatesBeta:
+    "The ticket asks you to accept the terms and redeem an invite before the first quote.",
   paused: "Mainnet purchases are paused by the operator right now.",
 } as const;

@@ -211,9 +211,7 @@ describe("Landing footer", () => {
     expect(
       view.getByRole("link", { name: "Ambassadors" }).getAttribute("href"),
     ).toBe("/ambassadors");
-    expect(view.getByRole("link", { name: "Team" }).getAttribute("href")).toBe(
-      "/team",
-    );
+    expect(view.queryByRole("link", { name: "Team" })).toBeNull();
     expect(view.getByRole("button", { name: "Privacy choices" })).toBeTruthy();
   });
 });

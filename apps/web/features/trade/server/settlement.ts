@@ -81,13 +81,14 @@ export async function verifySettlement(input: {
     transaction: string,
     addresses: readonly string[],
   ) => Promise<SimulationResult>;
-}): Promise<{ unitsConsumed: number }> {
+}): Promise<{ unitsConsumed: number; walletDebit: bigint }> {
   const { addresses, before, allocations, inputMint, taker } = input;
   const walletBefore = before[input.walletIndex];
   if (!walletBefore || !Number.isSafeInteger(walletBefore.lamports))
     throw settle("The fee payer balance is unavailable.");
   let totalLamports = 0n;
   let totalInputDebit = 0n;
+  let walletDebit = 0n;
   let unitsConsumed = 0;
   for (const chunk of input.chunks) {
     const simulation = await input.simulate(chunk.transaction, addresses);
@@ -142,6 +143,7 @@ export async function verifySettlement(input: {
     if (!walletAfter || !Number.isSafeInteger(walletAfter.lamports))
       throw settle("The simulated SOL budget is unavailable.");
     const debit = BigInt(walletBefore.lamports) - BigInt(walletAfter.lamports);
+    if (debit > 0n) walletDebit += debit;
     const minimum = inputMint === MAINNET_SOL_MINT ? swapAmount : 0n;
     totalLamports += debit > minimum ? debit : minimum;
   }
@@ -161,7 +163,7 @@ export async function verifySettlement(input: {
       detail:
         "Your wallet needs more SOL for all basket transactions, account rent and the reviewed tip.",
     });
-  return { unitsConsumed };
+  return { unitsConsumed, walletDebit };
 }
 
 function wrapDebit(run: () => void): void {
