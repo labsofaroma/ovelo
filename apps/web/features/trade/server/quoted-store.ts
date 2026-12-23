@@ -42,7 +42,9 @@ export function redisQuotedTradeStore(redis: Redis): QuotedTradeStore {
     },
     async get(requestId) {
       const value = await redis.get(key(requestId));
-      return typeof value === "string" ? (JSON.parse(value) as QuotedTrade) : null;
+      return typeof value === "string"
+        ? (JSON.parse(value) as QuotedTrade)
+        : null;
     },
   };
 }
