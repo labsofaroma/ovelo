@@ -9,6 +9,7 @@ const cache = vi.hoisted(() => ({
   stale: false,
   last: undefined as unknown,
 }));
+vi.mock("next/server", () => ({ after: () => undefined }));
 vi.mock("next/cache", () => ({
   unstable_cache: (fn: () => Promise<unknown>) => async () => {
     try {
@@ -20,12 +21,17 @@ vi.mock("next/cache", () => ({
   },
 }));
 
-const { getAsset, getMarkets, resetIncompleteHoldForTests } =
-  await import("./server");
+const {
+  getAsset,
+  getMarkets,
+  resetIncompleteHoldForTests,
+  resetLastMarketsViewForTests,
+} = await import("./server");
 
 afterEach(() => {
   vi.unstubAllEnvs();
   resetIncompleteHoldForTests();
+  resetLastMarketsViewForTests();
   cache.last = undefined;
 });
 
@@ -128,6 +134,10 @@ describe("getAsset", () => {
     sdk.getMainnetMarkets.mockImplementation(async () => {
       throw new Error("down");
     });
+    // The listing stays available from the snapshot already read.
+    expect((await getAsset("testx")).state).toBe("ok");
+    resetLastMarketsViewForTests();
+    cache.last = undefined;
     expect((await getAsset("testx")).state).toBe("unavailable");
   });
 });

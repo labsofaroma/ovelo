@@ -4,7 +4,6 @@ import { Callout, Section, Stack } from "@ovelo/ui";
 import { AsOf } from "../../shared/components/AsOf";
 import { QueryProvider } from "../../shared/components/QueryProvider";
 import { STALE_AFTER_MS } from "../../shared/freshness";
-import { ConnectButton } from "../../wallet/ConnectButton";
 import { useWallet } from "../../wallet/context";
 import { WalletBoundary } from "../../wallet/WalletBoundary";
 import { usePortfolio } from "../queries";
@@ -35,12 +34,12 @@ function PortfolioBody() {
   const wallet = useWallet();
   const address = wallet.signer?.address ?? null;
   const query = usePortfolio(address);
+  const restoring =
+    wallet.status === "loading" || wallet.status === "connecting";
+  if (!address && restoring) return <PortfolioPending />;
   if (!address)
     return (
       <PortfolioHero connected={false}>
-        <div>
-          <ConnectButton />
-        </div>
         {wallet.error ? (
           <p role="alert" className="text-small text-down">
             {wallet.error}
@@ -48,17 +47,10 @@ function PortfolioBody() {
         ) : null}
       </PortfolioHero>
     );
-  if (query.isPending)
-    return (
-      <PortfolioHero connected actions={<ConnectButton />}>
-        <p role="status" className="text-small text-muted">
-          {copy.reading}
-        </p>
-      </PortfolioHero>
-    );
+  if (query.isPending) return <PortfolioPending />;
   if (query.isError)
     return (
-      <PortfolioHero connected actions={<ConnectButton />}>
+      <PortfolioHero connected>
         <Callout tone="danger" title={copy.unavailableTitle}>
           {query.error.message}
         </Callout>
@@ -69,7 +61,6 @@ function PortfolioBody() {
     <>
       <PortfolioHero
         connected
-        actions={<ConnectButton />}
         status={
           <AsOf
             observedAt={portfolio.observedAt}
@@ -128,6 +119,41 @@ function PortfolioBody() {
         <ActivityList activity={activity} />
       </Section>
       <WalletCard address={address} />
+    </>
+  );
+}
+
+/** The page outline while the wallet session or the mainnet read is still in flight. */
+function PortfolioPending() {
+  return (
+    <>
+      <PortfolioHero connected>
+        <p role="status" className="text-small text-muted">
+          {copy.reading}
+        </p>
+      </PortfolioHero>
+      <Section
+        title={copy.allocation.title}
+        description={copy.allocation.description}
+      >
+        <p className="text-small text-muted">{copy.readingDetail}</p>
+      </Section>
+      <Section
+        title={copy.holdings.title}
+        description={copy.holdings.description}
+      >
+        <p className="text-small text-muted">{copy.reading}</p>
+      </Section>
+      <Section title={pnlCopy.heading} description={pnlCopy.method}>
+        <p className="text-small text-muted">{copy.reading}</p>
+      </Section>
+      <Section
+        id="activity"
+        title={copy.activity.title}
+        description={copy.activity.description}
+      >
+        <p className="text-small text-muted">{copy.reading}</p>
+      </Section>
     </>
   );
 }

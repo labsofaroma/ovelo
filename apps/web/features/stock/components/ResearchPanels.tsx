@@ -14,7 +14,7 @@ import { AsOf } from "../../shared/components/AsOf";
 import {
   formatCompactUsd,
   formatUnitsText,
-  formatUsd,
+  formatSharePrice,
 } from "../../shared/fixed";
 import { formatDay, STALE_AFTER_MS } from "../../shared/freshness";
 import { textLink } from "../../shared/styles";
@@ -43,7 +43,7 @@ export function OverviewPanel({ research }: { research: ResearchView }) {
   return (
     <div className="flex flex-col gap-4">
       {profile.description ? (
-        <p className="max-w-[72ch] text-small leading-body text-ink">
+        <p className="text-small leading-body text-ink">
           {profile.description}
         </p>
       ) : null}
@@ -90,7 +90,9 @@ export function TechnicalsPanel({ research }: { research: ResearchView }) {
   const t = research.technicals;
   if (!t) return <EmptyState title="Technicals are unavailable." />;
   const usd = (value: typeof t.close | null) =>
-    value ? formatUsd(value) : "Not reported";
+    value
+      ? formatSharePrice(value, research.profile?.currency)
+      : "Not reported";
   const metrics = [
     ["Last close", usd(t.close)],
     ["50-day average", usd(t.sma50)],
@@ -116,6 +118,7 @@ export function TechnicalsPanel({ research }: { research: ResearchView }) {
         low={t.low52w}
         high={t.high52w}
         current={t.close}
+        currency={research.profile?.currency}
       />
       <AsOf
         observedAt={t.asOf}

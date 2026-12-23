@@ -16,7 +16,13 @@ const SKIPPED = [
   "xstocks-devnet",
 ];
 /** Served through middleware (the service worker gets the CSP and the origin lock). */
-const MATCHED = ["llms.txt", "notify-sw.js"];
+const MATCHED = [
+  "brand-kit.zip",
+  "litepaper.pdf",
+  "llms.txt",
+  "notify-sw.js",
+  "pitch-deck.pdf",
+];
 
 const matcher = new RegExp(`^${config.matcher[0]!.replace("/(", "/(")}$`);
 const matched = (path: string) => matcher.test(path);

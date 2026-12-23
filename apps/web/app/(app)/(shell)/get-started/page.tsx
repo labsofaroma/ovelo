@@ -7,6 +7,7 @@ import type { Suggestion } from "@/features/onboarding/components/OnboardingStep
 import { PageHeader } from "@/features/shell/PageHeader";
 import { v1Metadata } from "@/features/shared/metadata";
 import { routes } from "@/features/shared/routes";
+import { siteUrl } from "@/features/shared/site";
 import { pageContainer } from "@/features/shared/styles";
 import { tradingOff } from "@/server/trading-switch";
 
@@ -47,10 +48,8 @@ function capText(): string {
 }
 
 export default async function GetStartedPage() {
-  const site = (process.env.OVELO_SITE_URL ?? "https://localhost").replace(
-    /\/$/,
-    "",
-  );
+  // Blank OVELO_SITE_URL is unset locally; siteUrl falls back to this origin.
+  const site = siteUrl().origin;
   return (
     <main
       id="main-content"

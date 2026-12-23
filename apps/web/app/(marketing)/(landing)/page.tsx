@@ -28,8 +28,8 @@ export default function LandingPage() {
       ? m.board.flatMap((mint) => m.rows.find((r) => r.mint === mint) ?? [])
       : [],
   );
-  const charts = board
-    .then((rows) => getLandingCharts(rows.map((row) => row.mint)))
+  const charts = market
+    .then((m) => (m ? getLandingCharts(m.board) : {}))
     .catch(() => ({}));
   const research = board.then(getLandingResearch).catch(() => null);
   return <Landing market={market} charts={charts} research={research} />;

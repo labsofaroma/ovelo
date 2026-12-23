@@ -43,9 +43,14 @@ export const xstocksNodeSchema = object({
     .unknown()
     .transform((value) => value === true)
     .catch(false),
-  underlying: object({ symbol: str, type: raw }).catch({
+  underlying: object({
+    symbol: str,
+    type: raw,
+    exchange: object({ mic: str }).catch({ mic: "" }),
+  }).catch({
     symbol: "",
     type: undefined,
+    exchange: { mic: "" },
   }),
   deployments: z.preprocess(list, z.array(deployment)),
 });

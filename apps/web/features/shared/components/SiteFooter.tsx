@@ -29,7 +29,7 @@ export function SiteFooter() {
               your own wallet.
             </p>
           </div>
-          <nav aria-label="Legal" className="border-t border-line pt-3">
+          <nav aria-label="Footer" className="border-t border-line pt-3">
             <ul className="-mx-3 flex flex-wrap items-center">
               <li>
                 <Link className={link} href={routes.privacy}>
@@ -47,6 +47,11 @@ export function SiteFooter() {
               <li>
                 <Link className={link} href={routes.settings}>
                   Settings
+                </Link>
+              </li>
+              <li>
+                <Link className={link} href={routes.team}>
+                  Team
                 </Link>
               </li>
               <li>

@@ -107,6 +107,7 @@ export function research(
       name: "Test Corp",
       exchange: "NMS",
       currency: "USD",
+      instrument: "equity",
       sector: "Technology",
       industry: "Software",
       description: "Makes test software.",

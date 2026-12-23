@@ -29,7 +29,7 @@ export const landingMarketSchema = z.object({
 });
 export type LandingMarket = z.infer<typeof landingMarketSchema>;
 
-/** One observed close of a token's main pool. */
+/** One observed 15-minute USD close of the token, from Jupiter. */
 export const candleSchema = z.object({ t: z.number().int(), c: fixedSchema });
 export type Candle = z.infer<typeof candleSchema>;
 /** Observed 24h closes by mint. A token without enough of them is absent. */

@@ -188,18 +188,37 @@
   flex-direction: column;
   gap: 6px;
   min-height: 0;
+  overflow: hidden;
 }
 .heroChart .chart {
   flex: 1;
   min-height: 0;
   touch-action: pan-y;
 }
+.heroFrame,
+.sparkFrame {
+  position: relative;
+  overflow: hidden;
+  background: rgba(10, 10, 12, 0.6);
+}
+.heroFrame {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  border-radius: 12px;
+}
+.sparkFrame {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
 .source {
   font-size: 11px;
   color: #a1a1a7;
 }
 .chartWait {
-  flex: 1;
+  position: absolute;
+  inset: 0;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.03);
 }
@@ -418,17 +437,32 @@
   padding: 0;
   list-style: none;
 }
-.rows a {
+.boardRow {
   display: grid;
   grid-template-columns: 32px minmax(0, 1.3fr) minmax(0, 1.4fr) 84px 96px;
   align-items: center;
   gap: 16px;
-  padding: 10px 12px;
+  padding: 0 12px;
   border-radius: 12px;
   transition: background 0.2s;
 }
-.rows a:hover {
+.boardRow:hover {
   background: #151518;
+}
+.boardRow > a {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 10px 0;
+}
+.rowChart {
+  z-index: 1;
+  grid-column: 3;
+  grid-row: 1;
+  height: 42px;
+  pointer-events: none;
 }
 .rowName strong,
 .rowName span {
@@ -448,7 +482,7 @@
   color: #a1a1a7;
 }
 .rowSpark {
-  height: 34px;
+  height: 42px;
 }
 .rowVolume,
 .rowPrice {
@@ -767,7 +801,7 @@
   .panel {
     padding: 18px 16px;
   }
-  .rows a {
+  .boardRow {
     grid-template-columns: 32px minmax(0, 1fr) minmax(0, 0.8fr) auto;
     gap: 12px;
   }

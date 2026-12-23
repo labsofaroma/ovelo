@@ -1,5 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { after } from "next/server";
 import { getMainnetMarkets, type MarketOptions } from "@/lib/sdk/markets";
 import { tryGetEnv } from "@/server/env";
 import {
@@ -107,7 +108,7 @@ async function completeOrPartial(): Promise<MarketsView> {
  */
 const cachedMarketsView = unstable_cache(
   () => completeRefresh(),
-  ["v1-markets-view", "1"],
+  ["v1-markets-view", "2"],
   { tags: [MARKETS_TAG], revalidate: MARKETS_REVALIDATE_SECONDS },
 );
 
@@ -123,6 +124,10 @@ const lastViewSlot = globalThis as unknown as Record<
 >;
 export function lastMarketsView(): LastView | null {
   return lastViewSlot[LAST_VIEW_KEY] ?? null;
+}
+
+export function resetLastMarketsViewForTests(): void {
+  lastViewSlot[LAST_VIEW_KEY] = undefined;
 }
 
 export async function getMarkets(): Promise<Loaded<MarketsView>> {
@@ -151,8 +156,32 @@ export type AssetLookup =
 
 /** Resolve a /stock/[symbol] segment against the cached catalog. */
 export async function getAsset(symbolOrMint: string): Promise<AssetLookup> {
+  const last = lastMarketsView();
+  const remembered = last ? findRow(last.view.rows, symbolOrMint) : undefined;
+  // A catalog refresh can take most of a minute, and Next holds the page open until it finishes.
+  // A snapshot that already names the listing's exchange can answer now; the refresh follows.
+  if (last && remembered && "underlyingMic" in remembered) {
+    after(() => {
+      void getMarkets();
+    });
+    return { state: "ok", row: remembered, view: last.view };
+  }
+  if (
+    last &&
+    !remembered &&
+    last.view.rows.every((row) => "underlyingMic" in row)
+  ) {
+    after(() => {
+      void getMarkets();
+    });
+    return { state: "not-found" };
+  }
   const markets = await getMarkets();
-  if (markets.state !== "ok") return markets;
+  if (markets.state !== "ok") {
+    if (last && remembered)
+      return { state: "ok", row: remembered, view: last.view };
+    return markets;
+  }
   const row = findRow(markets.data.rows, symbolOrMint);
   return row
     ? { state: "ok", row, view: markets.data }

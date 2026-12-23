@@ -18,6 +18,7 @@ import { TokenChart } from "@/features/stock/components/TokenChart";
 import { TradeUnavailable } from "@/features/stock/components/TradePlaceholder";
 import { TradeIsland } from "@/features/trade/components/TradeIsland";
 import { getStockPage } from "@/features/stock/server";
+import { issuerTicker } from "@/lib/sdk/research/yahoo-symbol";
 
 type Props = { params: Promise<{ symbol: string }> };
 
@@ -51,10 +52,7 @@ export default async function StockPage({ params }: Props) {
   return (
     <main
       id="main-content"
-      className={cn(
-        pageContainer,
-        "flex flex-col gap-3 pb-24 md:px-8 lg:pb-12",
-      )}
+      className={cn(pageContainer, "flex flex-col gap-3 pb-24 lg:pb-12")}
     >
       <nav
         aria-label="Breadcrumb"
@@ -105,9 +103,10 @@ function StockBody({
 }) {
   const { row } = page.lookup;
   const research = page.research;
-  // With no pool there is no token chart: the share's own history takes the main slot instead.
+  const underlying = issuerTicker(row.underlyingSymbol, row.underlyingMic);
+  // With no token closes there is no token chart: the share's own history takes the main slot.
   const history =
-    page.hasPool === false &&
+    page.chart === null &&
     research.state === "ok" &&
     research.data.closes.length
       ? research.data
@@ -119,18 +118,18 @@ function StockBody({
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_23rem] xl:grid-rows-[auto_1fr]">
       <div className="flex min-w-0 flex-col gap-4">
         <StockHeader row={row} />
-        {page.hasPool !== false ? (
-          <TokenChart mint={row.mint} symbol={row.symbol} />
+        {page.chart ? (
+          <TokenChart row={row} candles={page.chart} />
         ) : history ? (
           <PriceHistory
             data={history}
-            underlyingSymbol={row.underlyingSymbol}
-            note={`This is the ${row.underlyingSymbol} share price, not the ${row.symbol} token price. DexScreener lists no Solana pool for ${row.symbol}, so there is no token chart.`}
+            underlyingSymbol={underlying}
+            note={`This is the ${underlying} share price, not the ${row.symbol} token price. Jupiter returned no token closes for ${row.symbol}, so there is no token chart.`}
           />
         ) : (
           <Section title="No price chart yet">
             <p className="text-body text-muted">
-              DexScreener lists no Solana pool for {row.symbol}, and no share
+              Jupiter returned no token closes for {row.symbol}, and no share
               price history was observed.
             </p>
           </Section>
@@ -167,7 +166,7 @@ function StockBody({
       <div className="min-w-0 xl:col-start-1">
         <ResearchSections
           research={research}
-          underlyingSymbol={row.underlyingSymbol}
+          underlyingSymbol={underlying}
           showHistory={!history}
         />
       </div>

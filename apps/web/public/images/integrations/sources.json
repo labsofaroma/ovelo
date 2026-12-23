@@ -83,6 +83,18 @@
     "role": "Repository",
     "edit": "White for the dark theme"
   },
+  "x-ink.png": {
+    "page": "https://x.com/",
+    "asset": "apps/web/public/images/integrations/x.webp",
+    "role": "Litepaper link mark",
+    "edit": "Same X mark, filled with the litepaper ink #142019 so it shows on the light page"
+  },
+  "github-ink.png": {
+    "page": "https://github.com/",
+    "asset": "apps/web/public/images/integrations/github.webp",
+    "role": "Litepaper link mark",
+    "edit": "Same GitHub mark, filled with the litepaper ink #142019 so it shows on the light page"
+  },
   "discord.webp": {
     "page": "https://discord.com/",
     "asset": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/discord.svg",

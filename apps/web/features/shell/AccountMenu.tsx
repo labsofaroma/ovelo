@@ -21,8 +21,8 @@ import { routes } from "../shared/routes";
 import { shell } from "./copy";
 
 /**
- * Account links, opening upward from the sidebar footer. It does not load the wallet stack (v1
- * loads it inside trade surfaces only); connecting happens on the pages that trade.
+ * Account links, opening upward from the sidebar footer. Connecting happens once, from the
+ * wallet button in the top bar.
  */
 export function AccountMenu({ compact = false }: { compact?: boolean }) {
   return (

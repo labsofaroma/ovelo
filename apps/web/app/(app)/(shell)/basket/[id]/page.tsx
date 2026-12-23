@@ -88,7 +88,6 @@ export default async function BasketPage({ params, searchParams }: Props) {
         ) : (
           <>
             <BasketHeader basket={page.basket} />
-            <BasketBuy basket={page.basket} rows={page.rows} />
             <Section
               eyebrow="Weights"
               title="Allocation"
@@ -122,6 +121,7 @@ export default async function BasketPage({ params, searchParams }: Props) {
                 range={range}
               />
             </Suspense>
+            <BasketBuy basket={page.basket} rows={page.rows} />
           </>
         )}
       </Stack>

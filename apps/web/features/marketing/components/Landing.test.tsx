@@ -5,8 +5,8 @@ import { routes } from "../../shared/routes";
 import { privacyDocument } from "../content/privacy";
 import { termsDocument } from "../content/terms";
 import { useLive } from "../../live/store";
-import type { LandingMarket } from "../live";
-import { landingMarket, NVDA } from "../test-fixtures";
+import type { LandingCharts, LandingMarket } from "../live";
+import { landingCharts, landingMarket } from "../test-fixtures";
 import { recordTrail, useTrail } from "../trail";
 import { Landing } from "./Landing";
 
@@ -15,23 +15,31 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 
+vi.mock("lightweight-charts", () => ({
+  createChart: () => ({
+    addSeries: () => ({ setData: vi.fn() }),
+    timeScale: () => ({ fitContent: vi.fn() }),
+    remove: vi.fn(),
+  }),
+  AreaSeries: {},
+  ColorType: { Solid: "solid" },
+}));
+
 afterEach(() => {
   cleanup();
   useLive.setState(useLive.getInitialState(), true);
   useTrail.setState(useTrail.getInitialState(), true);
 });
 
-const renderLanding = (market: LandingMarket | null = landingMarket()) =>
+const renderLanding = (
+  market: LandingMarket | null = landingMarket(),
+  charts: LandingCharts = landingCharts(),
+) =>
   act(async () => {
     render(
       <Landing
         market={Promise.resolve(market)}
-        charts={Promise.resolve({
-          [NVDA]: Array.from({ length: 10 }, (_, i) => ({
-            t: Date.parse("2026-12-21T10:00:00Z") + i * 900_000,
-            c: { raw: String(140_000_000 + i * 100_000), decimals: 6 },
-          })),
-        })}
+        charts={Promise.resolve(charts)}
         research={Promise.resolve(null)}
       />,
     );
@@ -61,7 +69,9 @@ describe("Landing links and button texts", () => {
       expect(link.textContent?.trim()).not.toBe("");
       const href = link.getAttribute("href") ?? "";
       expect(
-        internal.has(href) || /^\/(stock|basket)\/[\w-]+$/.test(href),
+        internal.has(href) ||
+          href === "https://www.tradingview.com/" ||
+          /^\/(stock|basket)\/[\w-]+$/.test(href),
         href,
       ).toBe(true);
     }
@@ -73,10 +83,9 @@ describe("Landing market figures", () => {
     await renderLanding();
     expect(screen.getAllByText("$141.00").length).toBeGreaterThan(0);
     expect(
-      screen.getByRole("img", {
-        name: "NVDAx token price over the last 24 hours",
-      }),
-    ).toBeTruthy();
+      screen.getAllByRole("img", { name: "NVDAx 24h price, TradingView" })
+        .length,
+    ).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/illustrative|sample/i);
   });
 
@@ -134,31 +143,59 @@ describe("Landing footer", () => {
     return within(screen.getByRole("contentinfo"));
   };
 
-  it("links only to our own pages, llms.txt and the public repository", async () => {
+  it("links only to our own pages, llms.txt and published destinations", async () => {
     const anchors = new Set(
       [
         ...termsDocument.sections.map((s) => "id" in s && `/terms#${s.id}`),
         ...privacyDocument.sections.map((s) => "id" in s && `/privacy#${s.id}`),
       ].filter(Boolean),
     );
+    const published = [
+      "https://github.com/labsofaroma/ovelo",
+      "https://x.com/ovelofun",
+      "https://t.me/ovelofun",
+      "https://discord.gg/XsC6dzZ8EC",
+      "https://www.youtube.com/watch?v=38mGVvZKGE0",
+    ];
     for (const link of (await footer()).getAllByRole("link")) {
       const href = link.getAttribute("href") ?? "";
       expect(
         internal.has(href) ||
           anchors.has(href) ||
           href === "/llms.txt" ||
-          href.startsWith("https://github.com/labsofaroma/ovelo"),
+          href === "/litepaper.pdf" ||
+          href === "/pitch-deck.pdf" ||
+          href === "/brand-kit.zip" ||
+          published.some((url) => href === url || href.startsWith(`${url}#`)),
         href,
       ).toBe(true);
     }
   });
 
-  it("marks channels without a published address as Soon, not as links", async () => {
+  it("publishes the live channels and marks the rest as Soon", async () => {
     const view = await footer();
+    expect(view.getByRole("link", { name: "X" }).getAttribute("href")).toBe(
+      "https://x.com/ovelofun",
+    );
+    expect(
+      view.getByRole("link", { name: "Telegram" }).getAttribute("href"),
+    ).toBe("https://t.me/ovelofun");
+    expect(
+      view.getByRole("link", { name: "Discord" }).getAttribute("href"),
+    ).toBe("https://discord.gg/XsC6dzZ8EC");
+    expect(
+      view.getByRole("link", { name: "Demo video" }).getAttribute("href"),
+    ).toBe("https://www.youtube.com/watch?v=38mGVvZKGE0");
+    expect(
+      view.getByRole("link", { name: "Litepaper" }).getAttribute("href"),
+    ).toBe("/litepaper.pdf");
+    expect(
+      view.getByRole("link", { name: "Pitch deck" }).getAttribute("href"),
+    ).toBe("/pitch-deck.pdf");
+    expect(
+      view.getByRole("link", { name: "Brand kit" }).getAttribute("href"),
+    ).toBe("/brand-kit.zip");
     for (const name of [
-      "X",
-      "Telegram",
-      "Discord",
       "LinkedIn",
       "Stake",
       "Buy $OVELO",
@@ -167,7 +204,16 @@ describe("Landing footer", () => {
     ])
       expect(view.queryByRole("link", { name })).toBeNull();
     expect(view.getByText(/\$OVELO CA/).textContent).toMatch(/not launched/);
-    expect(view.getAllByText("Telegram")[0]!.textContent).toBe("Telegram Soon");
+    expect(view.getByText("LinkedIn").textContent).toBe("LinkedIn Soon");
+    expect(view.getByText("Litepaper").textContent).toBe("Litepaper");
+    expect(view.getByText("Pitch deck").textContent).toBe("Pitch deck");
+    expect(view.getByText("Brand kit").textContent).toBe("Brand kit");
+    expect(
+      view.getByRole("link", { name: "Ambassadors" }).getAttribute("href"),
+    ).toBe("/ambassadors");
+    expect(view.getByRole("link", { name: "Team" }).getAttribute("href")).toBe(
+      "/team",
+    );
     expect(view.getByRole("button", { name: "Privacy choices" })).toBeTruthy();
   });
 });

@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import {
   AssetAvatar,
-  Skeleton,
   Table,
   TableBody,
   TableCaption,
@@ -13,11 +11,9 @@ import {
 } from "@ovelo/ui";
 import { LiveFeed } from "../../live/components/LiveFeed";
 import { LiveChange, LiveCompact } from "../../live/components/LiveFigures";
-import { BrandLogo } from "../../shared/components/BrandLogo";
 import { NextAvatarImage } from "../../shared/components/NextAvatarImage";
 import { formatObservedAt } from "../../shared/freshness";
 import { routes } from "../../shared/routes";
-import { getMintsWithoutPool } from "../../stock/pools";
 import { WatchToggle } from "../../watchlist/components/WatchToggle";
 import type { MarketRow } from "../schema";
 import { CatalogSourceBadge } from "./CatalogSourceBadge";
@@ -32,21 +28,6 @@ export interface MarketTableProps {
   watchable?: boolean;
 }
 
-/** Streams in after the table: the pool lookup never delays the listings. */
-async function ChartCell({
-  row,
-  withoutPool,
-}: {
-  row: MarketRow;
-  withoutPool: Promise<ReadonlySet<string>>;
-}) {
-  return (await withoutPool).has(row.mint) ? (
-    <span className="text-caption text-muted">No pool to chart</span>
-  ) : (
-    <RowChart mint={row.mint} symbol={row.symbol} />
-  );
-}
-
 /**
  * Server-rendered market table; its figures follow the live feed. Rows keep the order they were
  * sorted in, so nothing moves under a finger.
@@ -57,7 +38,6 @@ export function MarketTable({
   caption,
   watchable = true,
 }: MarketTableProps) {
-  const withoutPool = getMintsWithoutPool(rows.map((row) => row.mint));
   return (
     <div className="overflow-hidden rounded-tile border border-line">
       <LiveFeed mints={rows.map((row) => row.mint)} />
@@ -68,18 +48,22 @@ export function MarketTable({
           not observed.
           <span className="max-xl:hidden">
             {" "}
-            Charts are by DexScreener, a third party, and cover the token’s
-            Solana pools.
+            Charts are{" "}
+            <a
+              href="https://www.tradingview.com/"
+              rel="noreferrer"
+              className="underline-offset-4 hover:underline"
+            >
+              TradingView
+            </a>{" "}
+            drawings of Jupiter 15-minute closes.
           </span>
         </TableCaption>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead scope="col">Asset</TableHead>
             <TableHead scope="col" className="px-1 max-xl:hidden">
-              <span className="inline-flex items-center gap-1.5">
-                Chart
-                <BrandLogo brand="dexscreener" size={12} />
-              </span>
+              Chart
             </TableHead>
             <TableHead scope="col" className="text-right">
               Token price
@@ -135,9 +119,7 @@ export function MarketTable({
                 </span>
               </TableCell>
               <TableCell className="w-42 px-1 py-2 max-xl:hidden">
-                <Suspense fallback={<Skeleton className="h-14 w-40" />}>
-                  <ChartCell row={row} withoutPool={withoutPool} />
-                </Suspense>
+                <RowChart row={row} />
               </TableCell>
               <TableCell className="text-right">
                 <PriceCell row={row} />

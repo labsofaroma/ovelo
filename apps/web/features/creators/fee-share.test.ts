@@ -9,7 +9,7 @@ import { publishBasket } from "./server";
 import { createTestDb } from "./test/db";
 import { ALICE, content, newId, registry } from "./test/fixtures";
 
-/** M11 Step 5a: the fee-share ledger is accounting only; the platform fee is 0 in this build. */
+/** M11 Step 5a: the fee-share ledger is accounting only; collection is off, so the recorded platform fee is 0. */
 let t: Awaited<ReturnType<typeof createTestDb>>;
 let basket: string;
 const NOW = new Date("2026-11-20T12:00:00.000Z");

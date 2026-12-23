@@ -112,7 +112,12 @@ test("builder: pick assets, weights reach 100%, preview renders, draft survives 
   // Without a wallet, publishing starts by connecting one (nothing is sent before that).
   const publishSection = page.getByRole("region", { name: "Publish" });
   await expect(
-    publishSection.getByRole("button", { name: "Connect wallet" }),
+    publishSection.getByText(
+      /Connect an invited creator wallet from the top bar/,
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Connect wallet" }),
   ).toBeVisible();
   await expect(page.getByText("The allocation is complete.")).toBeVisible();
 

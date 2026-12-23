@@ -76,10 +76,16 @@ async function loadXstockCatalog(
           "https://api.xstocks.fi/api/v2/public/assets",
         );
         asset.logoUrl = node.logo;
-        asset.underlyingSymbol =
+        asset.underlyingMic = node.underlying.exchange.mic || null;
+        const listed =
           node.underlying.symbol ||
           node.underlyingSymbol ||
           asset.symbol.replace(/x$/, "");
+        const prefix = asset.underlyingMic ? `${asset.underlyingMic}:` : "";
+        asset.underlyingSymbol =
+          prefix && listed.toUpperCase().startsWith(prefix)
+            ? listed.slice(prefix.length)
+            : listed;
         asset.kind =
           node.underlying.type === "ETF"
             ? "etf"

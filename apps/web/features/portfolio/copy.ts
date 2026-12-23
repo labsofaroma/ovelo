@@ -51,8 +51,10 @@ export const portfolioCopy = {
   description:
     "Mainnet holdings of your connected wallet. Values use observed token prices only; unpriced holdings are listed without a value.",
   connectBody:
-    "Connect a Solana mainnet wallet to see its holdings and the orders you placed through Ovelo. Ovelo reads public balances; it never holds your funds or keys.",
+    "Connect a Solana mainnet wallet from the top bar to see its holdings and the orders you placed through Ovelo. Ovelo reads public balances; it never holds your funds or keys.",
   reading: "Reading balances from Solana mainnet…",
+  readingDetail:
+    "Allocation, holdings, profit and loss, and orders appear when that read finishes.",
   unavailableTitle: "Your portfolio is unavailable right now",
   warningsTitle: "Some data is missing",
   balancesSource: "Solana mainnet RPC",

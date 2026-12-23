@@ -1,7 +1,10 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { issuerTicker } from "@/lib/sdk/research/yahoo-symbol";
 import { getStockResearch } from "@/lib/sdk/research/service";
 import type { ResearchAsset } from "@/lib/sdk/research/types";
+import { MIN_CHART_CLOSES, type TokenCandle } from "../markets/chart-ranges";
+import { getTokenChart } from "../markets/chart-server";
 import { getAsset, type AssetLookup } from "../markets/server";
 import type { MarketRow } from "../markets/schema";
 import {
@@ -11,7 +14,6 @@ import {
   type Loaded,
 } from "../shared/upstream";
 import { toResearchView } from "./normalize";
-import { getHasPool } from "./pools";
 import {
   researchViewSchema,
   symbolParamSchema,
@@ -26,10 +28,12 @@ export const RESEARCH_REVALIDATE_SECONDS = 300;
 function researchAsset(row: MarketRow): ResearchAsset {
   return {
     mint: row.mint,
-    underlyingSymbol: row.underlyingSymbol,
+    symbol: row.symbol,
+    underlyingSymbol: issuerTicker(row.underlyingSymbol, row.underlyingMic),
     name: row.name,
     kind: row.kind,
     issuer: row.issuer,
+    underlyingMic: row.underlyingMic ?? null,
   };
 }
 
@@ -45,7 +49,14 @@ export async function fetchResearchView(
 function cachedResearch(asset: ResearchAsset): Promise<ResearchView> {
   return unstable_cache(
     () => fetchResearchView(asset),
-    ["v1-research-view", "1", asset.mint, asset.underlyingSymbol],
+    [
+      "v1-research-view",
+      "2",
+      asset.mint,
+      asset.symbol,
+      asset.underlyingSymbol,
+      asset.underlyingMic ?? "",
+    ],
     {
       tags: [RESEARCH_TAG, researchTag(asset.mint)],
       revalidate: RESEARCH_REVALIDATE_SECONDS,
@@ -71,8 +82,8 @@ export type StockPage =
       state: "ok";
       lookup: Extract<AssetLookup, { state: "ok" }>;
       research: Loaded<ResearchView>;
-      /** A Solana pool to chart; null when that could not be checked. */
-      hasPool: boolean | null;
+      /** Jupiter closes for the token chart. Null when too few were observed. */
+      chart: TokenCandle[] | null;
     }
   | { state: "not-found" }
   | Extract<AssetLookup, { state: "unavailable" }>;
@@ -86,9 +97,14 @@ export async function getStockPage(segment: string): Promise<StockPage> {
   if (!parsed.success) return { state: "not-found" };
   const lookup = await getAsset(parsed.data);
   if (lookup.state !== "ok") return lookup;
-  const [research, hasPool] = await Promise.all([
+  const [research, chart] = await Promise.all([
     getResearch(lookup.row),
-    getHasPool(lookup.row.mint),
+    getTokenChart(lookup.row.mint, "1d").catch(() => []),
   ]);
-  return { state: "ok", lookup, research, hasPool };
+  return {
+    state: "ok",
+    lookup,
+    research,
+    chart: chart.length >= MIN_CHART_CLOSES ? chart : null,
+  };
 }

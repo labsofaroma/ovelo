@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ovelo pitch deck</title>
+    <style>
+      @font-face {
+        font-family: Manrope;
+        src: url("../../apps/web/public/fonts/manrope-latin.woff2") format("woff2");
+        font-weight: 400 700;
+        font-display: swap;
+      }
+      :root {
+        --ink: #0d1b3e;
+        --muted: #5c6780;
+        --line: #e6e8ef;
+        --card: #f4f6fb;
+        --blue: #d7e6ff;
+        --navy: #10204a;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: #fff; color: var(--ink); }
+      body { font-family: Manrope, "Segoe UI", sans-serif; }
+      .slide {
+        width: 13.333in;
+        height: 7.5in;
+        padding: 0.48in 0.58in 0.42in;
+        page-break-after: always;
+        position: relative;
+        overflow: hidden;
+        background: #fff;
+      }
+      .slide:last-child { page-break-after: auto; }
+      .kicker {
+        margin: 0 0 10px;
+        color: #3d4d78;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        font-weight: 700;
+      }
+      h1, h2 { margin: 0; font-weight: 650; letter-spacing: -0.04em; line-height: 1.05; }
+      h1 { font-size: 54px; }
+      h2 { font-size: 34px; max-width: 11.4in; }
+      em { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-style: italic; }
+      p { margin: 0; }
+      .lede { margin-top: 16px; max-width: 7.4in; color: #33405f; font-size: 16px; line-height: 1.4; }
+      .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 1.15in; }
+      .brand img { width: 28px; height: 28px; }
+      .brand strong { font-size: 22px; font-weight: 500; letter-spacing: -0.04em; }
+      .foot {
+        position: absolute; left: 0.58in; right: 0.58in; bottom: 0.28in;
+        display: flex; justify-content: space-between; color: #8b93a7; font-size: 12px;
+      }
+      .pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--blue); color: var(--ink); border-radius: 999px;
+        padding: 6px 12px; font-size: 13px; font-weight: 650;
+      }
+      .row { display: flex; justify-content: space-between; align-items: center; margin-top: 1.3in; }
+      .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+      .card { background: var(--card); border-radius: 18px; padding: 22px 20px; min-height: 3.3in; }
+      .card h3 { margin: 18px 0 10px; font-size: 22px; letter-spacing: -0.03em; }
+      .card p, .note, li { color: #3c4763; font-size: 14px; line-height: 1.4; }
+      .split { display: grid; grid-template-columns: 0.92fr 1.2fr; gap: 28px; margin-top: 22px; align-items: start; }
+      .shot { width: 100%; border-radius: 16px; border: 1px solid var(--line); }
+      ul { margin: 16px 0 0; padding: 0; list-style: none; }
+      li { margin: 0 0 12px; padding-left: 0; }
+      .metrics { display: flex; gap: 10px; margin-top: 16px; }
+      .metric { background: var(--blue); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
+      .metric.plain { background: transparent; padding-left: 0; font-weight: 650; }
+      .note { margin-top: 8px; font-size: 12px; }
+      .logos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+      .logo {
+        display: inline-flex; align-items: center; gap: 6px;
+        border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px 4px 4px;
+        font-size: 12px; background: #fff;
+      }
+      .logo img, .mark { width: 18px; height: 18px; object-fit: contain; border-radius: 4px; }
+      .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px; }
+      .step { background: var(--card); border-radius: 18px; padding: 18px 16px; min-height: 3.15in; position: relative; }
+      .step.dark { background: var(--navy); color: #fff; }
+      .step.dark p { color: #d5dcf0; }
+      .num {
+        width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--blue); color: var(--ink); font-size: 13px; font-weight: 700; margin-bottom: 28px;
+      }
+      .step h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: -0.03em; }
+      table { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 14px; }
+      th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+      th { color: #3d4d78; font-size: 12px; }
+      tr.ours td { background: #eaf2ff; font-weight: 700; }
+      .why { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 12px; margin-top: 18px; }
+      .why div { background: var(--card); border-radius: 16px; padding: 16px; }
+      .why .dark { background: var(--navy); color: #fff; }
+      .why h3 { margin: 0 0 6px; font-size: 16px; }
+      .why p { margin: 0; font-size: 13px; color: #3c4763; }
+      .why .dark p { color: #d5dcf0; }
+      .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .stat { background: var(--card); border-radius: 16px; padding: 16px 18px; }
+      .stat b { display: block; font-size: 36px; letter-spacing: -0.04em; }
+      .stat span { color: var(--muted); font-size: 13px; }
+      .earn { background: var(--navy); color: #fff; border-radius: 18px; padding: 22px; }
+      .earn h3 { margin: 0 0 12px; }
+      .earn p { color: #d5dcf0; font-size: 13px; margin: 0 0 10px; }
+      .earn strong { color: #fff; }
+      .darkslide { background: var(--navy); color: #fff; }
+      .darkslide .kicker, .darkslide .foot { color: #9eb0d8; }
+      .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; }
+      .phase { background: #1a2d63; border-radius: 18px; padding: 18px; min-height: 2.7in; }
+      .phase span { display: inline-block; background: var(--blue); color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
+      .phase h3 { margin: 16px 0 8px; font-size: 24px; }
+      .phase p { color: #d5dcf0; font-size: 14px; line-height: 1.4; }
+      .ask { display: flex; justify-content: space-between; gap: 20px; margin-top: 22px; align-items: end; }
+      .ask p { color: #d5dcf0; font-size: 15px; max-width: 8.6in; }
+    </style>
+  </head>
+  <body>
+    <section class="slide">
+      <div class="brand">
+        <img src="../../apps/web/public/images/ovelo-mark.svg" alt="" />
+        <strong>ovelo</strong>
+      </div>
+      <h1>Own real stocks <em>from your own wallet.</em></h1>
+      <p class="lede">Research, buy single names or themed baskets of tokenized stocks on Solana, and sign every purchase yourself.</p>
+      <div class="row">
+        <span class="pill">Live beta · ovelo.fun</span>
+        <span class="note">Seed pitch · December 2026</span>
+      </div>
+      <div class="logos">
+        <span class="logo"><img src="../../apps/web/public/images/integrations/solana.webp" alt="" /> Solana</span>
+        <span class="logo"><img src="../../apps/web/public/images/integrations/jupiter.png" alt="" /> Jupiter</span>
+        <span class="logo"><img src="../../apps/web/public/token-logos/usdc.png" alt="" /> USDC</span>
+        <span class="logo"><img src="../../apps/web/public/token-logos/usdt.svg" alt="" /> USDT</span>
+        <span class="logo"><img src="../../apps/web/public/token-logos/sol.png" alt="" /> SOL</span>
+      </div>
+      <div class="foot"><span>Ovelo</span><span>1</span></div>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">PROBLEM</p>
+      <h2>People holding dollars on-chain can’t easily <em>own the companies they believe in.</em></h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Outside the US, access is poor</h3>
+          <p>Many non-US investors face high minimums, slow onboarding, or no access at all to US stocks.</p>
+        </article>
+        <article class="card">
+          <h3>Brokers take custody</h3>
+          <p>Crypto-native savers holding USDC must hand money to an intermediary to get equity exposure.</p>
+        </article>
+        <article class="card">
+          <h3>Tokenized stocks are hard to use</h3>
+          <p>They exist on Solana, but are spread across issuers, with no research, no baskets, and no recurring buys in the user’s own wallet.</p>
+        </article>
+      </div>
+      <div class="foot"><span>Ovelo</span><span>2</span></div>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">SOLUTION</p>
+      <div class="split">
+        <div>
+          <h2>Ovelo: a self-custody stock app on Solana.</h2>
+          <ul>
+            <li>Research any listed tokenized stock with sourced, timestamped data.</li>
+            <li>Buy one name, or a themed basket, in one flow.</li>
+            <li>Every purchase is signed in the user’s own wallet. Ovelo never holds keys or funds.</li>
+          </ul>
+          <div class="logos">
+            <span class="logo"><img src="../../apps/web/public/images/integrations/phantom.webp" alt="" /> Phantom</span>
+            <span class="logo"><img src="../../apps/web/public/images/integrations/solflare.webp" alt="" /> Solflare</span>
+            <span class="logo"><img src="../../apps/web/public/images/integrations/backpack.webp" alt="" /> Backpack</span>
+            <span class="logo"><img src="../../apps/web/public/images/integrations/walletconnect.webp" alt="" /> WalletConnect</span>
+          </div>
+        </div>
+        <img class="shot" src="landing.png" alt="Ovelo landing page" />
+      </div>
+      <div class="foot"><span>Ovelo</span><span>3</span></div>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">PRODUCT · MARKETS</p>
+      <div class="split">
+        <div>
+          <h2>Every tokenized stock in one catalog.</h2>
+          <p class="lede">xStocks, PreStocks and Backpack listings, matched and priced from live Solana markets.</p>
+          <div class="metrics">
+            <span class="metric">1,570 listings</span>
+            <span class="metric plain">294 priced</span>
+          </div>
+          <p class="note">Observed on ovelo.fun, 23 Dec 2026, 12:12 UTC. A listing can be unpriced when no token price has been observed.</p>
+          <div class="logos">
+            <span class="logo"><img src="../../apps/web/public/images/integrations/xstocks.webp" alt="" /> xStocks</span>
+            <span class="logo"><img src="../../apps/web/public/images/integrations/prestocks.webp" alt="" /> PreStocks</span>
+            <span class="logo"><img src="../../apps/web/public/images/integrations/backpack.webp" alt="" /> Backpack</span>
+          </div>
+          <div class="logos">
+            <img class="mark" src="../../apps/web/public/company-logos/nvda.webp" alt="NVIDIA" />
+            <img class="mark" src="../../apps/web/public/company-logos/aapl.webp" alt="Apple" />
+            <img class="mark" src="../../apps/web/public/company-logos/msft.webp" alt="Microsoft" />
+            <img class="mark" src="../../apps/web/public/company-logos/amzn.webp" alt="Amazon" />
+            <img class="mark" src="../../apps/web/public/company-logos/googl.webp" alt="Alphabet" />
+            <img class="mark" src="../../apps/web/public/company-logos/tsla.webp" alt="Tesla" />
+          </div>
+          <p class="note">Company marks identify the underlying asset. They are not an endorsement.</p>
+        </div>
+        <img class="shot" src="markets.png" alt="Ovelo markets catalog" />
+      </div>
+      <div class="foot"><span>Ovelo</span><span>4</span></div>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">PRODUCT · RESEARCH AND BUY</p>
+      <div class="split">
+        <div>
+          <h2>From research to a signed buy on one page.</h2>
+          <ul>
+            <li>Token price, token chart, underlying share history, and company research with source and time.</li>
+            <li>Mainnet spot purchase routed through Jupiter, with the minimum output shown before signing.</li>
+            <li>Paid in USDC, USDT, or SOL. Paper practice stays in the browser, with no funds moved.</li>
+          </ul>
+          <div class="logos">
+            <span class="logo"><img src="../../apps/web/public/images/integrations/jupiter.png" alt="" /> Jupiter</span>
+            <span class="logo"><img src="../../apps/web/public/images/integrations/pyth.png" alt="" /> Pyth</span>
+            <span class="logo"><img src="../../apps/web/public/images/integrations/yahoo-finance.webp" alt="" /> Yahoo Finance</span>
+          </div>
+        </div>
+        <img class="shot" src="stock.png" alt="NVIDIA xStock page" />
+      </div>
+      <div class="foot"><span>Ovelo</span><span>5</span></div>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">PRODUCT · BASKETS AND CREATORS</p>
+      <div class="split">
+        <div>
+          <h2>Buy a whole theme in one flow.</h2>
+          <p class="lede">20 curated baskets, plus a builder: pick 2 to 12 stocks with weights that add up to exactly 100%.</p>
+          <ul>
+            <li>Shows which constituents are listed and priced right now.</li>
+            <li>Invited creators publish baskets signed with their wallet and share them as Solana Blinks.</li>
+          </ul>
+          <p class="note">Listing status observed on the baskets page, 23 Dec 2026, 12:14 UTC.</p>
+        </div>
+        <img class="shot" src="baskets.png" alt="Ovelo baskets page" />
+      </div>
+      <div class="foot"><span>Ovelo</span><span>6</span></div>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">HOW IT WORKS</p>
+      <h2>Ovelo prepares the transaction. <em>The wallet signs it.</em></h2>
+      <div class="steps">
+        <article class="step">
+          <div class="num">1</div>
+          <h3>User picks a stock or basket</h3>
+          <p>Prices from Jupiter, research with source and time.</p>
+        </article>
+        <article class="step">
+          <div class="num">2</div>
+          <h3>Ovelo builds the route</h3>
+          <p>A Jupiter swap from the payment token into each stock, with minimum outputs, simulated before review.</p>
+        </article>
+        <article class="step">
+          <div class="num">3</div>
+          <h3>User signs in their wallet</h3>
+          <p>Phantom, Solflare, Backpack, or any standard Solana wallet.</p>
+        </article>
+        <article class="step dark">
+          <div class="num">4</div>
+          <h3>Stocks land in the wallet</h3>
+          <p>xStocks, PreStocks, or Backpack tokens, held by the user.</p>
+        </article>
+      </div>
+      <p class="note">Recurring investing uses Ovelo Guard: bounded approvals, Pyth price checks, no vault. Guard is not on mainnet. The public site keeps recurring off until that launch.</p>
+      <div class="foot"><span>Ovelo</span><span>7</span></div>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">COMPETITION AND WHY NOW</p>
+      <h2>The option that combines self-custody, research and baskets.</h2>
+      <table>
+        <thead>
+          <tr><th></th><th>Self-custody</th><th>Research</th><th>Baskets</th><th>Recurring</th><th>Creators</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Traditional brokers</td><td>No</td><td>Yes</td><td>Some</td><td>Yes</td><td>No</td></tr>
+          <tr><td>Exchange stock tokens</td><td>No</td><td>Limited</td><td>No</td><td>Some</td><td>No</td></tr>
+          <tr><td>Raw DEX swaps</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+          <tr class="ours"><td>Ovelo</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Not on mainnet yet</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+      <div class="why">
+        <div><h3>Supply exists</h3><p>Tokenized stocks on Solana.</p></div>
+        <div><h3>Rails exist</h3><p>Jupiter, Pyth, standard wallets.</p></div>
+        <div class="dark"><h3>The product layer is missing</h3><p>Ovelo is that consumer front door.</p></div>
+      </div>
+      <div class="foot"><span>Ovelo</span><span>8</span></div>
+    </section>
+
+    <section class="slide">
+      <p class="kicker">TRACTION AND BUSINESS MODEL</p>
+      <h2>Live on mainnet since 16 November 2026. <em>Fee collection stays off in this beta.</em></h2>
+      <div class="split">
+        <div class="stats">
+          <div class="stat"><b>1,570</b><span>tokenized stocks listed, observed 23 Dec 2026, 12:12 UTC</span></div>
+          <div class="stat"><b>20</b><span>curated baskets</span></div>
+          <div class="stat"><b>3</b><span>issuers: xStocks, PreStocks, Backpack</span></div>
+          <div class="stat"><b>$50</b><span>beta limit per purchase. $200 per wallet per UTC day.</span></div>
+        </div>
+        <div class="earn">
+          <h3>How Ovelo earns</h3>
+          <p><strong>Purchase fee.</strong> The platform fee is 1% on spot and basket buys. Collection is off. Production boot refuses a non-zero encoded fee.</p>
+          <p><strong>Recurring fee.</strong> Planned per Guard installment. Off until Guard is on mainnet.</p>
+          <p><strong>Creator share.</strong> Planned as part of those fees. Off. No payout exists.</p>
+          <p><strong>$OVELO.</strong> Not launched. A pump.fun default-mode launch is planned. No mint is published.</p>
+        </div>
+      </div>
+      <div class="foot"><span>Ovelo</span><span>9</span></div>
+    </section>
+
+    <section class="slide darkslide">
+      <p class="kicker">ROADMAP AND ASK</p>
+      <h2>Next: recurring investing on mainnet, <em>after Guard is audited.</em></h2>
+      <div class="phases">
+        <article class="phase">
+          <span>Now</span>
+          <h3>Public beta</h3>
+          <p>Markets, research, spot and basket buys, portfolio and P&amp;L, notifications, creator dashboard.</p>
+        </article>
+        <article class="phase">
+          <span>Next</span>
+          <h3>Ovelo Guard on mainnet</h3>
+          <p>External audit, multisig handover, then recurring USDC plans. No date is set.</p>
+        </article>
+        <article class="phase">
+          <span>Then</span>
+          <h3>Scale and trust</h3>
+          <p>Mobile app, public status page, bug bounty, paid RPC with failover. $OVELO stays unpublished until launch.</p>
+        </article>
+      </div>
+      <div class="ask">
+        <p>We are raising a seed round to audit and launch Ovelo Guard, and to grow through creators. Logos on this deck identify a source. They are not a partnership.</p>
+        <span class="pill">ovelo.fun</span>
+      </div>
+      <div class="foot"><span>Ovelo</span><span>10</span></div>
+    </section>
+  </body>
+</html>

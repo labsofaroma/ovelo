@@ -127,7 +127,7 @@ Local Node is 24.21.0; AGENTS.md pins 24.12.0. Without the placeholders, `build:
 
 **What exists**
 - `features/trade/server/fees.ts` `feeSummary` returns `platformFeeBps: 0`, typed as the literal `0`.
-- The schema enforces `z.literal(0)` (`features/trade/schema.ts:111`), and the review screen hardcodes the row "Ovelo fee: None" (`ReviewPanel.tsx:147`).
+- The schema enforces `z.literal(0)` (`features/trade/schema.ts:111`). The review screen shows the published 1% platform fee and that collection is off.
 - The Jupiter build (`features/trade/server/route.ts`, `jupiter.ts`) sends no `platformFeeBps` or `feeAccount`, and rejects a route whose `platformFee.feeBps` is not 0.
 - Zero is also enforced in `lib/sdk/jupiter/instruction.ts`, `packages/guard/src/jupiter/instruction.ts:176`, `packages/guard/src/v1/mainnet/route.ts:134`, the program's `integrations/jupiter.rs:99` and `docs/audit/threat-model.md` A7.
 - The fee-account budget is in `docs/REWRITE-PLAN.md:278`.

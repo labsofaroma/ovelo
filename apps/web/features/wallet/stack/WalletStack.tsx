@@ -29,7 +29,7 @@ import { WalletPicker } from "./WalletPicker";
 import {
   accountOnCluster,
   CHAIN_ID,
-  rpcReportsGenesis,
+  confirmClusterGenesis,
   storageKey,
   wrongNetworkMessage,
   type ClusterConfig,
@@ -84,7 +84,7 @@ function Bridge({
 
   useEffect(() => {
     let live = true;
-    void rpcReportsGenesis(cluster.rpcUrl, cluster.genesisHash).then((ok) => {
+    void confirmClusterGenesis(cluster).then((ok) => {
       if (live) setNetwork(ok ? "ok" : "wrong");
     });
     return () => {
@@ -184,6 +184,7 @@ function Bridge({
 
   const value = useMemo<WalletState>(
     () => ({
+      hosted: true,
       cluster: cluster.cluster,
       status,
       signer: status === "connected" ? signer : null,

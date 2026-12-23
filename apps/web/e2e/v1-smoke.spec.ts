@@ -52,10 +52,6 @@ for (const theme of THEMES) {
       page,
     }) => {
       await useTheme(page, theme);
-      // The live token charts stream forever, so the network would never go idle.
-      await page.route(/^https:\/\/(dexscreener\.com|www\.gmgn\.cc)\//, (r) =>
-        r.abort(),
-      );
       const response = await page.goto(entry.path());
       expect(response?.status()).toBe(200);
       await expectPageBasics(page, theme);

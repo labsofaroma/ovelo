@@ -13,9 +13,10 @@ import {
 /**
  * M11 Step 5a (migration `0009_fee_share_ledger`): ACCOUNTING ONLY. One row per confirmed
  * creator-basket order: the basket, its creator, the order's notional and the creator's share in
- * basis points from configuration at the time it was recorded. The platform fee is 0 during the
- * beta, so `fee_raw` and `share_raw` are 0. No payout exists; nothing here moves money. Amounts
- * are raw units in `numeric(20,0)` (exact integers; read with BigInt()).
+ * basis points from configuration at the time it was recorded. The published platform fee is
+ * 1%. Collection is off, so the recorded fee is 0 during the beta, and `fee_raw` and `share_raw`
+ * are 0. No payout exists; nothing here moves money. Amounts are raw units in `numeric(20,0)`
+ * (exact integers; read with BigInt()).
  */
 const timestamptz = (name: string) =>
   timestamp(name, { withTimezone: true, mode: "date" });

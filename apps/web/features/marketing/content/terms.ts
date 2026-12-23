@@ -1,3 +1,4 @@
+import { platformFeeCopy } from "../../shared/platform-fee";
 import type { LegalDocument } from "../schema";
 
 /**
@@ -10,7 +11,7 @@ export const termsDocument = {
     "Terms for exploring tokenized assets, paper trading and wallet-approved swaps in Ovelo.",
   introduction:
     "Know what the interface does, what you approve, and where the responsibilities sit.",
-  updated: "2026-09-13",
+  updated: "2026-12-23",
   sections: [
     {
       heading: "Using Ovelo",
@@ -27,7 +28,7 @@ export const termsDocument = {
     {
       heading: "Wallet-approved transactions",
       paragraphs: [
-        "Review the input and output assets, mint addresses, amount, fees, minimum received and expiry before approving. You remain responsible for your wallet and credentials. Network fees may be charged even when a transaction fails. Transactions recorded onchain are generally irreversible, and a lost execution response does not prove a trade failed. Check wallet activity before submitting again.",
+        `Review the input and output assets, mint addresses, amount, fees, minimum received and expiry before approving. ${platformFeeCopy.publishedAndOff} You remain responsible for your wallet and credentials. Network fees may be charged even when a transaction fails. Transactions recorded onchain are generally irreversible, and a lost execution response does not prove a trade failed. Check wallet activity before submitting again.`,
       ],
     },
     {

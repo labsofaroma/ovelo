@@ -15,9 +15,6 @@ const PAGES = [
 for (const width of [320, 375, 768, 1440])
   test(`boxes fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.route(/^https:\/\/(dexscreener\.com|www\.gmgn\.cc)\//, (r) =>
-      r.abort(),
-    );
     for (const path of PAGES) {
       await page.goto(path);
       await expect(page.locator("h1")).toBeVisible();

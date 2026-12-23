@@ -11,9 +11,10 @@ import {
 } from "../../../shared/fixed";
 import { formatDay } from "../../../shared/freshness";
 import { summarize } from "../../../stock/chart";
+import { sharePlotPoints } from "../../../stock/components/chart-points";
+import { PricePlot } from "../../../stock/components/PricePlot";
 import { basketChange, type LandingResearch } from "../../live";
 import type { MarketPromise } from "./HeroCards";
-import { LineChart } from "./LineChart";
 import { directionOf, Logo, Percent, Price, useRotation } from "./parts";
 import styles from "./live.module.css";
 
@@ -31,10 +32,7 @@ export function ResearchPreview({
         <p className={styles.empty}>Share history is unavailable right now</p>
       </div>
     );
-  const points = data.closes.map((p) => ({
-    t: Date.parse(p.date),
-    c: p.close,
-  }));
+  const plot = sharePlotPoints(data.closes);
   return (
     <div className={styles.preview}>
       <div className={styles.previewHead}>
@@ -45,13 +43,18 @@ export function ResearchPreview({
         Daily closes, {formatDay(summary.first.date)} to{" "}
         {formatDay(summary.last.date)} · <Percent value={summary.change} />
       </span>
-      <LineChart
-        className={styles.previewChart}
-        points={points}
-        direction={directionOf(summary.change)}
-        label={`${data.underlyingSymbol} daily closes`}
-        explore
-      />
+      <div className={styles.previewChart}>
+        {plot.length >= 2 ? (
+          <PricePlot
+            daily
+            points={plot}
+            tone={directionOf(summary.change)}
+            label={`${data.underlyingSymbol} share price, TradingView`}
+          />
+        ) : (
+          <p className={styles.empty}>Share history is unavailable right now</p>
+        )}
+      </div>
       <dl className={styles.previewFigures}>
         {data.low52w && data.high52w ? (
           <Range

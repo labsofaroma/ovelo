@@ -6,7 +6,9 @@ const sdk = vi.hoisted(() => ({ getStockResearch: vi.fn() }));
 const markets = vi.hoisted(() => ({ getAsset: vi.fn() }));
 vi.mock("@/lib/sdk/research/service", () => sdk);
 vi.mock("../markets/server", () => markets);
-vi.mock("./pools", () => ({ getHasPool: async () => true }));
+vi.mock("../markets/chart-server", () => ({
+  getTokenChart: async () => [],
+}));
 vi.mock("next/cache", () => ({
   unstable_cache: (fn: () => unknown) => fn,
 }));

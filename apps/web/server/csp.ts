@@ -33,7 +33,7 @@ export const FIXED_CONNECT_SOURCES = [
   "wss://relay.walletconnect.org",
   "https://verify.walletconnect.org",
   "https://explorer-api.walletconnect.com",
-  // WalletConnect QR modal (Reown AppKit): JSON-RPC proxy, wallet list and event pulse.
+  // Reown AppKit connect window: JSON-RPC proxy, wallet list and event pulse.
   "https://rpc.walletconnect.org",
   "https://api.web3modal.org",
   "https://pulse.walletconnect.org",
@@ -114,12 +114,11 @@ export function buildCsp(input: {
     "style-src 'self' 'unsafe-inline'",
     // api.web3modal.org: wallet logos in the WalletConnect QR modal.
     `img-src 'self' data: blob: ${IMAGE_HOSTS.map((host) => `https://${host}`).join(" ")} https://api.web3modal.org`,
-    "font-src 'self' data:",
+    // fonts.reown.com: type used by the Reown AppKit connect window.
+    "font-src 'self' data: https://fonts.reown.com",
     `connect-src ${connectSources(env).join(" ")}`,
-    // dexscreener.com, www.gmgn.cc: the token charts on /stock/[symbol] and in market tables
-    // (features/stock/token-charts.ts).
-    // Listed for every route: a client-side navigation keeps the CSP of the page it started from.
-    "frame-src https://verify.walletconnect.org https://verify.walletconnect.com https://challenges.cloudflare.com https://dexscreener.com https://www.gmgn.cc",
+    // Token charts are drawn in the browser from Jupiter closes. No chart provider is framed.
+    "frame-src https://verify.walletconnect.org https://verify.walletconnect.com https://challenges.cloudflare.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     ...(development ? [] : ["upgrade-insecure-requests"]),

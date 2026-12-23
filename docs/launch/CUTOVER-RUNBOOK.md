@@ -125,7 +125,7 @@ Do these with steps 4, 8 and 10; they ran first on `beta.<domain>` ([BETA-RUNBOO
   - a production Telegram bot (or the beta one, with the webhook moved to the production URL);
   - VAPID keys generated for the production deployment. New keys mean beta push subscriptions do not carry over: users turn push on again;
   - `OVELO_NOTIFY_WORKER_SECRET` and the QStash schedule pointed at `https://<domain>/api/v1/notifications/deliver`.
-- [ ] `pnpm check:prod-env` (production profile) shows each channel you turned on as `ok`, and `OVELO_PLATFORM_FEE_BPS` unset or `0`.
+- [ ] `pnpm check:prod-env` (production profile) shows each channel you turned on as `ok`, and `OVELO_PLATFORM_FEE_BPS` unset or `0` (published platform fee is 1%; collection is off).
 - [ ] **P5 on production** (step 8):
   - the P&L row of the test stock (cost basis = the amount spent, quantity = the exact fill);
   - a notification for the test purchase on each channel you turned on;
@@ -136,7 +136,7 @@ Do these with steps 4, 8 and 10; they ran first on `beta.<domain>` ([BETA-RUNBOO
   - Sentry errors from `v1/notifications/*`.
 - [ ] **Rollback:** `OVELO_NOTIFICATIONS=off` pauses notifications without touching trading; `OVELO_TRADING=off` stops trading without touching notifications.
 - [ ] **Not in this launch:**
-  - a platform fee and creator payouts (5b: needs the owner's and counsel's approval, and its own reviewed trade-path change);
+  - turning on collection of the published 1% platform fee, and creator payouts (5b: needs the owner's and counsel's approval, and its own reviewed trade-path change);
   - email notifications;
   - on-ramp links;
   - Ovelo Guard on mainnet (M12).

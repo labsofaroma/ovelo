@@ -20,9 +20,9 @@ async function buy(page: Page, path: string, amount: string) {
   await expect(
     ticket.getByText("Mainnet · spot purchase").first(),
   ).toBeVisible();
-  await ticket.getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("button", { name: "Connect wallet" }).click();
   await expect(
-    ticket.getByRole("button", { name: /Disconnect/ }),
+    page.getByRole("button", { name: /Wallet connected$/ }),
   ).toBeVisible();
   await ticket.getByLabel(/Amount/).fill(amount);
   await ticket.getByRole("button", { name: "Get quote" }).click();
@@ -177,7 +177,7 @@ for (const theme of THEMES) {
     const ticket = page.locator("section", {
       has: page.getByRole("heading", { name: /^Buy / }),
     });
-    await ticket.getByRole("button", { name: "Connect wallet" }).click();
+    await page.getByRole("button", { name: "Connect wallet" }).click();
     // The recorded stock order (e2e/fork/run.ts records a route for 1 USDC).
     await ticket.getByLabel(/Amount/).fill("1");
     await ticket.getByRole("button", { name: "Get quote" }).click();

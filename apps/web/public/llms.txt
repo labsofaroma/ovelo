@@ -4,18 +4,31 @@
 
 Tokenized stocks are issuer-defined exposure, not direct brokerage shares. They carry market, liquidity, issuer and network risk. Trading is restricted in some countries. Nothing on the site is investment advice.
 
+The platform fee is 1%. Ovelo is not collecting it now.
+
 ## Pages
 
+- [Website](https://ovelo.fun)
 - [Markets](/markets): tokenized stocks with sourced prices and observation times
 - [Baskets](/baskets): themed baskets and their allocations
 - [Creators](/creators): people who publish baskets
 - [Get started](/get-started): wallet setup and a first purchase
+- [Ambassadors](/ambassadors): the ambassador program is live on Discord; content posting on X is the main rule; the program pool is $10,000 for every 2 months
+- [Team](/team): Amaan Sayyad, CEO of Ovelo, and six contractors
+- [Demo video](https://www.youtube.com/watch?v=38mGVvZKGE0)
+- [Litepaper](/litepaper.pdf)
+- [Pitch deck](/pitch-deck.pdf)
+- [Brand kit](/brand-kit.zip)
 
 ## Legal
 
 - [Terms](/terms)
 - [Privacy](/privacy)
 
-## Source
+## Source and community
 
 - [GitHub](https://github.com/labsofaroma/ovelo)
+- [X](https://x.com/ovelofun)
+- [Amaan Sayyad on X](https://x.com/amaanbiz)
+- [Telegram](https://t.me/ovelofun)
+- [Discord](https://discord.gg/XsC6dzZ8EC)

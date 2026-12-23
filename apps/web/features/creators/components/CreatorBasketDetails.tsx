@@ -85,7 +85,6 @@ export async function CreatorBasketDetails({
                 </p>
               </DataNotice>
             ) : null}
-            <Buy creator={page.creator} basket={page.basket} rows={page.rows} />
             <Section
               eyebrow="Weights"
               title="Allocation"
@@ -120,6 +119,7 @@ export async function CreatorBasketDetails({
               />
             </Suspense>
             {stats}
+            <Buy creator={page.creator} basket={page.basket} rows={page.rows} />
           </>
         )}
       </Stack>

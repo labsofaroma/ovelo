@@ -62,5 +62,5 @@ _Written at the M11 tip on branch `m11-launch` (2026-11-15). Not pushed, not mer
 2. **No new dependency.** Web push is RFC 8291/8292 on `node:crypto`, checked against the RFC 8291 test vector. Telegram is the Bot API over `fetch`. QStash verification is not needed: the worker route takes a bearer secret.
 3. **Cost basis:** Ovelo receipts only, with exact fills read from the confirmed transactions. Every other holding is "cost basis unknown". No on-chain history parsing.
 4. **On-ramps:** none linked. The page points to the wallet's own Buy feature and links no exchange or affiliate.
-5. **Fee share:** 5a, accounting only. No platform fee; boot refuses a non-zero fee. 5b needs the owner's and counsel's approval.
+5. **Fee share:** 5a, accounting only. The published platform fee is 1%. Collection is off; boot refuses a non-zero encoded fee. 5b needs the owner's and counsel's approval.
 6. **The opt-in challenge** lives in a separate module (`server/wallet-challenge.ts`). Frozen `server/auth/**` is unchanged; only its existing exports are reused.

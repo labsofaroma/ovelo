@@ -125,20 +125,65 @@ export function accountOnCluster(
   return !chains.some((chain) => KNOWN_CHAIN.test(chain));
 }
 
-/** The browser RPC must report exactly the expected genesis; any failure counts as wrong. */
-export async function rpcReportsGenesis(
+export type GenesisCheck = "ok" | "wrong" | "unreachable";
+
+/**
+ * Ask an RPC for its genesis. A different hash is `wrong`. A blocked, failed, or unreadable
+ * response is `unreachable`, so a public RPC outage is not treated as the wallet's network.
+ */
+export async function rpcGenesisStatus(
   endpoint: string,
   genesisHash: string,
   fetcher: typeof fetch = fetch,
-): Promise<boolean> {
+): Promise<GenesisCheck> {
   try {
     const response = await fetcher(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getGenesisHash" }),
     });
+    if (!response.ok) return "unreachable";
     const body = (await response.json()) as { result?: unknown };
-    return body.result === genesisHash;
+    if (typeof body.result !== "string") return "unreachable";
+    return body.result === genesisHash ? "ok" : "wrong";
+  } catch {
+    return "unreachable";
+  }
+}
+
+/** The browser RPC must report exactly the expected genesis; any failure counts as wrong. */
+export async function rpcReportsGenesis(
+  endpoint: string,
+  genesisHash: string,
+  fetcher: typeof fetch = fetch,
+): Promise<boolean> {
+  return (await rpcGenesisStatus(endpoint, genesisHash, fetcher)) === "ok";
+}
+
+/**
+ * Confirm the cluster this page serves. The browser RPC is checked first. When that RPC cannot
+ * be read (the public mainnet endpoint currently answers 403), the same-origin server check
+ * uses the server RPC, which is genesis-verified and never exposed to the browser. A browser
+ * RPC that answers with another cluster's genesis is still refused.
+ */
+export async function confirmClusterGenesis(
+  cluster: ClusterConfig,
+  fetcher: typeof fetch = fetch,
+): Promise<boolean> {
+  const direct = await rpcGenesisStatus(
+    cluster.rpcUrl,
+    cluster.genesisHash,
+    fetcher,
+  );
+  if (direct === "ok") return true;
+  if (direct === "wrong" || cluster.cluster === "localnet") return false;
+  try {
+    const response = await fetcher(
+      `/api/v1/chain?cluster=${encodeURIComponent(cluster.cluster)}`,
+    );
+    if (!response.ok) return false;
+    const body = (await response.json()) as { genesis?: unknown };
+    return body.genesis === cluster.genesisHash;
   } catch {
     return false;
   }

@@ -15,6 +15,7 @@ import { LiveStatus } from "../../live/components/LiveStatus";
 import { CatalogSourceBadge } from "../../markets/components/CatalogSourceBadge";
 import type { MarketRow } from "../../markets/schema";
 import { NextAvatarImage } from "../../shared/components/NextAvatarImage";
+import { issuerTicker } from "../../../lib/sdk/research/yahoo-symbol";
 import { WatchToggle } from "../../watchlist/components/WatchToggle";
 
 function Figure({ label, children }: { label: string; children: ReactNode }) {
@@ -33,6 +34,7 @@ function Figure({ label, children }: { label: string; children: ReactNode }) {
  * source/time, and the separate underlying-share reference (never a price the token trades at).
  */
 export function StockHeader({ row }: { row: MarketRow }) {
+  const underlying = issuerTicker(row.underlyingSymbol, row.underlyingMic);
   return (
     <section
       aria-labelledby="stock-title"
@@ -97,7 +99,7 @@ export function StockHeader({ row }: { row: MarketRow }) {
             <LiveCompact row={row} field="volume24h" />
           </Figure>
           {row.reference ? (
-            <Figure label={`${row.underlyingSymbol} share reference`}>
+            <Figure label={`${underlying} share reference`}>
               <LiveReferencePrice row={row} />
             </Figure>
           ) : null}
@@ -111,8 +113,8 @@ export function StockHeader({ row }: { row: MarketRow }) {
           <>
             <LiveReferenceAsOf row={row} />
             <p className="text-caption text-muted">
-              The share reference is a quote for {row.underlyingSymbol}, not a
-              price you can trade the token at.
+              The share reference is a quote for {underlying}, not a price you
+              can trade the token at.
             </p>
           </>
         ) : null}

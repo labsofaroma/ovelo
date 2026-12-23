@@ -5,7 +5,6 @@ import { Button, EmptyState } from "@ovelo/ui";
 import { formatObservedAt } from "../../shared/freshness";
 import { QueryProvider } from "../../shared/components/QueryProvider";
 import { linkButtonSmall } from "../../shared/styles";
-import { ConnectButton } from "../../wallet/ConnectButton";
 import { useSigner } from "../../wallet/context";
 import { WalletBoundary } from "../../wallet/WalletBoundary";
 import { dashboardCopy as copy } from "../copy";
@@ -69,8 +68,7 @@ export function DashboardView({
   onArchive: (id: string) => void;
   archivingId: string | null;
 }) {
-  if (!wallet)
-    return <EmptyState title={copy.connect} action={<ConnectButton />} />;
+  if (!wallet) return <EmptyState title={copy.connect} />;
   if (!canSign) return <EmptyState title={copy.cannotSign} />;
   if (state.error?.code === "FORBIDDEN")
     return (

@@ -13,8 +13,12 @@ export const onboardingCopy = {
   step3: "3. A first buy",
   connected: (short: string) => `Connected: ${short}`,
   noWallet:
-    "Install one of these wallets, create or import an account in it, then connect it here.",
-  phone: "On a phone? Open this page inside your wallet app:",
+    "Use Connect wallet in the top bar. The connect window is Reown AppKit. Choose a listed wallet, use the WalletConnect QR code, or open Search Wallet for more wallets. Then approve the connection in that wallet. Ovelo never holds your keys or funds.",
+  needWallet:
+    "Need a wallet? Install one, then use Connect wallet in the top bar.",
+  phone:
+    "On a phone, Connect wallet opens the same window. Choose your wallet and approve the connection in the wallet app.",
+  phoneAlt: "You can also open this page inside a wallet app:",
   phoneHint: "Each link opens the wallet app's own browser at this page.",
   balancesLoading: "Reading this wallet's balances from Solana mainnet…",
   balancesUnavailable:

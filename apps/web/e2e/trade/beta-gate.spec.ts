@@ -57,9 +57,9 @@ async function openConnected(page: Page) {
   await installTestWallet(page);
   await page.goto(`/stock/${STOCK}`);
   const ticket = ticketOf(page);
-  await ticket.getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("button", { name: "Connect wallet" }).click();
   await expect(
-    ticket.getByRole("button", { name: /Disconnect/ }),
+    page.getByRole("button", { name: /Wallet connected$/ }),
   ).toBeVisible();
   return ticket;
 }

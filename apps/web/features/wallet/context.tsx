@@ -5,10 +5,10 @@ import type { WalletCluster } from "./cluster";
 
 /**
  * The wallet contract every trade surface uses (REWRITE-PLAN §5.3). It is deliberately tiny and
- * free of Solana libraries, so pages import it without shipping the wallet stack. The stack
- * (wallet-adapter with Wallet Standard and Mobile Wallet Adapter, web3.js) lives in ./stack and
- * is loaded on demand by WalletBoundary. Login is wallet-only (REWRITE-PLAN §7.3 W1): no
- * embedded, email or custodial wallets.
+ * free of Solana libraries, so pages import it without shipping the wallet stack. Mainnet
+ * connects through Reown AppKit; the stack lives in ./stack and is loaded on demand by
+ * WalletBoundary. Login is wallet-only (REWRITE-PLAN §7.3 W1): no embedded, email or custodial
+ * wallets.
  *
  * A Signer turns UNSIGNED base64 transactions into SIGNED base64 transactions, and message bytes
  * into a signature, through the user's wallet. It never sees, holds or exposes a private key
@@ -41,6 +41,8 @@ export type WalletOption = {
 };
 
 export type WalletState = {
+  /** True when a WalletBoundary above this tree already hosts the session. */
+  hosted?: boolean;
   /** The cluster this boundary serves (mainnet unless a page scopes it, M7 B2). */
   cluster: WalletCluster;
   /** "idle": the stack is not loaded yet (nothing was asked of the user). */
@@ -61,6 +63,7 @@ export type WalletState = {
 };
 
 export const idleWallet: WalletState = {
+  hosted: false,
   cluster: "mainnet",
   status: "idle",
   signer: null,

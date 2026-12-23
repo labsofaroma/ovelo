@@ -3,7 +3,7 @@
 import { Pause, Play } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Suspense, use, useEffect, useRef } from "react";
+import { use, useEffect, useRef } from "react";
 import { LiveFeed } from "../../../live/components/LiveFeed";
 import { LiveStatus } from "../../../live/components/LiveStatus";
 import { MAX_LIVE_MINTS } from "../../../live/schema";
@@ -18,11 +18,10 @@ import {
   type LandingCharts,
   type LandingMarket,
 } from "../../live";
-import { recordTrail, useSeries } from "../../trail";
-import { LineChart } from "./LineChart";
+import { recordTrail } from "../../trail";
+import { TvHeroChart } from "./TvChart";
 import {
   Change,
-  directionOf,
   Logo,
   Percent,
   Price,
@@ -58,7 +57,7 @@ export function LandingFeed({ market }: { market: MarketPromise }) {
 const REFRESH_MS = 30_000;
 const REFRESHES = 4;
 
-/** Asks the server again, a few times, while the market or charts of the board are missing. */
+/** Asks the server again, a few times, while the market or a board chart is missing. */
 export function ChartsRefresh({
   market,
   charts,
@@ -67,8 +66,8 @@ export function ChartsRefresh({
   charts: ChartsPromise;
 }) {
   const data = use(market);
-  const held = use(charts);
-  const missing = !data || data.board.some((mint) => !held[mint]);
+  const series = use(charts);
+  const missing = !data || data.board.some((mint) => !series[mint]);
   const router = useRouter();
   const tries = useRef(0);
   useEffect(() => {
@@ -114,6 +113,7 @@ export function HeroCards({
   charts: ChartsPromise;
 }) {
   const data = use(market);
+  const series = use(charts);
   const rows = data?.board
     .slice(0, HERO_SIZE)
     .flatMap((mint) => data.rows.find((r) => r.mint === mint) ?? []);
@@ -130,7 +130,7 @@ export function HeroCards({
     <>
       <BasketCard data={data} />
       <BreadthCard data={data} />
-      <TokenCard data={data} rows={rows} charts={charts} />
+      <TokenCard data={data} rows={rows} charts={series} />
     </>
   );
 }
@@ -142,7 +142,7 @@ function TokenCard({
 }: {
   data: LandingMarket;
   rows: readonly MarketRow[];
-  charts: ChartsPromise;
+  charts: LandingCharts;
 }) {
   const turn = useRotation(rows.length, 7_000);
   const row = rows[turn.index]!;
@@ -155,9 +155,7 @@ function TokenCard({
     >
       <TokenHead row={row} asOf={data.asOf} />
       <div className={styles.heroChart}>
-        <Suspense fallback={<div className={styles.chartWait} />}>
-          <TokenChart key={row.mint} row={row} charts={charts} />
-        </Suspense>
+        <TvHeroChart key={row.mint} row={row} candles={charts[row.mint]} />
       </div>
       <TokenFigures row={row} />
       <div className={styles.picker}>
@@ -202,33 +200,6 @@ function TokenHead({ row, asOf }: { row: MarketRow; asOf: string }) {
         </span>
       </div>
     </div>
-  );
-}
-
-function TokenChart({
-  row,
-  charts,
-}: {
-  row: MarketRow;
-  charts: ChartsPromise;
-}) {
-  const points = useSeries(row.mint, use(charts)[row.mint]);
-  const { change24h } = useLiveRow(row);
-  return points.length ? (
-    <>
-      <LineChart
-        points={points}
-        direction={directionOf(change24h)}
-        label={`${row.symbol} token price over the last 24 hours`}
-        explore
-        live
-      />
-      <span className={styles.source}>
-        24h · 15-minute closes from GeckoTerminal, then live prices from Jupiter
-      </span>
-    </>
-  ) : (
-    <p className={styles.empty}>No 24h chart available for {row.symbol}</p>
   );
 }
 

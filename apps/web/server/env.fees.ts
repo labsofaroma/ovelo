@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 /**
- * M11 Step 5a fee settings. Accounting only: the platform fee must be 0 (or unset) in this
- * build. A non-zero fee is option 5b (Jupiter platform fee), which needs the owner's and
- * counsel's approval and its own reviewed change to the trade path; until then boot refuses it.
+ * M11 Step 5a fee settings. Accounting only: the encoded platform fee must be 0 (or unset)
+ * in this build. The published platform fee is 1%; collection is off. A non-zero encoded fee
+ * is option 5b (Jupiter platform fee), which needs the owner's and counsel's approval and
+ * its own reviewed change to the trade path; until then boot refuses it.
  */
 export const feeShape = {
   OVELO_PLATFORM_FEE_BPS: z

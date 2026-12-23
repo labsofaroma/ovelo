@@ -59,7 +59,7 @@ test("time to first basket buy, from /get-started to confirmed", async ({
   const ticket = page.locator("section", {
     has: page.getByRole("heading", { name: /^Buy / }),
   });
-  const connect = ticket.getByRole("button", { name: "Connect wallet" });
+  const connect = page.getByRole("button", { name: "Connect wallet" });
   if (await connect.isVisible().catch(() => false)) await connect.click();
   await ticket.getByLabel(/Amount/).fill("2");
   await ticket.getByRole("button", { name: "Get quote" }).click();

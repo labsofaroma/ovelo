@@ -5,7 +5,6 @@ import { Badge, Callout, Section, buttonClassName } from "@ovelo/ui";
 import { formatUnits } from "@ovelo/ui/format";
 import Link from "next/link";
 import { routes } from "../../shared/routes";
-import { ConnectButton } from "../../wallet/ConnectButton";
 import {
   WALLET_INSTALL_GUIDES,
   walletBrowseLinks,
@@ -58,6 +57,7 @@ export function OnboardingSteps({
             ) : (
               <>
                 <p className={body}>{copy.noWallet}</p>
+                <p className={muted}>{copy.needWallet}</p>
                 <ul className="flex flex-wrap gap-2">
                   {WALLET_INSTALL_GUIDES.map((g) => (
                     <li key={g.name}>
@@ -79,6 +79,7 @@ export function OnboardingSteps({
                 </ul>
                 <div className="flex flex-col gap-2 rounded-tile border border-line bg-raised p-4">
                   <p className={body}>{copy.phone}</p>
+                  <p className={muted}>{copy.phoneAlt}</p>
                   <ul className="flex flex-wrap gap-2">
                     {walletBrowseLinks(pageUrl).map((g) => (
                       <li key={g.name}>
@@ -99,9 +100,6 @@ export function OnboardingSteps({
                 </div>
               </>
             )}
-            <div>
-              <ConnectButton />
-            </div>
           </div>
         </Section>
       </li>

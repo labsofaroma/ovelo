@@ -1,8 +1,8 @@
 import "server-only";
-import { getMarkets } from "../markets/server";
 import { receiptsReader } from "../trade/server/deps";
 import { mainnetRpc } from "../trade/server/rpc";
 import { logger } from "@/server/logger";
+import { portfolioMarkets } from "./markets-view";
 import { loadPnl } from "./pnl/service";
 import type { PnlView } from "./pnl/schema";
 import type { ActivityItem, PortfolioView } from "./schema";
@@ -17,14 +17,17 @@ export async function loadPortfolio(wallet: string): Promise<{
   activity: ActivityItem[] | null;
   pnl: PnlView | null;
 }> {
-  let markets: Awaited<ReturnType<typeof getMarkets>> | null = null;
+  let markets: Awaited<ReturnType<typeof portfolioMarkets>> | undefined;
   const marketsView = async () => {
-    markets ??= await getMarkets();
-    return markets.state === "ok" ? markets.data : null;
+    markets ??= await portfolioMarkets();
+    return markets;
   };
+  // Start the price snapshot with the chain reads. The catalog refresh must not hold the
+  // balances response: portfolioMarkets answers from memory or returns unpriced.
+  const pricing = marketsView();
   const portfolio = await getPortfolio(wallet, {
     rpc: mainnetRpc,
-    markets: marketsView,
+    markets: () => pricing,
   });
   let activity: ActivityItem[] | null = null;
   let pnl: PnlView | null = null;

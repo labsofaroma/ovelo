@@ -57,7 +57,11 @@ export function m11Findings(env: Env): Finding[] {
     set(env, "OVELO_PLATFORM_FEE_BPS") &&
     env.OVELO_PLATFORM_FEE_BPS?.trim() === "0"
   )
-    add("OVELO_PLATFORM_FEE_BPS", "ok", "0 (no platform fee)");
+    add(
+      "OVELO_PLATFORM_FEE_BPS",
+      "ok",
+      "0 (collection off; published fee is 1%)",
+    );
   if (set(env, "OVELO_CREATOR_FEE_SHARE_BPS"))
     add(
       "OVELO_CREATOR_FEE_SHARE_BPS",

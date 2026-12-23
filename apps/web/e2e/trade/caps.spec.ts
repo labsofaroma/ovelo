@@ -44,9 +44,9 @@ test("the review shows the beta limits from the server", async ({ page }) => {
   await installTestWallet(page);
   await page.goto(`/stock/${STOCK}`);
   const ticket = ticketOf(page);
-  await ticket.getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("button", { name: "Connect wallet" }).click();
   await expect(
-    ticket.getByRole("button", { name: /Disconnect/ }),
+    page.getByRole("button", { name: /Wallet connected$/ }),
   ).toBeVisible();
   await ticket.getByLabel(/Amount/).fill("1");
   await ticket.getByRole("button", { name: "Get quote" }).click();

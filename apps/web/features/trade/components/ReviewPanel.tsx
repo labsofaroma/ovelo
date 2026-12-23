@@ -7,6 +7,7 @@ import { usd } from "../../caps/config";
 import { RiskDisclosure } from "../../compliance/components/RiskDisclosure";
 import type { DisclosureSurface } from "../../compliance/disclosures";
 import { BrandLogos } from "../../shared/components/BrandLogo";
+import { platformFeeCopy } from "../../shared/platform-fee";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Which disclosure a quote needs: stock, curated basket or creator basket (UUID id). */
@@ -18,8 +19,9 @@ function disclosureSurface(quote: LiveQuote): DisclosureSurface {
 
 /**
  * The review screen (PRODUCT.md): what is bought, the source and route, price impact, fees,
- * minimum received and how old the quote is. Every figure comes from the quote response; a
- * figure the quote does not carry is shown as "not reported", never estimated.
+ * minimum received and how old the quote is. Encoded figures come from the quote response; a
+ * figure the quote does not carry is shown as "not reported", never estimated. The Ovelo fee
+ * row shows the published 1% with collection off; the quote still encodes platformFeeBps 0.
  */
 /** Exact (fractionDigits = decimals): a minimum received is never rounded up. */
 const units = (raw: string, decimals: number) =>
@@ -148,7 +150,7 @@ export function ReviewPanel({
             value={`${sol(quote.quote.fees.tipLamports)} SOL`}
           />
         ) : null}
-        <Row label="Ovelo fee" value="None" />
+        <Row label="Ovelo fee" value={platformFeeCopy.review} />
         <Row
           label="Transactions to sign"
           value={String(quote.transactions.length)}

@@ -7,7 +7,7 @@ Ovelo v1 as built (M9, Phase B; M11 launch features on branch `m11-launch`). Own
 | Path | What |
 |---|---|
 | `apps/web` | Next.js 15 App Router (React 19, TypeScript strict with `noUncheckedIndexedAccess`). Pages in two root route groups, `(app)` and `(marketing)`; the versioned API under `/api/v1`; `middleware.ts` |
-| `apps/web/features/<feature>` | All product code: `markets`, `stock`, `baskets`, `trade`, `portfolio`, `watchlist`, `creators`, `invest`, `compliance`, `beta`, `caps`, `wallet`, `account`, `marketing`, `shared`, and (M11) `notifications`, `onboarding`. Server modules in `server/` or `server.ts` (`import "server-only"`) |
+| `apps/web/features/<feature>` | All product code: `markets`, `stock`, `baskets`, `trade`, `portfolio`, `watchlist`, `creators`, `invest`, `compliance`, `beta`, `caps`, `wallet`, `account`, `marketing`, `shared`, `ambassadors`, and (M11) `notifications`, `onboarding`. Server modules in `server/` or `server.ts` (`import "server-only"`) |
 | `apps/web/server` | Server infrastructure: validated env (`env.schema.ts`), RPC (`rpc.ts`), auth tokens (`auth/`), Postgres (`db/`), Redis, rate limits, CSP, errors, telemetry, the 410 rule (`gone.ts`), the trading switch |
 | `apps/web/lib/sdk` | Chain, market and basket helpers: catalog and sources, research, Jupiter, Pyth, basket math |
 | `apps/keeper` | The recurring-plan keeper, triggered by QStash ([keeper-operations.md](./keeper-operations.md)); devnet today, mainnet at M12 ([keeper-mainnet.md](./keeper-mainnet.md)) |
@@ -20,7 +20,7 @@ Ovelo v1 as built (M9, Phase B; M11 launch features on branch `m11-launch`). Own
 
 All server-rendered (RSC) with small client islands; every page is dynamic because each response carries a fresh CSP nonce. Market and research data come from the Next data cache (tagged, refreshed by `POST /api/v1/revalidate`), never the disk.
 
-`/` landing · `/markets` · `/stock/[symbol]` · `/baskets` · `/basket/[id]` (curated slug or creator basket UUID) · `/basket/new` (builder) · `/watchlist` · `/portfolio` (activity at `#activity`, P&L) · `/get-started` · `/creators` · `/creators/dashboard` · `/invest` (devnet) · `/settings` · `/privacy` · `/terms` · `/restricted`. Every page says which mode it shows: **mainnet spot purchase** or **devnet recurring test** ([PRODUCT.md](../PRODUCT.md)). Old URLs (`/v1/*`, `/landing`, `/app`, `/sip`, `/basket/builder`, `/orders`) redirect 308 (`apps/web/redirects.mjs`); the removed prototype APIs answer 410 `GONE`.
+`/` landing · `/markets` · `/stock/[symbol]` · `/baskets` · `/basket/[id]` (curated slug or creator basket UUID) · `/basket/new` (builder) · `/watchlist` · `/portfolio` (activity at `#activity`, P&L) · `/get-started` · `/creators` · `/creators/dashboard` · `/invest` (devnet) · `/settings` · `/ambassadors` · `/team` · `/privacy` · `/terms` · `/restricted`. Every page says which mode it shows: **mainnet spot purchase** or **devnet recurring test** ([PRODUCT.md](../PRODUCT.md)). Old URLs (`/v1/*`, `/landing`, `/app`, `/sip`, `/basket/builder`, `/orders`) redirect 308 (`apps/web/redirects.mjs`); the removed prototype APIs answer 410 `GONE`.
 
 ## A request, end to end
 
@@ -69,7 +69,7 @@ The gates every route must have are pinned in `server/route-gates.test.ts` (a ne
 - **P&L** (`features/portfolio/pnl`): confirmed receipts plus the exact fill of each confirmed transaction (the token-balance change, read once over read-only RPC and cached in Redis), replayed as average cost in `bigint` against the balance on chain now. A holding larger than Ovelo bought is "cost basis unknown"; a smaller one left at average cost. Views per holding, per basket and in totals over what is known. The CSV is served to the signed-in wallet only (`ws1` portfolio session).
 - **Onboarding funnel** (`features/onboarding`, `/get-started`): wallet → real SOL and USDC balances against the SOL the suggested basket needs → a catalog basket chosen by a stated rule, into the trade ticket with the usual gates. Four events, consent-gated, with no wallet address (`features/shared/analytics.ts`).
 - **Creator dashboard** (`/creators/dashboard`, `GET /api/v1/creators/dashboard`, `ws1` creator session): the wallet's own baskets only (403 otherwise), with usage from confirmed receipts and the version history. The Blink share comes from `purchase_channels` (migration `0008`, written by the Action confirm callback).
-- **Fee-share ledger** (`features/creators/fee-share.ts`, migration `0009`): accounting only. One row per confirmed creator-basket order, with the fee at 0; boot refuses a non-zero platform fee. No payout exists.
+- **Fee-share ledger** (`features/creators/fee-share.ts`, migration `0009`): accounting only. One row per confirmed creator-basket order. The published platform fee is 1%; collection is off, so the recorded fee is 0 and boot refuses a non-zero encoded fee. No payout exists.
 
 ## Data stores
 

@@ -29,6 +29,7 @@ export function toMarketRow(asset: MarketAsset): MarketRow {
     symbol: asset.symbol,
     name: asset.name,
     underlyingSymbol: asset.underlyingSymbol,
+    underlyingMic: asset.underlyingMic ?? null,
     issuer: asset.issuer,
     kind: asset.kind,
     logoUrl: asset.logoUrl,

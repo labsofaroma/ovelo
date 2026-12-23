@@ -35,6 +35,8 @@ export function v1Metadata({
     },
     twitter: {
       card: "summary_large_image",
+      site: "@ovelofun",
+      creator: "@ovelofun",
       title: `Ovelo | ${title}`,
       description,
       images: [OG_IMAGE],

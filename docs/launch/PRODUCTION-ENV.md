@@ -136,7 +136,7 @@ All optional unless stated; `pnpm check:prod-env` (both profiles) reports each. 
 | Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` | @BotFather; `openssl rand -hex 32`; then `setWebhook` (BETA-RUNBOOK §4) | all three or none |
 | Email | — | not in this build (no email address is collected) | — |
 | Analytics | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | the site's own host; events only after consent | — |
-| Fees | `OVELO_PLATFORM_FEE_BPS`, `OVELO_CREATOR_FEE_SHARE_BPS` | `0` or unset; share 0–10000 (ledger only) | — |
+| Fees | `OVELO_PLATFORM_FEE_BPS`, `OVELO_CREATOR_FEE_SHARE_BPS` | Encoded fee `0` or unset (published rate is 1%, collection off); share 0–10000 (ledger only) | — |
 
 **Must be unset in production:** `OVELO_V1_TEST_NOTIFY_SINK_URL` (E2E only).
 

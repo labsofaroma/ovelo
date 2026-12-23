@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ovelo litepaper</title>
+    <style>
+      @font-face {
+        font-family: Manrope;
+        src: url("../apps/web/public/fonts/manrope-latin.woff2") format("woff2");
+        font-weight: 400 700;
+        font-display: swap;
+      }
+      :root {
+        --bg: #f6f5ef;
+        --ink: #142019;
+        --muted: #4d5b53;
+        --line: #d7d3c6;
+        --forest: #193c2b;
+        --card: #fffdf8;
+        --lime: #d5f478;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--bg); color: var(--ink); }
+      body {
+        font-family: Manrope, "Segoe UI", sans-serif;
+        font-size: 11.5px;
+        line-height: 1.45;
+      }
+      .page { padding: 28px 32px 36px; }
+      header.cover {
+        min-height: 240px;
+        padding: 28px 32px 20px;
+        background: #030303;
+        color: #f4f4f6;
+      }
+      .brand { display: flex; align-items: center; gap: 12px; }
+      .brand img { width: 36px; height: 36px; }
+      .brand strong { font-size: 22px; font-weight: 500; letter-spacing: -0.04em; }
+      .kicker { margin: 28px 0 8px; color: #d5f478; letter-spacing: 0.12em; font-size: 11px; }
+      h1 { margin: 0; font-size: 34px; line-height: 1.05; font-weight: 500; letter-spacing: -0.04em; }
+      .lede { max-width: 540px; color: #c8c8cc; margin: 14px 0 0; font-size: 13px; }
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 22px; }
+      .stats div { border-top: 1px solid #2a2a2c; padding-top: 8px; }
+      .stats span { display: block; color: #a1a1a7; font-size: 10px; letter-spacing: 0.08em; }
+      .stats img.mark { background: #fff; padding: 2px; margin-right: 4px; vertical-align: middle; }
+      h2 { margin: 22px 0 8px; font-size: 18px; letter-spacing: -0.03em; color: var(--forest); page-break-after: avoid; }
+      h3 { margin: 14px 0 6px; font-size: 13px; page-break-after: avoid; }
+      p { margin: 0 0 8px; }
+      .note { color: var(--muted); font-size: 10.5px; }
+      table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; page-break-inside: avoid; }
+      th, td { border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; padding: 6px 6px; }
+      th { color: var(--forest); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+      .logos { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 8px 0 12px; }
+      .logo {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+        padding: 4px 8px 4px 4px;
+      }
+      .logo img, td img, .mark {
+        width: 18px; height: 18px; object-fit: contain; border-radius: 4px;
+      }
+      .marks img { width: 28px; height: 28px; margin: 0 4px 4px 0; border-radius: 6px; background: #fff; }
+      figure { margin: 8px 0 12px; page-break-inside: avoid; }
+      figcaption { color: var(--muted); font-size: 10px; margin-top: 4px; }
+      .mermaid { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+      .mermaid svg { max-width: 100%; height: auto; }
+      footer { margin-top: 18px; color: var(--muted); font-size: 10.5px; }
+      a { color: var(--forest); }
+    </style>
+  </head>
+  <body>
+    <header class="cover">
+      <div class="brand">
+        <img src="../apps/web/public/images/ovelo-mark.svg" alt="" />
+        <strong>ovelo</strong>
+      </div>
+      <p class="kicker">LITEPAPER · V1.1 · DECEMBER 2026</p>
+      <h1>Tokenized equities on Solana.<br />Own real stocks from your own wallet.</h1>
+      <p class="lede">Ovelo is a self-custody interface for tokenized stocks. Research a company, buy a single name or a themed basket, and sign every purchase in your own wallet.</p>
+      <div class="stats">
+        <div><span>NETWORK</span><img class="mark" src="../apps/web/public/images/integrations/solana.webp" alt="" /> Solana</div>
+        <div><span>CUSTODY</span>User’s own wallet</div>
+        <div><span>ROUTING</span><img class="mark" src="../apps/web/public/images/integrations/jupiter.png" alt="" /> Jupiter</div>
+        <div><span>STATUS</span>Beta at ovelo.fun</div>
+      </div>
+    </header>
+    <main class="page">
+      <p class="note">Logos identify a network, token, wallet, issuer, company, or data source. They are not a partnership or endorsement.</p>
+
+      <h2>01 · Abstract</h2>
+      <p>Ovelo lets a person research tokenized stocks on Solana, then buy a single name or a themed basket. Purchases are routed through Jupiter. The stock tokens go into the user’s own wallet. Ovelo never holds user funds or keys. The server prepares and checks each transaction. The user’s wallet signs it.</p>
+      <p>$OVELO has not launched. A Solana launch on pump.fun in default mode is planned. No mint, chart, or buy link is published.</p>
+
+      <h2>02 · The problem</h2>
+      <table>
+        <thead><tr><th>Gap</th><th>What happens today</th></tr></thead>
+        <tbody>
+          <tr><td>Access</td><td>Retail investors outside the US often face high broker fees, minimums, or no access.</td></tr>
+          <tr><td>Custody</td><td>Most stock apps, and many crypto platforms, hold the user’s assets.</td></tr>
+          <tr><td>Tooling</td><td>A wallet and a DEX can swap a token. They do not provide research, baskets, a known cost basis, or recurring plans.</td></tr>
+          <tr><td>Trust</td><td>Automated investing usually needs a deposit in a vault the operator controls. Jupiter’s on-chain Recurring API rejects xStocks because those mints are Token-2022.</td></tr>
+        </tbody>
+      </table>
+      <h3>Who Ovelo serves</h3>
+      <table>
+        <thead><tr><th>Reader</th><th>What they need</th></tr></thead>
+        <tbody>
+          <tr><td>Crypto-native savers</td><td>Equity exposure from USDC, without a broker.</td></tr>
+          <tr><td>Investors outside the US</td><td>A way to reach US stocks when local access is poor.</td></tr>
+          <tr><td>Creators and curators</td><td>Baskets an audience can buy in one click, including Solana Blinks.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>03 · The product</h2>
+      <p>Ovelo is a web app for any standard Solana wallet. There is no email login and no embedded wallet.</p>
+      <table>
+        <thead><tr><th>Mode</th><th>What it is</th><th>Network</th></tr></thead>
+        <tbody>
+          <tr><td>Mainnet spot purchase</td><td>A real buy of tokenized stocks, paid in USDC, USDT, or SOL, routed through Jupiter.</td><td>Mainnet</td></tr>
+          <tr><td>Paper practice</td><td>Simulated trades kept in the browser.</td><td>None</td></tr>
+          <tr><td>Recurring investing</td><td>Designed for Ovelo Guard. The public site keeps it off until Guard is on mainnet.</td><td>Not live on mainnet</td></tr>
+        </tbody>
+      </table>
+      <p>A user can research a catalog of tokenized stocks, buy one stock or a themed basket in one review, track holdings and profit and loss from confirmed Ovelo purchases, start from a guided first buy, publish baskets as an invited creator, and turn on web push or Telegram. Prices, charts, and news show their source and time. Stale data is marked stale. An unknown cost basis stays labelled unknown.</p>
+
+      <h3>Payment tokens</h3>
+      <div class="logos">
+        <span class="logo"><img src="../apps/web/public/token-logos/sol.png" alt="" /> SOL</span>
+        <span class="logo"><img src="../apps/web/public/token-logos/usdc.png" alt="" /> USDC</span>
+        <span class="logo"><img src="../apps/web/public/token-logos/usdt.svg" alt="" /> USDT</span>
+      </div>
+      <h3>Wallets</h3>
+      <div class="logos">
+        <span class="logo"><img src="../apps/web/public/images/integrations/phantom.webp" alt="" /> Phantom</span>
+        <span class="logo"><img src="../apps/web/public/images/integrations/solflare.webp" alt="" /> Solflare</span>
+        <span class="logo"><img src="../apps/web/public/images/integrations/backpack.webp" alt="" /> Backpack</span>
+        <span class="logo"><img src="../apps/web/public/images/integrations/walletconnect.webp" alt="" /> WalletConnect</span>
+      </div>
+      <p class="note">Any standard Solana wallet can sign. These names are examples the app already identifies.</p>
+
+      <h3>Issuers</h3>
+      <table>
+        <thead><tr><th>Issuer</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><img src="../apps/web/public/images/integrations/xstocks.webp" alt="" /> xStocks</td><td>Tokenized stocks issued by Backed.</td></tr>
+          <tr><td><img src="../apps/web/public/images/integrations/prestocks.webp" alt="" /> PreStocks</td><td>Pre-IPO exposure, labelled as such.</td></tr>
+          <tr><td><img src="../apps/web/public/images/integrations/backpack.webp" alt="" /> Backpack</td><td>Exchange listings matched to a Solana mint only when the mapping is unambiguous.</td></tr>
+        </tbody>
+      </table>
+      <h3>Company marks</h3>
+      <p class="marks">
+        <img src="../apps/web/public/company-logos/nvda.webp" alt="NVIDIA" />
+        <img src="../apps/web/public/company-logos/aapl.webp" alt="Apple" />
+        <img src="../apps/web/public/company-logos/msft.webp" alt="Microsoft" />
+        <img src="../apps/web/public/company-logos/amzn.webp" alt="Amazon" />
+        <img src="../apps/web/public/company-logos/googl.webp" alt="Alphabet" />
+        <img src="../apps/web/public/company-logos/tsla.webp" alt="Tesla" />
+        <img src="../apps/web/public/company-logos/meta.webp" alt="Meta" />
+        <img src="../apps/web/public/company-logos/jpm.webp" alt="JPMorgan" />
+        <img src="../apps/web/public/company-logos/spy.webp" alt="SPY" />
+        <img src="../apps/web/public/company-logos/asml.webp" alt="ASML" />
+      </p>
+      <p class="note">Company and fund marks identify the underlying asset. They do not mean those companies issued the tokens or endorsed Ovelo.</p>
+
+      <h2>04 · How a buy works</h2>
+      <figure>
+        <pre class="mermaid">
+sequenceDiagram
+  actor User
+  participant Wallet as User wallet
+  participant App as Ovelo app
+  participant Jupiter
+  participant Solana
+  User->>App: Choose stock or basket
+  App->>Jupiter: Prices and route
+  Jupiter-->>App: Route and minimum
+  App->>Solana: Simulate unsigned tx
+  App-->>User: Review route, fees, risks
+  User->>Wallet: Sign
+  Wallet-->>App: Signed transaction
+  App->>Solana: Submit once
+  Solana-->>App: Confirmation
+  App-->>User: Receipt in the wallet
+        </pre>
+        <figcaption>Figure 1. The server prepares, the wallet signs, the chain settles.</figcaption>
+      </figure>
+      <p>A basket that needs several transactions is sent as one Jito bundle, or not at all. The quote is tied to the exact transaction bytes, the wallet, and an expiry. Altered bytes are refused, and a request is never broadcast twice.</p>
+
+      <h2>05 · Architecture</h2>
+      <figure>
+        <pre class="mermaid">
+flowchart TB
+  Wallet["User wallet holds tokens and signs"]
+  App["Ovelo app prepares, checks, records"]
+  Jupiter["Jupiter routes"]
+  Pyth["Pyth prices"]
+  Store["Postgres and Redis"]
+  Chain["Solana mainnet"]
+  Wallet -->|signed transaction| App
+  App -->|unsigned transaction| Wallet
+  App --> Jupiter
+  App --> Pyth
+  App --> Store
+  App -->|submit signed transaction| Chain
+  Jupiter --> Chain
+        </pre>
+        <figcaption>Figure 2. Custody stays with the wallet. The app reads routes and prices, then records the receipt.</figcaption>
+      </figure>
+      <figure>
+        <pre class="mermaid">
+flowchart TB
+  subgraph offchain["Off chain"]
+    Web["Web app and API"]
+    Keeper["Keeper for due Guard installments"]
+  end
+  subgraph onchain["On chain"]
+    Guard["Ovelo Guard, not on mainnet"]
+    Subs["Subscriptions allowance"]
+    Swap["Jupiter swap"]
+    Oracle["Pyth price"]
+  end
+  Web --> Guard
+  Keeper --> Oracle
+  Keeper --> Guard
+  Guard --> Subs
+  Guard --> Swap
+        </pre>
+        <figcaption>Figure 3. Recurring execution. Guard is specified here and is not on mainnet.</figcaption>
+      </figure>
+      <table>
+        <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Ovelo app</td><td>Builds and checks buys, enforces caps and terms, writes receipts.</td></tr>
+          <tr><td>User wallet</td><td>Signs every transaction and holds the payment token and the stock tokens.</td></tr>
+          <tr><td><img src="../apps/web/public/images/integrations/jupiter.png" alt="" /> Jupiter</td><td>Routes each swap.</td></tr>
+          <tr><td><img src="../apps/web/public/images/integrations/pyth.png" alt="" /> Pyth</td><td>Supplies stock price references where a feed exists.</td></tr>
+          <tr><td>Ovelo Guard</td><td>Runs recurring plans. Not on mainnet. The repository holds the devnet build.</td></tr>
+          <tr><td>Keeper</td><td>Finds due plans, posts a fresh Pyth price, and asks Guard to execute. It cannot change a plan.</td></tr>
+        </tbody>
+      </table>
+      <div class="logos">
+        <span class="logo"><img src="../apps/web/public/images/integrations/solana.webp" alt="" /> Solana</span>
+        <span class="logo"><img src="../apps/web/public/images/integrations/jupiter.png" alt="" /> Jupiter</span>
+        <span class="logo"><img src="../apps/web/public/images/integrations/pyth.png" alt="" /> Pyth</span>
+        <span class="logo"><img src="../apps/web/public/images/integrations/yahoo-finance.webp" alt="" /> Yahoo Finance</span>
+        <span class="logo"><img src="../apps/web/public/images/integrations/solscan.webp" alt="" /> Solscan</span>
+      </div>
+
+      <h2>06 · Research and charts</h2>
+      <figure>
+        <pre class="mermaid">
+flowchart TD
+  Page["Stock page"]
+  Token["Jupiter token closes"]
+  Share["Underlying share history"]
+  Research["Company research"]
+  Page --> Token
+  Token -->|enough closes| Chart["Token chart"]
+  Token -->|no token closes| Share
+  Share --> Fallback["Share chart, labelled as the share"]
+  Page --> Research
+  Research --> Facts["Company facts with source and time"]
+        </pre>
+        <figcaption>Figure 4. A missing token chart falls back to observed share history. Research stays source-labelled.</figcaption>
+      </figure>
+      <p>Charts are drawn from observed closes. If Jupiter returns no token closes, the page shows the underlying share history when that history was observed, labelled as the share and in the reported currency. Company research maps the issuer ticker to the symbol the research provider publishes.</p>
+
+      <h2>07 · Ovelo Guard</h2>
+      <p>Ovelo Guard is the Solana program for recurring plans. The owner approves a bounded recurring allowance once. Each period, Guard pulls one installment and turns it into the plan’s stocks, at a price bounded by Pyth. The stocks land in the owner’s token accounts.</p>
+      <figure>
+        <pre class="mermaid">
+sequenceDiagram
+  actor Owner
+  participant Guard as Ovelo Guard
+  participant Subs as Subscriptions
+  participant Keeper
+  participant Pyth
+  participant Jupiter
+  Owner->>Subs: Approve bounded allowance
+  Keeper->>Pyth: Post fresh price
+  Keeper->>Guard: Execute due period
+  Guard->>Subs: Pull one installment
+  Guard->>Jupiter: Swap each leg
+  Jupiter-->>Guard: Stock tokens
+  Guard-->>Owner: Deliver to owner accounts
+  Guard-->>Keeper: Accept if floor is met
+        </pre>
+        <figcaption>Figure 5. One approval, one installment per period, stocks delivered to the owner.</figcaption>
+      </figure>
+      <table>
+        <thead><tr><th>Protection</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Oracle floor</td><td>A swap must deliver at least the Pyth price minus the plan’s slippage limit. On the mainnet path, a price older than 20 seconds, or with a wide confidence band, is refused.</td></tr>
+          <tr><td>Exact accounting</td><td>Exactly one installment leaves the owner’s account.</td></tr>
+          <tr><td>Order of periods</td><td>The oldest due period runs first. Periods missed beyond the catch-up window are recorded as skipped.</td></tr>
+          <tr><td>Isolated signer</td><td>Jupiter is called by a separate swap authority. The plan account never signs a route.</td></tr>
+          <tr><td>Token checks</td><td>Token-2022 settings are checked at registration and at every execution.</td></tr>
+          <tr><td>Integer math</td><td>Amounts use checked integer math.</td></tr>
+        </tbody>
+      </table>
+      <p>A mainnet plan, as specified, uses USDC, a period of one hour or longer, up to 366 days in total, and 1 to 20 stocks with weights. The owner can pause, resume, or close the plan. Closing always works. Guard is not on mainnet, and its external audit is not complete. The public site keeps recurring investing off until that mainnet launch.</p>
+
+      <h2>08 · Security and trust</h2>
+      <table>
+        <thead><tr><th>Rule</th><th>What the app does</th></tr></thead>
+        <tbody>
+          <tr><td>No keys on the server</td><td>Ovelo builds unsigned transactions. The wallet signs them.</td></tr>
+          <tr><td>Checked before signing</td><td>Only verified stock tokens. Each Jupiter route is reviewed against a known program schema. Unknown swap types are refused. Every transaction is simulated on mainnet first.</td></tr>
+          <tr><td>What you sign is what was reviewed</td><td>Each quote carries an authorization tied to the exact bytes, the wallet, and an expiry.</td></tr>
+          <tr><td>All or nothing for baskets</td><td>A basket that needs several transactions is sent as one Jito bundle, or not at all.</td></tr>
+          <tr><td>Launch limits</td><td>Beta caps are $50 per purchase and $200 per wallet per UTC day. An emergency switch pauses trading while reads and receipts stay open.</td></tr>
+          <tr><td>Compliance at the door</td><td>Trading is blocked in restricted locations and fails closed when the location is unknown. Each wallet signs the terms before its first quote.</td></tr>
+          <tr><td>Honest data</td><td>Prices, returns, and creator figures are never invented.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>09 · Competition</h2>
+      <table>
+        <thead><tr><th></th><th>Self-custody</th><th>Research</th><th>Baskets</th><th>Recurring</th><th>Creators</th></tr></thead>
+        <tbody>
+          <tr><td>Traditional brokers</td><td>No</td><td>Yes</td><td>Some</td><td>Yes</td><td>No</td></tr>
+          <tr><td>Exchange stock tokens</td><td>No</td><td>Limited</td><td>No</td><td>Some</td><td>No</td></tr>
+          <tr><td>Raw DEX swaps</td><td>Yes</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+          <tr><td>Ovelo</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Not on mainnet yet</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+      <p>Supply exists: tokenized equities on Solana. Rails exist: Jupiter, Pyth, and standard wallets. The consumer front door is the missing product layer.</p>
+
+      <h2>10 · Revenue</h2>
+      <table>
+        <thead><tr><th>Item</th><th>Current build</th></tr></thead>
+        <tbody>
+          <tr><td>Platform fee</td><td>1%. Collection is off. Production boot refuses a non-zero encoded fee.</td></tr>
+          <tr><td>Creator fee share</td><td>Off. No payout exists.</td></tr>
+          <tr><td>$OVELO</td><td>Not launched. No mint is published.</td></tr>
+          <tr><td>Beta caps</td><td>$50 per purchase and $200 per wallet per UTC day, in the beta configuration.</td></tr>
+        </tbody>
+      </table>
+      <p>The pitch deck describes the model: a 1% fee on spot and basket buys, a fee on each Guard installment, and a creator share of fees on baskets they bring in. Collection is off now.</p>
+
+      <h2>11 · Roadmap</h2>
+      <figure>
+        <pre class="mermaid">
+flowchart LR
+  Now["Now: markets, research, spot and basket buys"]
+  Guard["Next, when funded: Guard audit and mainnet"]
+  Token["Planned: OVELO on pump.fun default mode"]
+  Later["After launch: status, bounty, failover, mobile"]
+  Now --> Guard --> Later
+  Now --> Token
+        </pre>
+        <figcaption>Figure 6. No date is set for mainnet recurring or for the token launch.</figcaption>
+      </figure>
+      <table>
+        <thead><tr><th>Phase</th><th>What</th></tr></thead>
+        <tbody>
+          <tr><td>Now</td><td>Markets, research, spot and basket buys, portfolio and P&amp;L, notifications, creator dashboard, guided onboarding.</td></tr>
+          <tr><td>Next, when funded</td><td>External audit of Ovelo Guard, multisig admin, mainnet deploy, recurring USDC plans.</td></tr>
+          <tr><td>Token</td><td>Launch $OVELO on Solana through pump.fun in default mode, Mayhem Mode off. Publish the mint only after launch.</td></tr>
+          <tr><td>After launch</td><td>Public status page, bug bounty, paid RPC failover, mobile app.</td></tr>
+        </tbody>
+      </table>
+      <div class="logos">
+        <span class="logo"><img src="../apps/web/public/images/integrations/pumpfun.webp" alt="" /> pump.fun, planned launch venue</span>
+      </div>
+      <p class="note">A pump.fun coin, if launched, is separate from the stock tokens a user buys in the app.</p>
+
+      <h2>12 · Risks</h2>
+      <table>
+        <thead><tr><th>Risk</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td>Issuer</td><td>Tokenized stocks are issued by third parties, such as Backed for xStocks. Their value depends on the issuer holding the underlying shares.</td></tr>
+          <tr><td>Market</td><td>Stock prices move. A user can lose money. A suggested basket is a starting point, not a recommendation.</td></tr>
+          <tr><td>Smart contract</td><td>Jupiter, Pyth, Subscriptions, and Ovelo Guard can contain bugs. Guard is not on mainnet and has not completed its external audit.</td></tr>
+          <tr><td>Oracle and liquidity</td><td>Share feeds update in US market hours. Thin liquidity can make a swap fail its price floor.</td></tr>
+          <tr><td>Availability</td><td>Tokenized stocks are not offered to US persons or in some other jurisdictions. Ovelo blocks trading in restricted locations.</td></tr>
+          <tr><td>Beta</td><td>Trade caps are in place. Mainnet recurring is not offered.</td></tr>
+          <tr><td>Token launch</td><td>A future $OVELO coin, if launched, carries its own market risk and is not a claim on the app’s stock tokens.</td></tr>
+        </tbody>
+      </table>
+      <p>Ovelo is software, not a broker, exchange, or investment adviser. Nothing in this paper is investment advice.</p>
+
+      <h2>Links</h2>
+      <div class="logos">
+        <span class="logo"><img src="../apps/web/public/images/integrations/x-ink.png" alt="" /> x.com/ovelofun</span>
+        <span class="logo"><img src="../apps/web/public/images/integrations/telegram.webp" alt="" /> t.me/ovelofun</span>
+        <span class="logo"><img src="../apps/web/public/images/integrations/discord.webp" alt="" /> Discord</span>
+        <span class="logo"><img src="../apps/web/public/images/integrations/github-ink.png" alt="" /> github.com/labsofaroma/ovelo</span>
+      </div>
+      <footer>
+        Ovelo litepaper · v1.1 · December 2026 · <a href="https://ovelo.fun">ovelo.fun</a> · Demo <a href="https://www.youtube.com/watch?v=38mGVvZKGE0">youtube.com/watch?v=38mGVvZKGE0</a>
+      </footer>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11.6.0/dist/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        securityLevel: "strict",
+        themeVariables: {
+          fontFamily: "Manrope, sans-serif",
+          fontSize: "13px",
+          primaryColor: "#eef6d8",
+          primaryTextColor: "#142019",
+          primaryBorderColor: "#193c2b",
+          lineColor: "#193c2b",
+          secondaryColor: "#fffdf8",
+          tertiaryColor: "#f6f5ef",
+        },
+        sequence: { actorMargin: 36, messageMargin: 28, noteMargin: 8, useMaxWidth: true },
+        flowchart: { useMaxWidth: true, nodeSpacing: 28, rankSpacing: 36 },
+      });
+    </script>
+  </body>
+</html>

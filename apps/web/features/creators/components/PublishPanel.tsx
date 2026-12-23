@@ -4,8 +4,7 @@ import { Button, Field, Input } from "@ovelo/ui";
 import Link from "next/link";
 import { useState } from "react";
 import { linkButtonSmall } from "../../shared/styles";
-import { ConnectButton } from "../../wallet/ConnectButton";
-import { useWallet } from "../../wallet/context";
+import { shortAddress, useWallet } from "../../wallet/context";
 import { flowErrorMessage, UNSUPPORTED_WALLET } from "../publish-flow";
 import type { FlowStep } from "../publish-flow";
 import { useIsCreator, usePublishMutation } from "../queries";
@@ -117,12 +116,9 @@ export function PublishPanel({
       {!signer ? (
         <div className="flex flex-col gap-2">
           <p className="text-small">
-            Connect an invited creator wallet. Publishing asks it to sign a
-            message; it never sends a transaction.
+            Connect an invited creator wallet from the top bar. Publishing asks
+            it to sign a message; it never sends a transaction.
           </p>
-          <div>
-            <ConnectButton />
-          </div>
           {wallet.error ? (
             <p role="alert" className="text-small text-down">
               {wallet.error}
@@ -144,8 +140,7 @@ export function PublishPanel({
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2 text-small">
-            <span>Publishing as</span>
-            <ConnectButton />
+            <span>Publishing as {shortAddress(signer.address)}</span>
           </div>
           {needsInvite ? (
             <fieldset className="flex flex-col gap-3 rounded-tile border border-line bg-raised p-4">

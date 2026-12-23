@@ -1,14 +1,27 @@
 // @vitest-environment jsdom
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { marketRow } from "../../marketing/test-fixtures";
 import { RowChart } from "./RowChart";
 
-const MINT = "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp";
-const frame = () => document.querySelector("iframe");
+vi.mock("lightweight-charts", () => ({
+  createChart: () => ({
+    addSeries: () => ({ setData: vi.fn() }),
+    timeScale: () => ({ fitContent: vi.fn() }),
+    remove: vi.fn(),
+  }),
+  AreaSeries: {},
+  ColorType: { Solid: "solid" },
+}));
+
+const row = marketRow();
+const candles = Array.from({ length: 4 }, (_, i) => ({
+  t: Date.parse("2026-12-21T12:00:00Z") - (3 - i) * 900_000,
+  c: { raw: String((140 + i) * 1_000_000), decimals: 6 },
+}));
 let scroll: (isIntersecting: boolean) => void;
 
 beforeEach(() => {
-  vi.useFakeTimers();
   vi.stubGlobal(
     "IntersectionObserver",
     class {
@@ -19,34 +32,81 @@ beforeEach(() => {
       disconnect() {}
     },
   );
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json({ candles })),
+  );
 });
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
-const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+const dwell = () =>
+  act(() => new Promise((resolve) => setTimeout(resolve, 300)));
 
 describe("RowChart", () => {
-  it("frames DexScreener only while the row is on screen", () => {
-    render(<RowChart mint={MINT} symbol="AAPLx" />);
-    expect(frame()).toBeNull();
+  it("draws TradingView only while the row is on screen", async () => {
+    render(<RowChart row={row} />);
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
     scroll(true);
-    wait(300);
-    expect(frame()!.src).toContain(
-      `https://dexscreener.com/solana/${MINT}?embed=1`,
+    await dwell();
+    expect(fetch).toHaveBeenCalledWith(
+      `/api/v1/charts?mint=${encodeURIComponent(row.mint)}&range=1d`,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
-    expect(frame()!.getAttribute("sandbox")).not.toContain("top-navigation");
+    expect(
+      await screen.findByRole("img", {
+        name: `${row.symbol} 24h price, TradingView`,
+      }),
+    ).toBeTruthy();
+    expect(document.querySelector("iframe")).toBeNull();
     scroll(false);
-    expect(frame()).toBeNull();
+    expect(screen.queryByRole("img")).toBeNull();
   });
 
-  it("requests nothing for a row that is scrolled past", () => {
-    render(<RowChart mint={MINT} symbol="AAPLx" />);
+  it("requests nothing for a row that is scrolled past", async () => {
+    render(<RowChart row={row} />);
     scroll(true);
-    wait(100);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
     scroll(false);
-    wait(1000);
-    expect(frame()).toBeNull();
+    await dwell();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("draws a row that is already on screen when the observer stays quiet", async () => {
+    const rect = {
+      x: 0,
+      y: 40,
+      top: 40,
+      bottom: 96,
+      left: 0,
+      right: 160,
+      width: 160,
+      height: 56,
+      toJSON() {
+        return {};
+      },
+    };
+    vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue({
+      length: 1,
+      item: () => rect,
+      0: rect,
+      [Symbol.iterator]: function* () {
+        yield rect;
+      },
+    } as unknown as DOMRectList);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+      rect,
+    );
+    render(<RowChart row={row} />);
+    await dwell();
+    expect(
+      await screen.findByRole("img", {
+        name: `${row.symbol} 24h price, TradingView`,
+      }),
+    ).toBeTruthy();
   });
 });

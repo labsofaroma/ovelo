@@ -1,111 +1,149 @@
 "use client";
 
-import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@ovelo/ui";
-import { ExternalLink } from "lucide-react";
-import { useState } from "react";
+import { Skeleton, cn } from "@ovelo/ui";
+import { useEffect, useMemo, useState } from "react";
+import { useLiveRow } from "../../live/store";
 import {
-  CHART_PROVIDERS,
-  type ChartProvider,
-  type ChartProviderId,
-} from "../token-charts";
-import { BrandLogo } from "../../shared/components/BrandLogo";
+  CHART_RANGE_IDS,
+  CHART_RANGES,
+  MIN_CHART_CLOSES,
+  tokenCandleSchema,
+  type ChartRangeId,
+  type TokenCandle,
+} from "../../markets/chart-ranges";
+import type { MarketRow } from "../../markets/schema";
+import { endCandlesAtPrice, moveOf, tokenPlotPoints } from "./chart-points";
+import { PricePlot, TRADINGVIEW_HREF } from "./PricePlot";
 
-/** The frame covers a skeleton until the provider's document has loaded. */
-function ChartFrame({
-  provider,
-  mint,
-  symbol,
-}: {
-  provider: ChartProvider;
-  mint: string;
-  symbol: string;
-}) {
-  const [loaded, setLoaded] = useState(false);
-  return (
-    <div className="relative h-full overflow-hidden rounded-tile border border-line bg-bg">
-      {loaded ? null : (
-        <Skeleton className="absolute inset-0 size-full rounded-none" />
-      )}
-      {/* Sandboxed without allow-top-navigation: the provider can never move the wallet page. */}
-      <iframe
-        data-third-party-chart={provider.id}
-        src={provider.embedUrl(mint)}
-        title={`${symbol} token chart by ${provider.label}`}
-        onLoad={() => setLoaded(true)}
-        sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-        referrerPolicy="strict-origin"
-        allow="fullscreen"
-        className="absolute inset-0 size-full border-0"
-      />
-    </div>
-  );
-}
+const candlesResponse = tokenCandleSchema.array();
 
 /**
- * Live chart of the tradable token, from DexScreener or GMGN. Only the selected provider's frame
- * is mounted, so the other one receives no request until it is chosen.
+ * Token chart drawn in the browser from Jupiter closes. Range changes ask Ovelo's server;
+ * the browser does not call the chart provider.
  */
-export function TokenChart({ mint, symbol }: { mint: string; symbol: string }) {
-  const [active, setActive] = useState<ChartProviderId>("dexscreener");
-  const provider =
-    CHART_PROVIDERS.find((p) => p.id === active) ?? CHART_PROVIDERS[0];
+export function TokenChart({
+  row,
+  candles,
+}: {
+  row: MarketRow;
+  candles: readonly TokenCandle[];
+}) {
+  const live = useLiveRow(row);
+  const [range, setRange] = useState<ChartRangeId>("1d");
+  const [series, setSeries] = useState<readonly TokenCandle[]>(candles);
+  const [status, setStatus] = useState<"ready" | "loading" | "unavailable">(
+    candles.length >= MIN_CHART_CLOSES ? "ready" : "unavailable",
+  );
+
+  useEffect(() => {
+    setSeries(candles);
+    setRange("1d");
+    setStatus(candles.length >= MIN_CHART_CLOSES ? "ready" : "unavailable");
+    // A new mint is a new chart. The candle array is the first paint of that mint.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [row.mint]);
+
+  useEffect(() => {
+    if (range === "1d") {
+      setSeries(candles);
+      setStatus(candles.length >= MIN_CHART_CLOSES ? "ready" : "unavailable");
+      return;
+    }
+    const controller = new AbortController();
+    setStatus("loading");
+    void fetch(
+      `/api/v1/charts?mint=${encodeURIComponent(row.mint)}&range=${range}`,
+      { signal: controller.signal },
+    )
+      .then(async (response) => {
+        if (!response.ok) throw new Error("chart");
+        const body = (await response.json()) as { candles?: unknown };
+        const next = candlesResponse.parse(body.candles ?? []);
+        if (controller.signal.aborted) return;
+        setSeries(next);
+        setStatus(next.length >= MIN_CHART_CLOSES ? "ready" : "unavailable");
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setSeries([]);
+        setStatus("unavailable");
+      });
+    return () => controller.abort();
+    // Range changes fetch that window. The 1D series stays the one the page rendered.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [range, row.mint]);
+
+  const points = useMemo(
+    () =>
+      tokenPlotPoints(
+        endCandlesAtPrice(series, live.price, live.priceObservedAt),
+      ),
+    [live.price, live.priceObservedAt, series],
+  );
+
+  const spec = CHART_RANGES[range];
+  const tone = moveOf(series[0]?.c, series.at(-1)?.c);
+
   return (
     <section
-      aria-label={`${symbol} token chart`}
+      aria-label={`${row.symbol} token chart`}
       data-tour="chart"
       className="flex min-w-0 flex-col rounded-panel border border-line bg-surface p-3 edge-highlight md:p-4"
     >
-      <Tabs
-        value={active}
-        onValueChange={(value) => setActive(value as ChartProviderId)}
-        className="flex flex-col"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList aria-label="Chart provider">
-            {CHART_PROVIDERS.map((p) => (
-              <TabsTrigger
-                key={p.id}
-                value={p.id}
-                className="inline-flex items-center gap-2"
-              >
-                <BrandLogo brand={p.id} />
-                {p.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          <a
-            href={provider.pageUrl(mint)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2 text-caption font-medium text-ink underline-offset-4 hover:underline focus-ring"
-          >
-            <BrandLogo brand={provider.id} size={14} />
-            Open on {provider.label}
-            <ExternalLink aria-hidden="true" className="size-3" />
-          </a>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-small font-medium text-ink">Token chart</p>
+        <div
+          role="group"
+          aria-label="Chart range"
+          className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-raised p-1"
+        >
+          {CHART_RANGE_IDS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={range === id}
+              onClick={() => setRange(id)}
+              className={cn(
+                "focus-ring min-h-9 cursor-pointer rounded-full px-3 text-small font-medium transition-colors motion-fast",
+                range === id
+                  ? "bg-raised-2 text-ink edge-highlight"
+                  : "text-muted hover:text-ink",
+              )}
+            >
+              {CHART_RANGES[id].label}
+            </button>
+          ))}
         </div>
-        {CHART_PROVIDERS.map((p) => (
-          <TabsContent
-            key={p.id}
-            value={p.id}
-            className="h-[26rem] pt-3 md:h-[30rem]"
+      </div>
+      <div className="relative mt-3 h-[26rem] md:h-[30rem]">
+        {status === "loading" ? (
+          <Skeleton className="absolute inset-0 size-full rounded-tile" />
+        ) : status === "ready" && points.length >= MIN_CHART_CLOSES ? (
+          <PricePlot
+            points={points}
+            tone={tone}
+            label={`${row.symbol} ${spec.label} price, TradingView`}
+          />
+        ) : (
+          <p
+            className="grid h-full place-items-center px-6 text-center text-small text-muted"
+            role="status"
           >
-            <ChartFrame provider={p} mint={mint} symbol={symbol} />
-          </TabsContent>
-        ))}
-      </Tabs>
-      <details className="px-1 pt-3 text-caption text-muted">
-        <summary className="w-fit cursor-pointer rounded-badge focus-ring">
-          Chart and data by {provider.label}, a third party. It can differ from
-          your quote.
-        </summary>
-        <p className="pt-2">
-          It covers the token’s Solana pools, so it can be empty for a token
-          with no pool there. Some tokens also carry an onchain amount
-          multiplier (for example after a split); a chart that does not apply it
-          shows a different price per token.
-        </p>
-      </details>
+            No {spec.label} chart for {row.symbol}.
+          </p>
+        )}
+      </div>
+      <p className="px-1 pt-3 text-caption text-muted">
+        {spec.closes} and last price: Jupiter. Chart:{" "}
+        <a
+          href={TRADINGVIEW_HREF}
+          rel="noreferrer"
+          className="underline-offset-4 hover:underline"
+        >
+          TradingView
+        </a>
+        . The line ends at the token price shown above.
+      </p>
     </section>
   );
 }

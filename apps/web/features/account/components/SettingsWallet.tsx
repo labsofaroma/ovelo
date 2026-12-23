@@ -3,7 +3,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { complianceApi } from "../../compliance/api";
 import { QueryProvider } from "../../shared/components/QueryProvider";
-import { ConnectButton } from "../../wallet/ConnectButton";
 import { useWallet } from "../../wallet/context";
 import { WalletBoundary } from "../../wallet/WalletBoundary";
 import { SettingsRow } from "./SettingsRow";
@@ -32,12 +31,15 @@ function WalletSection() {
               {address}
             </span>
           ) : (
-            "No wallet connected. Ovelo never holds your keys or funds; connecting only lets this page read your terms status."
+            "No wallet connected. Use Connect wallet in the top bar. Ovelo never holds your keys or funds; connecting only lets this page read your terms status."
           )
         }
       >
-        {/* Connect, or (when connected) disconnect: the same control as everywhere else. */}
-        <ConnectButton />
+        {address ? (
+          <span className="text-caption text-muted">
+            Open the wallet menu in the top bar, then Disconnect.
+          </span>
+        ) : null}
       </SettingsRow>
       {wallet.error ? (
         <p role="alert" className="pb-5 text-small text-down">

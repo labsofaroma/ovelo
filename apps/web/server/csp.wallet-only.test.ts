@@ -24,11 +24,17 @@ describe("v1 CSP after wallet-only login", () => {
     ]);
   });
 
-  it("frame-src is WalletConnect verify, Turnstile and the two token-chart hosts only", () => {
+  it("font-src allows the Reown connect window fonts", () => {
+    const csp = buildCsp({ nonce: "n", env: {}, development: false });
+    const font = csp.split("; ").find((d) => d.startsWith("font-src"));
+    expect(font).toBe("font-src 'self' data: https://fonts.reown.com");
+  });
+
+  it("frame-src is WalletConnect verify and Turnstile only", () => {
     const csp = buildCsp({ nonce: "n", env: {}, development: false });
     const frame = csp.split("; ").find((d) => d.startsWith("frame-src"));
     expect(frame).toBe(
-      "frame-src https://verify.walletconnect.org https://verify.walletconnect.com https://challenges.cloudflare.com https://dexscreener.com https://www.gmgn.cc",
+      "frame-src https://verify.walletconnect.org https://verify.walletconnect.com https://challenges.cloudflare.com",
     );
   });
 

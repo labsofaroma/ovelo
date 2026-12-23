@@ -1,11 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { onboardingCopy } from "../copy";
 
-vi.mock("../../wallet/ConnectButton", () => ({
-  ConnectButton: () => <button type="button">Connect wallet</button>,
-}));
 const { OnboardingSteps } = await import("./OnboardingSteps");
 afterEach(cleanup);
 
@@ -27,7 +24,7 @@ const funds = (over = {}) => ({
 });
 
 describe("OnboardingSteps", () => {
-  it("no wallet: install links and phone links that open this page in the wallet's browser", () => {
+  it("no wallet: Reown connect copy, install links, and phone links that open this page in the wallet's browser", () => {
     render(
       <OnboardingSteps
         address={null}
@@ -35,6 +32,15 @@ describe("OnboardingSteps", () => {
         {...base}
       />,
     );
+    expect(screen.getByText(onboardingCopy.noWallet)).toBeTruthy();
+    expect(onboardingCopy.noWallet).toMatch(/Reown AppKit/);
+    expect(onboardingCopy.noWallet).toMatch(/WalletConnect QR code/);
+    expect(onboardingCopy.noWallet).toMatch(/Search Wallet/);
+    expect(screen.getByText(onboardingCopy.needWallet)).toBeTruthy();
+    expect(screen.getByText(onboardingCopy.phone)).toBeTruthy();
+    expect(
+      screen.queryByText(/Wallets already in this browser appear there/),
+    ).toBeNull();
     expect(
       screen
         .getByRole("link", { name: "Install Phantom" })
@@ -48,6 +54,11 @@ describe("OnboardingSteps", () => {
       "https://phantom.app/ul/browse/https%3A%2F%2Fovelo.example%2Fget-started?ref=https%3A%2F%2Fovelo.example",
     );
     expect(screen.getByRole("link", { name: "Open in Solflare" })).toBeTruthy();
+    expect(
+      screen.queryByText(
+        "Use Connect wallet in the top bar once a wallet is installed.",
+      ),
+    ).toBeNull();
   });
 
   it("real balances, the SOL needed for the suggested basket, and whether it is enough", () => {

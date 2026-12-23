@@ -40,6 +40,8 @@ export const marketRowSchema = z.object({
   symbol: z.string().min(1),
   name: z.string(),
   underlyingSymbol: z.string(),
+  /** Exchange of the underlying share. Absent on snapshots cached before this field existed. */
+  underlyingMic: z.string().nullable().optional(),
   issuer: issuerSchema,
   kind: kindSchema,
   logoUrl: z.string().nullable(),

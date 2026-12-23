@@ -91,4 +91,10 @@ describe("ReviewPanel beta limits", () => {
     show(live());
     expect(screen.queryByText("Beta limits")).toBeNull();
   });
+
+  it("shows the published 1% platform fee and that collection is off", () => {
+    show(live());
+    expect(screen.getByText("Ovelo fee")).toBeTruthy();
+    expect(screen.getByText("1% · collection off")).toBeTruthy();
+  });
 });

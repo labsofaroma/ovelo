@@ -14,6 +14,8 @@ export interface ResearchProfile {
   name: string;
   exchange: string | null;
   currency: string | null;
+  /** Yahoo instrument type, when the chart or search result confirmed it. */
+  instrument: "equity" | "etf" | null;
   sector: string | null;
   industry: string | null;
   description: string | null;
@@ -91,5 +93,11 @@ export type RequestOptions = ResearchOptions & { signal?: AbortSignal };
 
 export type ResearchAsset = Pick<
   MarketAsset,
-  "mint" | "underlyingSymbol" | "name" | "kind" | "issuer"
+  | "mint"
+  | "symbol"
+  | "underlyingSymbol"
+  | "name"
+  | "kind"
+  | "issuer"
+  | "underlyingMic"
 >;

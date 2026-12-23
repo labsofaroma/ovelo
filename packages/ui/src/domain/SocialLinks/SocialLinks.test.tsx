@@ -19,6 +19,21 @@ describe("SocialLinks", () => {
         link.querySelector("span")?.firstChild?.textContent ?? "?",
       );
     }
+    expect(
+      screen.getByRole("link", { name: /Follow us on X/ }),
+    ).toHaveAttribute("href", "https://x.com/ovelofun");
+    expect(
+      screen.getByRole("link", { name: /Join Ovelo Community/ }),
+    ).toHaveAttribute("href", "https://t.me/ovelofun");
+    expect(
+      screen.getByRole("link", { name: /Join Ovelo on Discord/ }),
+    ).toHaveAttribute("href", "https://discord.gg/XsC6dzZ8EC");
+    expect(
+      screen.getByRole("link", { name: /Ovelo on GitHub/ }),
+    ).toHaveAttribute("href", "https://github.com/labsofaroma/ovelo");
+    expect(
+      screen.getByRole("link", { name: /Watch the demo/ }),
+    ).toHaveAttribute("href", "https://www.youtube.com/watch?v=38mGVvZKGE0");
     expect(await axe(container)).toHaveNoViolations();
   });
   it("accepts custom links", () => {

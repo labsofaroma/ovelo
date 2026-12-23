@@ -79,7 +79,15 @@ export function StockFacts({
             </span>
           </dd>
         </div>
-        <FactRow label="Asset type">{KIND[row.kind]}</FactRow>
+        <FactRow label="Asset type">
+          {
+            KIND[
+              row.kind === "unknown" && research?.profile?.instrument
+                ? research.profile.instrument
+                : row.kind
+            ]
+          }
+        </FactRow>
         <FactRow label="Token price source">
           <span className="inline-flex items-center gap-1.5">
             <BrandLogos text={priceSource} />

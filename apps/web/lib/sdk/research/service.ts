@@ -1,4 +1,9 @@
 import { list, request, row, text } from "./http";
+import {
+  issuerTicker,
+  yahooFallbackSymbol,
+  yahooProviderSymbol,
+} from "./yahoo-symbol";
 import { cachedResource } from "./cache";
 import { calculateResearchTechnicals, parseBars } from "./bars";
 import {
@@ -35,10 +40,10 @@ export async function getStockResearch(
   asset: ResearchAsset,
   options: ResearchOptions = {},
 ): Promise<StockResearch> {
-  const symbol = asset.underlyingSymbol.trim().toUpperCase();
+  const symbol = issuerTicker(asset.underlyingSymbol, asset.underlyingMic);
   if (!/^[A-Z0-9.^=-]{1,24}$/.test(symbol))
     throw new Error("Unsupported research symbol");
-  const key = `${asset.mint}:${symbol}:${asset.kind}:${asset.issuer}`;
+  const key = `${asset.mint}:${asset.symbol ?? ""}:${symbol}:${asset.kind}:${asset.issuer}:${asset.underlyingMic ?? ""}`;
   const cached = cache.get(key);
   if (!options.fetcher && !options.now) {
     if (cached && cached.expiresAt > Date.now()) return cached.value;
@@ -152,6 +157,7 @@ async function loadStockResearch(
         observedAt: asOf,
         exchange: null,
         currency: null,
+        instrument: null,
         sector: null,
         industry: null,
         website: null,
@@ -171,23 +177,25 @@ async function loadStockResearch(
     return output;
   }
 
-  // US share-class tickers use a hyphen at Yahoo. Preserve exchange suffixes such as .HK.
-  const providerSymbol = /^[A-Z]{1,6}\.[AB]$/.test(symbol)
-    ? symbol.replace(".", "-")
-    : symbol;
-  const encoded = encodeURIComponent(providerSymbol);
-  const sourceUrl = `https://finance.yahoo.com/quote/${encoded}/`;
-  const historyUrl = `${sourceUrl}history/`;
-  const fundamentalsUrl = `${sourceUrl}financials/`;
+  // US share-class tickers use a hyphen at Yahoo. Other venues need the suffix Yahoo publishes:
+  // Hong Kong 2513 is 2513.HK, and a bare 2513 returns no chart.
+  const primarySymbol = yahooProviderSymbol(symbol, asset.underlyingMic);
+  const fallbackSymbol = yahooFallbackSymbol(
+    asset.symbol ?? "",
+    asset.underlyingMic,
+  );
   const periods = `period1=${Math.floor(now / 1000 - 4 * 366 * 86400)}&period2=${Math.floor(now / 1000)}`;
-  const chartRequest = request(
-    `https://query1.finance.yahoo.com/v8/finance/chart/${encoded}?range=1y&interval=1d&events=div%2Csplits`,
-    options,
-  );
-  const searchRequest = request(
-    `https://query1.finance.yahoo.com/v1/finance/search?q=${encoded}&quotesCount=5&newsCount=10`,
-    options,
-  );
+  const chartUrl = (provider: string) =>
+    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(provider)}?range=1y&interval=1d&events=div%2Csplits`;
+  const searchUrl = (provider: string) =>
+    `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(provider)}&quotesCount=5&newsCount=10`;
+  let providerSymbol = primarySymbol;
+  let encoded = encodeURIComponent(providerSymbol);
+  let sourceUrl = `https://finance.yahoo.com/quote/${encoded}/`;
+  let historyUrl = `${sourceUrl}history/`;
+  let fundamentalsUrl = `${sourceUrl}financials/`;
+  let chartRequest = request(chartUrl(providerSymbol), options);
+  let searchRequest = request(searchUrl(providerSymbol), options);
   let descriptionName = "";
   let descriptionRequest: ReturnType<typeof companyDescription> | undefined;
   const startDescription = (name: string): void => {
@@ -216,41 +224,68 @@ async function loadStockResearch(
     },
     () => undefined,
   );
-  const [chartResult, searchResult, financialResult] = await Promise.allSettled(
-    [
+  const financialsFor = (provider: string, source: string) =>
+    asset.kind === "etf"
+      ? Promise.resolve([] as ResearchFundamental[])
+      : cachedResource(
+          `financials:${provider}`,
+          options,
+          (facts) => (facts.length ? 60 * 60_000 : 30_000),
+          async () =>
+            parseFundamentals(
+              await request(
+                `https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/${encodeURIComponent(provider)}?type=${FUNDAMENTAL_TYPES.map((value) => value.key).join(",")}&${periods}`,
+                options,
+              ),
+              provider,
+              source,
+              now,
+            ),
+        );
+  let [chartResult, searchResult, financialResult] = await Promise.allSettled([
+    chartRequest,
+    searchRequest,
+    financialsFor(providerSymbol, fundamentalsUrl),
+  ]);
+  const matchedChart = (
+    result: PromiseSettledResult<unknown>,
+    provider: string,
+  ) => {
+    const payload =
+      result.status === "fulfilled" ? row(row(result.value).chart) : {};
+    return (
+      list(payload.result)
+        .map(row)
+        .find((item) => row(item.meta).symbol === provider) ?? null
+    );
+  };
+  // Issuer codes such as BTL and NDAH are not Yahoo symbols. The dotted xStock ticker is.
+  if (
+    !matchedChart(chartResult, providerSymbol) &&
+    fallbackSymbol &&
+    fallbackSymbol !== providerSymbol
+  ) {
+    providerSymbol = fallbackSymbol;
+    encoded = encodeURIComponent(providerSymbol);
+    sourceUrl = `https://finance.yahoo.com/quote/${encoded}/`;
+    historyUrl = `${sourceUrl}history/`;
+    fundamentalsUrl = `${sourceUrl}financials/`;
+    chartRequest = request(chartUrl(providerSymbol), options);
+    searchRequest = request(searchUrl(providerSymbol), options);
+    [chartResult, searchResult, financialResult] = await Promise.allSettled([
       chartRequest,
       searchRequest,
-      asset.kind === "etf"
-        ? Promise.resolve([] as ResearchFundamental[])
-        : cachedResource(
-            `financials:${providerSymbol}`,
-            options,
-            (facts) => (facts.length ? 60 * 60_000 : 30_000),
-            async () =>
-              parseFundamentals(
-                await request(
-                  `https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/${encoded}?type=${FUNDAMENTAL_TYPES.map((value) => value.key).join(",")}&${periods}`,
-                  options,
-                ),
-                providerSymbol,
-                fundamentalsUrl,
-                now,
-              ),
-          ),
-    ],
-  );
+      financialsFor(providerSymbol, fundamentalsUrl),
+    ]);
+  }
   const search =
     searchResult.status === "fulfilled" ? row(searchResult.value) : {};
   const quote = list(search.quotes)
     .map(row)
     .find((item) => item.symbol === providerSymbol);
-  const chartPayload =
-    chartResult.status === "fulfilled" ? row(row(chartResult.value).chart) : {};
-  const chart =
-    list(chartPayload.result)
-      .map(row)
-      .find((item) => row(item.meta).symbol === providerSymbol) ?? {};
+  const chart = matchedChart(chartResult, providerSymbol) ?? {};
   const meta = row(chart.meta);
+  startDescription(text(meta.longName) || text(meta.shortName));
   const companyName =
     text(meta.longName) ||
     text(quote?.longname) ||
@@ -261,6 +296,12 @@ async function loadStockResearch(
       name: companyName,
       exchange: text(meta.fullExchangeName) || text(quote?.exchDisp) || null,
       currency: text(meta.currency) || null,
+      instrument:
+        meta.instrumentType === "ETF" || quote?.quoteType === "ETF"
+          ? "etf"
+          : meta.instrumentType === "EQUITY" || quote?.quoteType === "EQUITY"
+            ? "equity"
+            : null,
       sector: text(quote?.sectorDisp) || text(quote?.sector) || null,
       industry: text(quote?.industryDisp) || text(quote?.industry) || null,
       description: null,

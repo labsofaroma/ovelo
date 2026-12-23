@@ -1,4 +1,4 @@
-import { formatUsd, toBigInt, type Fixed } from "../../shared/fixed";
+import { formatSharePrice, toBigInt, type Fixed } from "../../shared/fixed";
 
 /**
  * Low–high band with a marker for the current value (redesign Range). The marker position is
@@ -9,11 +9,13 @@ export function ResearchRange({
   low,
   high,
   current,
+  currency = null,
 }: {
   label: string;
   low: Fixed | null;
   high: Fixed | null;
   current: Fixed | null;
+  currency?: string | null;
 }) {
   let position: number | null = null;
   if (
@@ -37,13 +39,13 @@ export function ResearchRange({
         <span className="flex flex-col">
           <span className="text-caption text-muted">Low</span>
           <strong className="text-ink">
-            {low ? formatUsd(low) : "Not reported"}
+            {low ? formatSharePrice(low, currency) : "Not reported"}
           </strong>
         </span>
         <span className="flex flex-col items-end">
           <span className="text-caption text-muted">High</span>
           <strong className="text-ink">
-            {high ? formatUsd(high) : "Not reported"}
+            {high ? formatSharePrice(high, currency) : "Not reported"}
           </strong>
         </span>
       </div>

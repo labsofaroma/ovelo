@@ -36,7 +36,11 @@ describe("provider schemas degrade instead of throwing", () => {
       logo: null,
       isTradingHalted: false,
     });
-    expect(node.underlying).toEqual({ symbol: "A", type: "ETF" });
+    expect(node.underlying).toEqual({
+      symbol: "A",
+      type: "ETF",
+      exchange: { mic: "" },
+    });
     expect(node.deployments).toEqual([
       { address: "m", network: "Solana" },
       { address: "", network: undefined },

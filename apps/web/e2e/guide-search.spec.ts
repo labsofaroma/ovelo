@@ -47,10 +47,6 @@ test.beforeAll(async ({ request }) => {
 
 test.beforeEach(async ({ page }) => {
   await useTheme(page, "dark");
-  // The live token charts stream forever; the tour only needs their frame.
-  await page.route(/^https:\/\/(dexscreener\.com|www\.gmgn\.cc)\//, (r) =>
-    r.abort(),
-  );
 });
 
 for (const { name, viewport } of SCREENS) {

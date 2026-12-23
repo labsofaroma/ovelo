@@ -2,7 +2,6 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ISSUER_LABEL, PRICE_SOURCE_LABEL } from "../markets/labels";
-import { CHART_PROVIDERS } from "../stock/token-charts";
 import { WALLET_INSTALL_GUIDES } from "../wallet/onboarding";
 import { BRANDS, brandsIn } from "./brands";
 
@@ -34,13 +33,12 @@ describe("brands", () => {
       expect(brandsIn(text)).toEqual([]);
   });
 
-  it("covers every issuer, price source, chart and wallet the app names", () => {
+  it("covers every issuer, price source and wallet the app names", () => {
     for (const label of [
       ISSUER_LABEL.xstocks,
       ISSUER_LABEL.prestocks,
       ISSUER_LABEL.backpack,
       ...Object.values(PRICE_SOURCE_LABEL),
-      ...CHART_PROVIDERS.map((p) => p.label),
       ...WALLET_INSTALL_GUIDES.map((g) => g.name),
     ])
       expect(brandsIn(label), label).toHaveLength(1);

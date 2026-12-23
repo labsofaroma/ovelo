@@ -18,6 +18,7 @@ import {
 import { SearchBar } from "../search/SearchBar";
 import { pageContainer } from "../shared/styles";
 import { GuideButton } from "../tour/GuideButton";
+import { ConnectButton } from "../wallet/ConnectButton";
 import { AccountMenu } from "./AccountMenu";
 import { AppBrand } from "./AppBrand";
 import { shell } from "./copy";
@@ -42,11 +43,18 @@ export function AppShell({
 }) {
   const path = usePathname() ?? "";
   const [moreOpen, setMoreOpen] = useState(false);
+  // Stock charts sit in a two-column trade layout, so this route uses the full content column.
+  const wide = path.startsWith("/stock/");
 
   useEffect(() => setMoreOpen(false), [path]);
 
   return (
-    <div className="min-h-dvh bg-bg">
+    <div
+      className={cn(
+        "min-h-dvh bg-bg",
+        wide && "[--ovelo-content-max:none] md:[--ovelo-gutter:2rem]",
+      )}
+    >
       {/* `contents`: the sticky bar must stick within the whole page, not within this wrapper. */}
       <div data-ui="v2" className="contents">
         <Sidebar
@@ -91,6 +99,8 @@ export function AppShell({
             {/* On phones the focused field takes the whole bar, so there is room to type. */}
             <SearchBar className="peer flex-1 max-md:focus-within:absolute max-md:focus-within:inset-x-4 max-md:focus-within:z-10 md:max-w-xl" />
             <div className="ml-auto flex items-center gap-2 max-md:peer-focus-within:invisible">
+              {/* Invest uses its own devnet wallet, so that page keeps its own control. */}
+              {path.startsWith("/invest") ? null : <ConnectButton />}
               <GuideButton />
               <div className="lg:hidden">
                 <AccountMenu compact />

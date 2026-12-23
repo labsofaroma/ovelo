@@ -34,6 +34,8 @@ export interface MarketAsset {
   verified: boolean;
   sourceUrl: string;
   underlyingSymbol: string;
+  /** ISO 10383 market identifier of the underlying share, when the issuer catalog names it. */
+  underlyingMic?: string | null;
   tradingHalted: boolean;
   tradingNotice?: string;
 }

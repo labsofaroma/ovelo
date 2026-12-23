@@ -1,9 +1,11 @@
+import { platformFeeCopy } from "../shared/platform-fee";
+
 /** Creator dashboard wording (M11 Step 4). Counts from confirmed receipts; nothing invented. */
 export const dashboardCopy = {
   title: "Creator dashboard",
   intro:
     "Your baskets' purchases from Ovelo's own confirmed receipts. Buyers are counted, never listed.",
-  connect: "Connect the wallet you create baskets with.",
+  connect: "Connect the wallet you create baskets with from the top bar.",
   cannotSign:
     "This wallet cannot sign messages, so it cannot open the dashboard.",
   open: "Sign to open your dashboard",
@@ -45,5 +47,5 @@ export const dashboardCopy = {
     "Archive this basket? It can no longer be bought; past buys stay recorded.",
   feeShare: "Fee share: off",
   feeShareNote: (entries: number) =>
-    `Ovelo charges no platform fee during the beta, so there is nothing to share. ${entries} confirmed buy${entries === 1 ? " is" : "s are"} recorded in the fee-share ledger for the record; no payout exists.`,
+    `${platformFeeCopy.publishedAndOff} There is nothing to share. ${entries} confirmed buy${entries === 1 ? " is" : "s are"} recorded in the fee-share ledger for the record; no payout exists.`,
 } as const;

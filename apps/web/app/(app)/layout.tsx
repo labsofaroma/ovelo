@@ -7,7 +7,7 @@ import "../ovelo-ui.css";
 /**
  * Root layout of the v1 product shell (M4). `(app)`, `(marketing)` and `(prototype)` are separate
  * root layouts, so v1 pages ship neither the prototype's providers and global CSS nor
- * `@solana/web3.js`; the wallet stack loads lazily inside the trade islands only (features/wallet).
+ * `@solana/web3.js`; the wallet stack loads lazily from the app shell (features/wallet).
  * Navigating between the prototype and v1 is a full page load. M7 makes this the only root.
  */
 export const metadata: Metadata = {

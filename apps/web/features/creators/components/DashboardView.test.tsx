@@ -10,9 +10,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { dashboardCopy } from "../copy";
 import type { DashboardData } from "../dashboard-schema";
 
-vi.mock("../../wallet/ConnectButton", () => ({
-  ConnectButton: () => <button type="button">Connect wallet</button>,
-}));
 const { DashboardView } = await import("./DashboardIsland");
 afterEach(cleanup);
 
@@ -136,6 +133,9 @@ describe("DashboardView", () => {
     expect(screen.getByText(/Version 2, published/)).toBeTruthy();
     expect(screen.getByText(/Fee share: off/).textContent).toContain(
       "3 confirmed buys are recorded in the fee-share ledger",
+    );
+    expect(screen.getByText(/Fee share: off/).textContent).toContain(
+      "platform fee is 1%",
     );
   });
 

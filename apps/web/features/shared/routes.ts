@@ -14,6 +14,8 @@ export const routes = {
   builder: "/basket/new",
   privacy: "/privacy",
   terms: "/terms",
+  ambassadors: "/ambassadors",
+  team: "/team",
   settings: "/settings",
   /** M11: wallet onboarding (wallet → SOL and USDC → first buy). */
   getStarted: "/get-started",
@@ -30,6 +32,8 @@ export const SITEMAP_PATHS = [
   routes.baskets,
   routes.creators,
   routes.getStarted,
+  routes.ambassadors,
+  routes.team,
   routes.privacy,
   routes.terms,
 ] as const;

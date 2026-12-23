@@ -152,6 +152,8 @@ const APIS: Record<string, Api> = {
   "/api/v1/prices": { sample: "/api/v1/prices", methods: { GET: "read" } },
   "/api/v1/markets/search": read("/api/v1/markets/search"),
   "/api/v1/markets/live": read("/api/v1/markets/live"),
+  "/api/v1/charts": read("/api/v1/charts"),
+  "/api/v1/chain": read("/api/v1/chain"),
   "/api/v1/health": { sample: "/api/v1/health", methods: { GET: "read" } },
   "/api/v1/revalidate": {
     sample: "/api/v1/revalidate",
@@ -239,6 +241,8 @@ const PAGES: Record<string, { sample: string; browseBlockable: boolean }> = {
   // "/invest": { sample: "/invest", browseBlockable: true },
   "/settings": { sample: "/settings", browseBlockable: true },
   "/get-started": { sample: "/get-started", browseBlockable: true },
+  "/ambassadors": { sample: "/ambassadors", browseBlockable: true },
+  "/team": { sample: "/team", browseBlockable: true },
   "/ui-preview": { sample: "/ui-preview", browseBlockable: true },
   "/privacy": { sample: "/privacy", browseBlockable: false },
   "/terms": { sample: "/terms", browseBlockable: false },

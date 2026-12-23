@@ -34,10 +34,21 @@ function Item({ item, pill = false }: { item: FooterItem; pill?: boolean }) {
         {item.label}
       </a>
     );
-  // A static text file, not a page the router can render.
-  if (item.href.endsWith(".txt"))
+  // Static files, not pages the router can render. PDFs open in the browser viewer.
+  if (
+    item.href.endsWith(".txt") ||
+    item.href.endsWith(".pdf") ||
+    item.href.endsWith(".zip")
+  )
     return (
-      <a className={shape} href={item.href}>
+      <a
+        className={shape}
+        href={item.href}
+        {...(item.href.endsWith(".pdf")
+          ? { target: "_blank", rel: "noopener noreferrer" }
+          : {})}
+        {...(item.href.endsWith(".zip") ? { download: true } : {})}
+      >
         {item.label}
       </a>
     );

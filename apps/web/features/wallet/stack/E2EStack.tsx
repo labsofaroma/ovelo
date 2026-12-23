@@ -84,6 +84,7 @@ export default function E2EStack({
           }
         : null;
     return {
+      hosted: true,
       cluster: cluster.cluster,
       status:
         connected && wrong

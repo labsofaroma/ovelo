@@ -125,7 +125,7 @@ export async function getDashboard(
         publishedAt: basket.publishedAt,
         usage: await receiptUsage(db, { basketId: basket.id }, now),
         blink: await blinkShare(db, basket.id, now),
-        // Accounting only (M11 5a): off while no platform fee is charged.
+        // Accounting only (M11 5a): off while collection is off (encoded fee 0).
         feeShare: {
           state:
             feeSettings(process.env).platformFeeBps === 0

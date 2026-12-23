@@ -43,6 +43,7 @@ export function toResearchView(research: StockResearch): ResearchView {
             name: research.profile.name,
             exchange: research.profile.exchange,
             currency: research.profile.currency,
+            instrument: research.profile.instrument ?? null,
             sector: research.profile.sector,
             industry: research.profile.industry,
             description: research.profile.description,

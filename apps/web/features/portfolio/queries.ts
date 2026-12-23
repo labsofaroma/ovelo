@@ -38,6 +38,14 @@ export function usePortfolio(wallet: string | null) {
     queryKey: ["portfolio", wallet],
     queryFn: () => fetchPortfolio(wallet!),
     enabled: Boolean(wallet),
-    refetchInterval: 60_000,
+    // A first read can arrive before the catalog snapshot. Reread soon so prices attach
+    // without waiting for the usual minute refresh; stop the fast reread after that window.
+    refetchInterval: (query) => {
+      const pricesMissing =
+        query.state.data != null &&
+        query.state.data.portfolio.pricesAsOf == null;
+      if (pricesMissing && query.state.dataUpdateCount < 30) return 3_000;
+      return 60_000;
+    },
   });
 }

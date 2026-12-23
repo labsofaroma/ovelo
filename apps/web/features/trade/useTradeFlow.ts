@@ -93,7 +93,8 @@ export function useTradeFlow(target: TradeTarget) {
         if (!signer)
           throw {
             code: "WALLET_REQUIRED",
-            message: "Connect a mainnet wallet to get a quote.",
+            message:
+              "Connect a mainnet wallet from the top bar to get a quote.",
           };
         const body: QuoteRequestBody = {
           target:

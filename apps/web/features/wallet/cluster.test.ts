@@ -4,6 +4,7 @@ import {
   assertSignerCluster,
   CHAIN_ID,
   CLUSTER_LABEL,
+  confirmClusterGenesis,
   devnetConfig,
   DEVNET_GENESIS,
   localnetConfig,
@@ -68,6 +69,31 @@ describe("wallet clusters (M7 B2)", () => {
     expect(
       await rpcReportsGenesis("https://rpc", DEVNET_GENESIS, offline),
     ).toBe(false);
+  });
+
+  it("confirms mainnet through the server when the browser RPC cannot be read", async () => {
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.startsWith("/api/v1/chain"))
+        return Response.json({ cluster: "mainnet", genesis: MAINNET_GENESIS });
+      return Response.json(
+        { error: { code: 403, message: "Access forbidden" } },
+        { status: 403 },
+      );
+    }) as unknown as typeof fetch;
+    expect(await confirmClusterGenesis(mainnetConfig(), fetcher)).toBe(true);
+    expect(fetcher).toHaveBeenCalledWith("/api/v1/chain?cluster=mainnet");
+  });
+
+  it("still refuses a browser RPC that reports another cluster", async () => {
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.startsWith("/api/v1/chain"))
+        return Response.json({ cluster: "mainnet", genesis: MAINNET_GENESIS });
+      return Response.json({ result: DEVNET_GENESIS });
+    }) as unknown as typeof fetch;
+    expect(await confirmClusterGenesis(mainnetConfig(), fetcher)).toBe(false);
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it("configs carry the right genesis and default endpoints", () => {

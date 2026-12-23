@@ -5,7 +5,6 @@ import { useId, useState } from "react";
 import { TradeComplianceGate } from "../../compliance/components/TradeComplianceGate";
 import { useComplianceRefresh } from "../../compliance/queries";
 // --- end M9 compliance gate ---
-import { ConnectButton } from "../../wallet/ConnectButton";
 import { useWallet } from "../../wallet/context";
 import { FUNDING_TOKENS } from "../schema";
 import { useTradeFlow, type TradeTarget } from "../useTradeFlow";
@@ -67,16 +66,7 @@ export function TradeTicket({
           "Buy from your own wallet on Solana mainnet. You review and sign every transaction."
         )
       }
-      actions={
-        panel ? (
-          <ConnectButton />
-        ) : (
-          <>
-            <NetworkBadge kind="mainnet-spot" />
-            <ConnectButton />
-          </>
-        )
-      }
+      actions={panel ? undefined : <NetworkBadge kind="mainnet-spot" />}
     >
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
         <fieldset className="flex min-w-0 flex-col gap-4" disabled={!editing}>
@@ -146,7 +136,8 @@ export function TradeTicket({
               </Button>
               {wallet.status !== "connected" ? (
                 <FinePrint>
-                  Connect a mainnet wallet to get a signable quote.
+                  Connect a mainnet wallet from the top bar to get a signable
+                  quote.
                 </FinePrint>
               ) : null}
             </div>

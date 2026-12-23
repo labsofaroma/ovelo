@@ -37,6 +37,7 @@ export const researchViewSchema = z.object({
       name: z.string(),
       exchange: z.string().nullable(),
       currency: z.string().nullable(),
+      instrument: z.enum(["equity", "etf"]).nullable().default(null),
       sector: z.string().nullable(),
       industry: z.string().nullable(),
       description: z.string().nullable(),

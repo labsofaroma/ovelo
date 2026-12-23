@@ -59,7 +59,7 @@ export const settingsCopy = {
     "Get a message when a purchase confirms or fails, when someone buys your basket, or when a devnet test plan runs. Off until you turn a channel on. Ovelo stores the channel's address only to send these messages, and deletes it when you turn the channel off.",
   disabled: "Notifications are paused on this deployment.",
   noChannels: "No notification channel is set up on this deployment yet.",
-  connectFirst: "Connect a wallet to manage notifications.",
+  connectFirst: "Connect a wallet from the top bar to manage notifications.",
   cannotSign:
     "This wallet cannot sign messages, so it cannot manage notifications.",
   open: "Sign to open notification settings",

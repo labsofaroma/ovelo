@@ -1,5 +1,9 @@
 import type { MarketRow, MarketsView } from "../markets/schema";
-import { toLandingMarket, type LandingMarket } from "./live";
+import {
+  toLandingMarket,
+  type LandingCharts,
+  type LandingMarket,
+} from "./live";
 
 export const NVDA = "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh";
 export const AAPL = "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp";
@@ -89,3 +93,17 @@ export function marketsView(): MarketsView {
 
 export const landingMarket = (): LandingMarket =>
   toLandingMarket(marketsView());
+
+/** Twelve 15-minute closes ending at the fixture prices, so a landing chart can be drawn. */
+export const landingCharts = (): LandingCharts => {
+  const at = Date.parse(AT);
+  const series = (last: number) =>
+    Array.from({ length: 12 }, (_, i) => ({
+      t: at - (11 - i) * 900_000,
+      c: { raw: String((last - 11 + i) * 1_000_000), decimals: 6 },
+    }));
+  return {
+    [NVDA]: series(141),
+    [AAPL]: series(341),
+  };
+};

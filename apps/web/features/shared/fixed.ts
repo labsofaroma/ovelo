@@ -46,6 +46,19 @@ function split(value: Fixed): { abs: bigint; sign: string } {
   return { abs: big < 0n ? -big : big, sign: big < 0n ? "−" : "" };
 }
 
+/** Share closes stay in the currency the provider reported. USD keeps the dollar sign. */
+export function formatSharePrice(
+  value: Fixed,
+  currency: string | null | undefined,
+): string {
+  if (!currency || currency === "USD") return formatUsd(value);
+  const { abs, sign } = split(value);
+  const digits =
+    abs >= 10n ** BigInt(value.decimals) ? 2 : Math.min(value.decimals, 6);
+  const { text } = formatUnits(abs, value.decimals, { fractionDigits: digits });
+  return `${sign}${currency} ${text}`;
+}
+
 /** "$1,234.56". Sub-dollar prices keep up to 6 digits so they never round to "$0.00". */
 export function formatUsd(value: Fixed): string {
   const { abs, sign } = split(value);

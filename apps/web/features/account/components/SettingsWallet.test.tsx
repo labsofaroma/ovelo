@@ -13,9 +13,6 @@ const state = vi.hoisted(() => ({
 vi.mock("../../wallet/WalletBoundary", () => ({
   WalletBoundary: ({ children }: { children: React.ReactNode }) => children,
 }));
-vi.mock("../../wallet/ConnectButton", () => ({
-  ConnectButton: () => <button type="button">wallet control</button>,
-}));
 vi.mock("../../wallet/context", () => ({ useWallet: () => state.wallet }));
 vi.mock("../../compliance/api", () => ({
   complianceApi: { status: state.status },
@@ -42,10 +39,10 @@ const terms = (accepted: boolean | null) => ({
 });
 
 describe("SettingsWallet (/settings)", () => {
-  it("without a wallet: says so, offers the wallet control, asks the server nothing", () => {
+  it("without a wallet: says so, points to the top bar, asks the server nothing", () => {
     render(<SettingsWallet />);
     expect(screen.getByText(/No wallet connected/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "wallet control" })).toBeTruthy();
+    expect(screen.getByText(/Connect wallet in the top bar/)).toBeTruthy();
     expect(state.status).not.toHaveBeenCalled();
   });
 

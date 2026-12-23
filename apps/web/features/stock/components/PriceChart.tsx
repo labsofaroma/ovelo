@@ -2,24 +2,23 @@
 
 import { useId, useMemo, useState } from "react";
 import { Change, cn } from "@ovelo/ui";
-import { changeProp, formatPercent, formatUsd } from "../../shared/fixed";
-import { formatDay } from "../../shared/freshness";
 import {
-  linePath,
-  RANGES,
-  sliceRange,
-  summarize,
-  type RangeId,
-} from "../chart";
+  changeProp,
+  fixedFromNumber,
+  formatPercent,
+  formatSharePrice,
+} from "../../shared/fixed";
+import { formatDay } from "../../shared/freshness";
+import { RANGES, sliceRange, summarize, type RangeId } from "../chart";
 import type { ClosePoint } from "../schema";
-
-const WIDTH = 680;
-const HEIGHT = 220;
-const PAD = 4;
+import { sharePlotPoints } from "./chart-points";
+import { PricePlot, TRADINGVIEW_HREF } from "./PricePlot";
 
 export interface PriceChartProps {
   closes: ClosePoint[];
   symbol: string;
+  /** ISO currency of the closes. Omitted or USD keeps the dollar sign. */
+  currency?: string | null;
   /** Taller plot, for the main chart slot of the page. */
   tall?: boolean;
 }
@@ -27,20 +26,22 @@ export interface PriceChartProps {
 /**
  * Daily closes of the underlying share, observed (never smoothed, projected or animated in).
  * The range buttons are the only interaction; the summary sentence carries the same information
- * for screen readers, so the SVG itself is decorative.
+ * for screen readers, so the chart itself is labelled rather than interactive for assistive tech.
  */
 export default function PriceChart({
   closes,
   symbol,
+  currency = null,
   tall = false,
 }: PriceChartProps) {
+  const price = (value: (typeof closes)[number]["close"]) =>
+    formatSharePrice(value, currency);
   const [range, setRange] = useState<RangeId>("6m");
   const labelId = useId();
-  const gradientId = `${useId().replace(/:/g, "")}-fill`;
   const days = RANGES.find((item) => item.id === range)?.days ?? 183;
   const points = useMemo(() => sliceRange(closes, days), [closes, days]);
   const summary = useMemo(() => summarize(points), [points]);
-  const path = useMemo(() => linePath(points, WIDTH, HEIGHT, PAD), [points]);
+  const plot = useMemo(() => sharePlotPoints(points), [points]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -51,7 +52,7 @@ export default function PriceChart({
         >
           <div className="flex flex-col gap-1">
             <span className="font-display text-[2rem] leading-none tabular-nums tracking-[-0.03em] text-ink">
-              {formatUsd(summary.last.close)}
+              {price(summary.last.close)}
             </span>
             <span className="inline-flex flex-wrap items-center gap-2 text-small text-muted">
               <Change percent={changeProp(summary.change)} />
@@ -64,49 +65,19 @@ export default function PriceChart({
           </span>
         </div>
       ) : null}
-      {path ? (
-        <svg
-          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-          className={cn(
-            "h-48 w-full overflow-visible",
-            tall ? "md:h-80" : "md:h-56",
-          )}
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <defs>
-            <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="currentColor" stopOpacity=".18" />
-              <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {[0.25, 0.5, 0.75].map((fraction) => (
-            <line
-              key={fraction}
-              x1="0"
-              x2={WIDTH}
-              y1={HEIGHT * fraction}
-              y2={HEIGHT * fraction}
-              className="stroke-line"
-              strokeDasharray="3 6"
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-          <g className="text-accent">
-            <path
-              d={`${path} L${WIDTH - PAD} ${HEIGHT} L${PAD} ${HEIGHT} Z`}
-              fill={`url(#${gradientId})`}
-            />
-            <path
-              d={path}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              vectorEffect="non-scaling-stroke"
-            />
-          </g>
-        </svg>
+      {plot.length >= 2 ? (
+        <div className={cn("h-48 w-full", tall ? "md:h-80" : "md:h-56")}>
+          <PricePlot
+            daily
+            points={plot}
+            tone="accent"
+            label={`${symbol} share price, TradingView`}
+            formatValue={(value) => {
+              const fixed = fixedFromNumber(value, 6);
+              return fixed ? price(fixed) : "";
+            }}
+          />
+        </div>
       ) : (
         <p className="text-small text-muted">
           Not enough observed closes for this range.
@@ -148,13 +119,24 @@ export default function PriceChart({
       </div>
       {summary ? (
         <p className="text-small text-muted" aria-live="polite">
-          {symbol} underlying close {formatUsd(summary.first.close)} on{" "}
-          {formatDay(summary.first.date)} → {formatUsd(summary.last.close)} on{" "}
+          {symbol} underlying close {price(summary.first.close)} on{" "}
+          {formatDay(summary.first.date)} → {price(summary.last.close)} on{" "}
           {formatDay(summary.last.date)}
           {summary.change ? ` (${formatPercent(summary.change)})` : ""}. Range
-          high {formatUsd(summary.high)}, low {formatUsd(summary.low)}.
+          high {price(summary.high)}, low {price(summary.low)}.
         </p>
       ) : null}
+      <p className="text-caption text-muted">
+        Daily closes of the share. Chart:{" "}
+        <a
+          href={TRADINGVIEW_HREF}
+          rel="noreferrer"
+          className="underline-offset-4 hover:underline"
+        >
+          TradingView
+        </a>
+        .
+      </p>
     </div>
   );
 }

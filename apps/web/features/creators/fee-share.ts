@@ -7,7 +7,7 @@ import type { CreatorsDb } from "./db";
 /**
  * Fee-share ledger, ACCOUNTING ONLY (M11 Step 5a). Each confirmed creator-basket order gets one
  * row (keyed by its request id): the notional is the order's raw input, the platform fee is
- * `notional × platformFeeBps / 10000` (0 in this build) and the creator's share is
+ * `notional × platformFeeBps / 10000` (0 while collection is off) and the creator's share is
  * `fee × shareBps / 10000`, both rounded down, in bigint. Recorded by the periodic worker from
  * receipts (the trade path stays frozen); a re-run adds nothing. No payout exists.
  */

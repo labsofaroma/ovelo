@@ -63,7 +63,12 @@ export function PriceHistory({
     <Section eyebrow="Underlying share" title="Price history">
       <div className="flex flex-col gap-4">
         <p className="text-small text-muted">{note}</p>
-        <PriceChartLazy closes={data.closes} symbol={underlyingSymbol} tall />
+        <PriceChartLazy
+          closes={data.closes}
+          symbol={underlyingSymbol}
+          currency={data.profile?.currency}
+          tall
+        />
         <ResearchAsOf data={data} />
       </div>
     </Section>
@@ -109,7 +114,11 @@ export function ResearchSections({
             label: "Share price",
             note: `Daily closes of ${underlyingSymbol}, the underlying share. A token’s rights, price and liquidity can differ from the share.`,
             body: data.closes.length ? (
-              <PriceChartLazy closes={data.closes} symbol={underlyingSymbol} />
+              <PriceChartLazy
+                closes={data.closes}
+                symbol={underlyingSymbol}
+                currency={data.profile?.currency}
+              />
             ) : (
               <p className="text-small text-muted">
                 No daily closes were observed.

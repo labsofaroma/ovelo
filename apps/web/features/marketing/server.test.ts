@@ -17,25 +17,15 @@ vi.mock("../stock/server", () => ({ getResearch: vi.fn() }));
 
 const NOW = Date.parse("2026-12-21T12:00:00Z");
 const bars = (count: number) =>
-  Array.from({ length: count }, (_, i) => [
-    NOW / 1_000 - (i + 1) * 900,
-    1,
-    1,
-    1,
-    140 + i,
-    5,
-  ]);
-const candlesBody = (count = 20) => ({
-  data: { attributes: { ohlcv_list: bars(count) } },
-});
-const poolsBody = (mints: string[]) => ({
-  data: mints.map((address) => ({
-    attributes: { address },
-    relationships: {
-      top_pools: { data: [{ id: `solana_pool-${address}` }] },
-    },
-  })),
-});
+  Array.from({ length: count }, (_, i) => ({
+    time: NOW / 1_000 - (i + 1) * 900,
+    open: 1,
+    high: 1,
+    low: 1,
+    close: 140 + i,
+    volume: 5,
+  }));
+const candlesBody = (count = 20) => ({ candles: bars(count) });
 
 let asked: string[] = [];
 function provider(status = () => 200) {
@@ -44,10 +34,7 @@ function provider(status = () => 200) {
     "fetch",
     vi.fn(async (url: string) => {
       asked.push(url);
-      const body = url.includes("/multi/")
-        ? poolsBody(url.split("/multi/")[1]!.split("?")[0]!.split(","))
-        : candlesBody();
-      return Response.json(body, { status: status() });
+      return Response.json(candlesBody(), { status: status() });
     }),
   );
 }
@@ -62,7 +49,7 @@ afterEach(() => {
 });
 
 /** Runs a call that waits on timers. */
-async function settle<T>(promise: Promise<T>, ms = 5_000): Promise<T> {
+async function settle<T>(promise: Promise<T>, ms = 8_000): Promise<T> {
   await vi.advanceTimersByTimeAsync(ms);
   return promise;
 }
@@ -71,19 +58,20 @@ describe("fetchCandles", () => {
   it("returns the last day's closes, oldest first, and drops unusable bars", async () => {
     const list = [
       ...bars(3),
-      [NOW / 1_000 - 900, 1, 1, 1, 0, 0],
-      [NOW / 1_000 - 2 * 86_400, 1, 1, 1, 9, 0],
+      { time: NOW / 1_000 - 900, close: 0 },
+      { time: NOW / 1_000 - 2 * 86_400, close: 9 },
     ];
-    const fetcher = vi.fn(async () =>
-      Response.json({ data: { attributes: { ohlcv_list: list } } }),
-    );
-    const candles = await fetchCandles("pool", NVDA, fetcher, NOW);
+    const fetcher = vi.fn(async () => Response.json({ candles: list }));
+    const candles = await fetchCandles(NVDA, fetcher, NOW);
     expect(candles.map((c) => c.c.raw)).toEqual([
       "142000000",
       "141000000",
       "140000000",
     ]);
     expect(candles.at(-1)!.t).toBe(NOW);
+    const url = String(fetcher.mock.calls.at(0)?.at(0));
+    expect(url).toContain(`/charts/${NVDA}?`);
+    expect(url).toContain(`to=${NOW}`);
   });
 });
 
@@ -94,20 +82,16 @@ describe("getLandingCharts", () => {
       Promise.all([1, 2, 3].map(() => getLandingCharts([NVDA, AAPL]))),
     );
     for (const charts of all) expect(Object.keys(charts)).toEqual([NVDA, AAPL]);
-    expect(asked).toHaveLength(3);
+    expect(asked).toHaveLength(2);
     await settle(getLandingCharts([NVDA, AAPL]));
-    expect(asked).toHaveLength(3);
+    expect(asked).toHaveLength(2);
   });
 
-  it("paces its requests past the first few", async () => {
+  it("asks for every queued mint in the same round", async () => {
     provider();
     const mints = ["a", "b", "c", "d", "e"];
-    const first = await settle(getLandingCharts(mints));
-    expect(Object.keys(first)).toEqual(["a", "b"]);
-    expect(asked).toHaveLength(3);
-    await vi.advanceTimersByTimeAsync(30_000);
-    expect(asked).toHaveLength(6);
     expect(Object.keys(await settle(getLandingCharts(mints)))).toEqual(mints);
+    expect(asked).toHaveLength(5);
   });
 
   it("backs off after a refusal, however many pages ask, and recovers", async () => {

@@ -93,3 +93,25 @@ export function useSeries(
   const last = candles.at(-1)!.t;
   return [...candles, ...observed.filter((point) => point.t > last)];
 }
+
+/**
+ * Ends the series at the price printed beside it, so the chart and the figure are the same
+ * Jupiter observation.
+ */
+export function endAtPrice(
+  points: readonly Candle[],
+  row: Pick<MarketRow, "price" | "priceObservedAt">,
+): readonly Candle[] {
+  if (!points.length || !isPositive(row.price)) return points;
+  const observed = row.priceObservedAt ? Date.parse(row.priceObservedAt) : NaN;
+  const last = points.at(-1)!;
+  const t = Number.isFinite(observed) ? Math.max(observed, last.t) : last.t;
+  if (
+    t === last.t &&
+    last.c.raw === row.price.raw &&
+    last.c.decimals === row.price.decimals
+  )
+    return points;
+  if (t > last.t) return [...points, { t, c: row.price }];
+  return [...points.slice(0, -1), { t: last.t, c: row.price }];
+}

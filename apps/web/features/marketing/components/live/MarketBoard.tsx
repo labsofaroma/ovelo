@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, use } from "react";
+import { use } from "react";
 import { LiveStatus } from "../../../live/components/LiveStatus";
 import { useLive, useLiveRow, withPatch } from "../../../live/store";
 import type { MarketRow, Pulse } from "../../../markets/schema";
@@ -13,10 +13,15 @@ import {
   toBigInt,
 } from "../../../shared/fixed";
 import { routes } from "../../../shared/routes";
-import { mostTraded, shareGap, type LandingMarket } from "../../live";
-import { useSeries, useTrail } from "../../trail";
+import {
+  mostTraded,
+  shareGap,
+  type LandingCharts,
+  type LandingMarket,
+} from "../../live";
+import { useTrail } from "../../trail";
 import type { ChartsPromise, MarketPromise } from "./HeroCards";
-import { LineChart } from "./LineChart";
+import { TvSpark } from "./TvChart";
 import {
   Change,
   directionOf,
@@ -38,6 +43,7 @@ export function MarketBoard({
   charts: ChartsPromise;
 }) {
   const data = use(market);
+  const series = use(charts);
   if (!data)
     return (
       <p className={styles.unavailable}>
@@ -58,11 +64,14 @@ export function MarketBoard({
           </span>
         </div>
         <ul className={styles.rows}>
-          <BoardRows rows={data.rows} charts={charts} />
+          <BoardRows rows={data.rows} charts={series} />
         </ul>
         <p className={styles.note}>
-          Prices, volume and 24h change: Jupiter. Lines: 24h closes from
-          GeckoTerminal.
+          Prices, volume, 24h change and 24h closes: Jupiter. Charts:{" "}
+          <a href="https://www.tradingview.com/" rel="noreferrer">
+            TradingView
+          </a>
+          .
         </p>
       </div>
       <div className={styles.stack}>
@@ -106,7 +115,7 @@ function BoardRows({
   charts,
 }: {
   rows: readonly MarketRow[];
-  charts: ChartsPromise;
+  charts: LandingCharts;
 }) {
   const patches = useLive((state) => state.patches);
   const listings = useLive((state) => state.listings);
@@ -116,24 +125,28 @@ function BoardRows({
   );
   return mostTraded(
     [...all.values()].map((row) => withPatch(row, patches[row.mint])),
-  ).map((row) => <BoardRow key={row.mint} row={row} charts={charts} />);
+  ).map((row) => (
+    <BoardRow key={row.mint} row={row} candles={charts[row.mint]} />
+  ));
 }
 
-function BoardRow({ row, charts }: { row: MarketRow; charts: ChartsPromise }) {
+function BoardRow({
+  row,
+  candles,
+}: {
+  row: MarketRow;
+  candles: LandingCharts[string] | undefined;
+}) {
   const { volume24h } = useLiveRow(row);
   return (
-    <li>
+    <li className={styles.boardRow}>
       <Link href={routes.stock(row.symbol)}>
         <Logo row={row} />
         <span className={styles.rowName}>
           <strong>{row.symbol}</strong>
           <span>{row.name}</span>
         </span>
-        <span className={styles.rowSpark}>
-          <Suspense fallback={null}>
-            <Spark row={row} charts={charts} />
-          </Suspense>
-        </span>
+        <span className={styles.rowSpark} aria-hidden="true" />
         <span className={styles.rowVolume}>
           {volume24h ? <Roll text={formatCompactUsd(volume24h)} /> : "n/a"}
           <span>24h vol</span>
@@ -143,14 +156,11 @@ function BoardRow({ row, charts }: { row: MarketRow; charts: ChartsPromise }) {
           <Change row={row} />
         </span>
       </Link>
+      <span className={styles.rowChart}>
+        <TvSpark row={row} candles={candles} />
+      </span>
     </li>
   );
-}
-
-function Spark({ row, charts }: { row: MarketRow; charts: ChartsPromise }) {
-  const points = useSeries(row.mint, use(charts)[row.mint]);
-  const { change24h } = useLiveRow(row);
-  return <LineChart points={points} direction={directionOf(change24h)} live />;
 }
 
 const DAY_MINUTES = 24 * 60;
