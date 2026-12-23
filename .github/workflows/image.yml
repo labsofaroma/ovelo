@@ -4,7 +4,8 @@
 #   cosign keyless signature → build provenance and SBOM attestations.
 #
 # There is NO deploy job, on purpose. CI never holds SSH access, a VPS address or a server
-# credential: the owner runs deploy.sh on the VPS, which pulls by DIGEST and refuses an image
+# credential: the VPS polls for the newest signed image of main (deploy/hostinger/auto-deploy.sh),
+# or the owner runs deploy.sh there. deploy.sh pulls by DIGEST and refuses an image
 # whose cosign signature is not from THIS workflow on main or a v* tag. A compromised CI can at
 # worst publish an image; it cannot reach the server or make the server run anything. An image
 # that fails the scan is pushed but never signed, so deploy.sh refuses it.

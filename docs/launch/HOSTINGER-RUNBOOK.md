@@ -270,6 +270,22 @@ curl -sI https://beta.<domain>/api/v1/health | grep -i -E '^(content-security-po
 - [ ] **Sentry:** from your machine, `npx @sentry/cli send-event -m "ovelo beta deploy check"` with `SENTRY_DSN` set (or the Sentry project's *Send test event* button). The event shows up in the `beta` environment.
 - [ ] **Kill switch rehearsal:** run [kill-switch.md](../../deploy/hostinger/kill-switch.md) §1 (`OVELO_TRADING=off`), confirm `503 TRADING_UNAVAILABLE`, then switch back on.
 
+### 8.1 Automatic deploys
+
+`ovelo-auto-deploy.timer` checks `main` every 2 minutes and runs `deploy.sh` once the `image` workflow has tested, scanned and signed the newest commit. The server pulls; CI still holds no server access. Every push to `main` restarts the app (about 10-20 s), so treat a merge as a release.
+
+```bash
+# install, from a checkout of deploy/hostinger/ on the VPS
+sudo install -m 0750 auto-deploy.sh /opt/ovelo/
+sudo install -m 0644 ovelo-auto-deploy.service ovelo-auto-deploy.timer /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now ovelo-auto-deploy.timer
+
+sudo journalctl -u ovelo-auto-deploy -n 50      # what it did
+sudo touch /etc/ovelo/auto-deploy.off           # pause (remove the file to resume)
+```
+
+Each commit is tried once: a failed deploy is not repeated, and a `rollback.sh` holds until the next push. Pause before a manual deploy or rollback so the two cannot overlap. If a push does not go live, look at its `image` run first: a failed gate means no image. Changes to the files in `deploy/hostinger/` are not applied by this; copy them by hand.
+
 ## 9. Monitoring
 
 - [ ] **Uptime:** an external monitor (for example UptimeRobot or Better Stack free tiers) on `https://beta.<domain>/api/v1/health` every minute. Alert on non-200, and on the keyword `"status":"ok"` missing for more than 5 minutes (degraded).
