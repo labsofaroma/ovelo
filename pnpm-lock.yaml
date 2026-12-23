@@ -104,10 +104,10 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui
       '@reown/appkit':
-        specifier: ^2.0.0
+        specifier: 2.0.0
         version: 2.0.0(@react-native-async-storage/async-storage@1.23.1(react-native@0.76.5(@babel/core@7.29.7)(@babel/preset-env@7.29.7(@babel/core@7.29.7))(@types/react@19.2.18)(bufferutil@4.1.0)(react@19.2.9)(utf-8-validate@6.0.6)))(@solana/kit@7.1.1(bufferutil@4.1.0)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@6.0.6))(@types/react@19.2.18)(@upstash/redis@1.41.0)(bufferutil@4.1.0)(fastestsmallesttextencoderdecoder@1.0.22)(react@19.2.9)(typescript@5.9.3)(use-sync-external-store@1.7.0(react@19.2.9))(utf-8-validate@6.0.6)(zod@4.6.7)
       '@reown/appkit-adapter-solana':
-        specifier: ^2.0.0
+        specifier: 2.0.0
         version: 2.0.0(@react-native-async-storage/async-storage@1.23.1(react-native@0.76.5(@babel/core@7.29.7)(@babel/preset-env@7.29.7(@babel/core@7.29.7))(@types/react@19.2.18)(bufferutil@4.1.0)(react@19.2.9)(utf-8-validate@6.0.6)))(@types/react@19.2.18)(@upstash/redis@1.41.0)(bufferutil@4.1.0)(fastestsmallesttextencoderdecoder@1.0.22)(react@19.2.9)(typescript@5.9.3)(use-sync-external-store@1.7.0(react@19.2.9))(utf-8-validate@6.0.6)(zod@4.6.7)
       '@sentry/nextjs':
         specifier: 10.78.0

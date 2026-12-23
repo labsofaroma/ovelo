@@ -56,10 +56,7 @@ const APIS: Record<string, Api> = {
       "reserveForSubmit",
     ],
   },
-  "/api/v1/trade/[id]": {
-    sample: "/api/v1/trade/abc",
-    methods: { GET: "read" },
-  },
+  "/api/v1/trade/[id]": read("/api/v1/trade/abc"),
   "/api/v1/actions/baskets/[id]": {
     sample: "/api/v1/actions/baskets/sol-core",
     methods: { GET: "read", POST: "trade" },
