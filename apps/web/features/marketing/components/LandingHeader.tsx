@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { Brand } from "@ovelo/ui";
 import { SearchBar } from "../../search/SearchBar";
 import { routes } from "../../shared/routes";
 import styles from "./LandingHeader.module.css";
+import { LandingLink as Link } from "./client";
 
 const NAV = [
   { href: routes.markets, label: "Markets" },

@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { AssetAvatar } from "@ovelo/ui";
-import { useLive, useLiveRow } from "../../../live/store";
-import type { MarketRow } from "../../../markets/schema";
+import { useShallow } from "zustand/react/shallow";
+import { useLive, useLiveField, withPatch } from "../../../live/store";
+import type { BasketSummary, MarketRow } from "../../../markets/schema";
 import { NextAvatarImage } from "../../../shared/components/NextAvatarImage";
 import {
   formatPercent,
@@ -12,6 +13,7 @@ import {
   type Fixed,
 } from "../../../shared/fixed";
 import { formatObservedAt } from "../../../shared/freshness";
+import { basketChange } from "../../live";
 import { Roll } from "./Roll";
 import styles from "./live.module.css";
 
@@ -44,23 +46,52 @@ export function Logo({
 }
 
 /** A signed percentage in its direction's colour. The sign carries it without the colour. */
-export function Percent({ value }: { value: Fixed | null }) {
+export function Percent({
+  value,
+  still = false,
+}: {
+  value: Fixed | null;
+  still?: boolean;
+}) {
   return value ? (
     <span className={styles.percent} data-direction={directionOf(value)}>
-      <Roll text={formatPercent(value)} />
+      {still ? formatPercent(value) : <Roll text={formatPercent(value)} />}
     </span>
   ) : (
     <span className={styles.percent}>n/a</span>
   );
 }
 
-export function Price({ row }: { row: MarketRow }) {
-  const { price } = useLiveRow(row);
-  return price ? <Roll text={formatUsd(price)} /> : <>No price</>;
+/** `still`: plain text, for the moving price line, where sliding digits cannot be seen. */
+export function Price({ row, still }: { row: MarketRow; still?: boolean }) {
+  const price = useLiveField(row, "price");
+  if (!price) return <>No price</>;
+  return still ? <>{formatUsd(price)}</> : <Roll text={formatUsd(price)} />;
 }
 
-export function Change({ row }: { row: MarketRow }) {
-  return <Percent value={useLiveRow(row).change24h} />;
+export function Change({ row, still }: { row: MarketRow; still?: boolean }) {
+  return <Percent value={useLiveField(row, "change24h")} still={still} />;
+}
+
+/** A basket's 24h change at its published weights, following its members. */
+export function useBasketChange(
+  basket: BasketSummary | undefined,
+  rows: readonly MarketRow[],
+): Fixed | null {
+  return useLive(
+    useShallow((state) => {
+      if (!basket) return null;
+      const members = new Set(basket.members.map((member) => member.mint));
+      return basketChange(
+        basket,
+        new Map(
+          rows
+            .filter((row) => members.has(row.mint))
+            .map((row) => [row.mint, withPatch(row, state.patches[row.mint])]),
+        ),
+      );
+    }),
+  );
 }
 
 /** The catalog snapshot's time until the stream answers; LiveStatus takes over from there. */

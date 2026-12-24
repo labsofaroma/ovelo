@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { Brand } from "@ovelo/ui";
-import { PrivacyChoicesButton } from "../../shared/components/PrivacyChoicesButton";
 import { routes } from "../../shared/routes";
 import {
   footerColumns,
@@ -11,6 +9,7 @@ import {
 } from "../content/footer";
 import styles from "./LandingFooter.module.css";
 import { BrandLogos } from "../../shared/components/BrandLogo";
+import { LandingLink as Link, LandingPrivacyButton } from "./client";
 
 function Item({ item, pill = false }: { item: FooterItem; pill?: boolean }) {
   const shape = pill ? styles.pill : styles.link;
@@ -113,7 +112,7 @@ export function LandingFooter() {
               </li>
             ))}
             <li>
-              <PrivacyChoicesButton className={styles.link} />
+              <LandingPrivacyButton className={styles.link} />
             </li>
           </ul>
         </div>

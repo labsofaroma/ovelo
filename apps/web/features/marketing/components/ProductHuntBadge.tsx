@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { LandingImage as Image } from "./client";
 import styles from "./ProductHuntBadge.module.css";
 
 export const PRODUCT_HUNT_REVIEW_URL =

@@ -7,12 +7,11 @@ import { use, useEffect, useRef } from "react";
 import { LiveFeed } from "../../../live/components/LiveFeed";
 import { LiveStatus } from "../../../live/components/LiveStatus";
 import { MAX_LIVE_MINTS } from "../../../live/schema";
-import { useLive, useLiveRow, withPatch } from "../../../live/store";
+import { useLive, useLiveField } from "../../../live/store";
 import type { MarketRow } from "../../../markets/schema";
 import { formatBps, formatCompactUsd } from "../../../shared/fixed";
 import { routes } from "../../../shared/routes";
 import {
-  basketChange,
   CHIP_SYMBOLS,
   HERO_SIZE,
   type LandingCharts,
@@ -26,6 +25,7 @@ import {
   Percent,
   Price,
   SnapshotTime,
+  useBasketChange,
   useRotation,
 } from "./parts";
 import { Roll } from "./Roll";
@@ -204,14 +204,16 @@ function TokenHead({ row, asOf }: { row: MarketRow; asOf: string }) {
 }
 
 function TokenFigures({ row }: { row: MarketRow }) {
-  const live = useLiveRow(row);
+  const volume24h = useLiveField(row, "volume24h");
+  const marketCap = useLiveField(row, "marketCap");
+  const liquidity = useLiveField(row, "liquidity");
   return (
     <dl className={styles.heroFigures}>
       {(
         [
-          ["24h volume", live.volume24h],
-          ["Market cap", live.marketCap],
-          ["Liquidity", live.liquidity],
+          ["24h volume", volume24h],
+          ["Market cap", marketCap],
+          ["Liquidity", liquidity],
         ] as const
       ).map(([label, value]) => (
         <div key={label}>
@@ -227,12 +229,9 @@ function TokenFigures({ row }: { row: MarketRow }) {
 
 function BasketCard({ data }: { data: LandingMarket }) {
   const { index, hold } = useRotation(data.baskets.length, 9_000);
-  const patches = useLive((state) => state.patches);
   const basket = data.baskets[index];
+  const change = useBasketChange(basket, data.rows);
   if (!basket) return null;
-  const rows = new Map(
-    data.rows.map((row) => [row.mint, withPatch(row, patches[row.mint])]),
-  );
   const legs = [...basket.members].sort((a, b) => b.weightBps - a.weightBps);
   return (
     <>
@@ -250,7 +249,7 @@ function BasketCard({ data }: { data: LandingMarket }) {
           {basket.name}
         </Link>
         <span className={styles.sideFigure}>
-          <Percent value={basketChange(basket, rows)} />
+          <Percent value={change} />
         </span>
         <span className={styles.note}>
           24h, {legs.length} tokens at their weights

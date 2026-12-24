@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { create } from "zustand";
 import { useLive } from "../live/store";
 import type { MarketRow } from "../markets/schema";
@@ -89,9 +90,11 @@ export function useSeries(
   candles: readonly Candle[] | undefined,
 ): readonly Candle[] {
   const observed = useTrail((state) => state.points[mint]) ?? NONE;
-  if (!candles?.length) return NONE;
-  const last = candles.at(-1)!.t;
-  return [...candles, ...observed.filter((point) => point.t > last)];
+  return useMemo(() => {
+    if (!candles?.length) return NONE;
+    const last = candles.at(-1)!.t;
+    return [...candles, ...observed.filter((point) => point.t > last)];
+  }, [candles, observed]);
 }
 
 /**

@@ -2,7 +2,7 @@
 
 import { cn } from "@ovelo/ui";
 import { Tick } from "../../live/components/Tick";
-import { useLiveRow } from "../../live/store";
+import { useLiveField } from "../../live/store";
 import { formatUsd } from "../../shared/fixed";
 import { livePriceSource, REFERENCE_SOURCE_LABEL } from "../labels";
 import type { MarketRow } from "../schema";
@@ -14,49 +14,48 @@ import { BrandLogos } from "../../shared/components/BrandLogo";
  * Compact tables hide the source line on phones so the price itself stays on screen.
  */
 export function PriceCell({
-  row: rendered,
+  row,
   compact = false,
 }: {
   row: MarketRow;
   compact?: boolean;
 }) {
-  const row = useLiveRow(rendered);
+  const price = useLiveField(row, "price");
+  const priceSource = useLiveField(row, "priceSource");
+  const reference = useLiveField(row, "reference");
   return (
     <span className="flex flex-col items-end gap-0.5">
-      {row.price ? (
+      {price ? (
         <>
           <span className="font-semibold text-ink">
-            <Tick text={formatUsd(row.price)} value={row.price} />
+            <Tick text={formatUsd(price)} value={price} />
           </span>
-          {row.priceSource ? (
+          {priceSource ? (
             <span
               className={cn(
                 "inline-flex items-center gap-1 text-micro text-muted",
                 compact && "max-md:hidden",
               )}
             >
-              <BrandLogos
-                text={livePriceSource(row.priceSource).label}
-                size={12}
-              />
-              {livePriceSource(row.priceSource).label}
+              <BrandLogos text={livePriceSource(priceSource).label} size={12} />
+              {livePriceSource(priceSource).label}
             </span>
           ) : null}
         </>
       ) : (
         <span className="text-muted">No token price</span>
       )}
-      {!row.price && row.reference ? (
+      {!price && reference ? (
         <span
           className={cn("text-micro text-muted", compact && "max-md:hidden")}
         >
-          Share ref. {formatUsd(row.reference.price)} (
+          Share ref. {formatUsd(reference.price)} (
           <BrandLogos
-            text={REFERENCE_SOURCE_LABEL[row.reference.source]}
+            text={REFERENCE_SOURCE_LABEL[reference.source]}
             size={12}
             className="mr-1 align-[-0.15em]"
           />
-          {REFERENCE_SOURCE_LABEL[row.reference.source]})
+          {REFERENCE_SOURCE_LABEL[reference.source]})
         </span>
       ) : null}
     </span>

@@ -1,7 +1,7 @@
 "use client";
 
 import { liveMessageSchema, MAX_LIVE_MINTS } from "./schema";
-import { useLive } from "./store";
+import { deliver } from "./store";
 
 /**
  * One event stream per tab, whatever number of components ask for live figures. It closes while
@@ -48,7 +48,7 @@ function connect(url: string): void {
   next.onmessage = (event: MessageEvent<string>) => {
     failures = 0;
     try {
-      useLive.getState().apply(liveMessageSchema.parse(JSON.parse(event.data)));
+      deliver(liveMessageSchema.parse(JSON.parse(event.data)));
     } catch {
       // A malformed event is skipped; the figures on screen keep their own observation time.
     }
@@ -68,11 +68,20 @@ function sync(): void {
   else if (url !== openUrl) connect(url);
 }
 
-/** Components mount and unmount in groups: reconnect once per group, not once per component. */
+/** A busy page still goes live this soon. */
+const IDLE_WITHIN_MS = 2_000;
+
+/**
+ * Components mount and unmount in groups: reconnect once per group, not once per component. It
+ * waits for an idle moment, because figures that change while React is still attaching to the
+ * page make it finish the rest in one long task.
+ */
 function queueSync(): void {
   if (queued) return;
   queued = true;
-  setTimeout(sync, 0);
+  if (typeof requestIdleCallback === "function")
+    requestIdleCallback(sync, { timeout: IDLE_WITHIN_MS });
+  else setTimeout(sync, 0);
 }
 
 export function follow(want: Wanted): () => void {

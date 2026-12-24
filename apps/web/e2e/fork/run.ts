@@ -142,12 +142,10 @@ async function recordRoutes(legs: Leg[], taker: PublicKey) {
         programOf.get(leg.outputMint),
       ).toBase58(),
       wrapAndUnwrapSol: "false",
-      // Recording only (the server never sends this): the local solana-test-validator (Agave
-      // 3.1.10) cannot execute Manifest's current program binary even with mainnet's feature
-      // set ("Program is not deployed"). A basket with a Manifest-only leg is skipped instead.
-      // M9 (2026-11-15): Jupiter now also routes through BisonFi, a DEX the reviewed program
-      // schema does not know, so the server (correctly) refuses such routes. Recording only.
-      excludeDexes: "Manifest,BisonFi",
+      // Recording only (the server never sends this): pools whose price follows from their own
+      // accounts, so a frozen copy still trades. Market makers that post short-lived quotes
+      // (GoonFi, BisonFi) refuse on a fork, and solana-test-validator cannot run Manifest.
+      dexes: "Whirlpool,Raydium CLMM,Meteora DLMM",
     });
     let response = await fetch(`https://api.jup.ag/swap/v2/build?${params}`);
     // Keyless Jupiter rate-limits quickly: back off and retry instead of skipping the basket.

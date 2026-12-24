@@ -28,7 +28,14 @@ export function classifyFreshness(
   return now - at > staleAfterMs ? "stale" : "fresh";
 }
 
-const DATE_TIME = new Intl.DateTimeFormat("en-GB", {
+/** Built at first use: the first Intl formatter costs a phone tens of milliseconds at start-up. */
+function lazyFormat(options: Intl.DateTimeFormatOptions) {
+  let format: Intl.DateTimeFormat | undefined;
+  return (at: number) =>
+    (format ??= new Intl.DateTimeFormat("en-GB", options)).format(at);
+}
+
+const dateTime = lazyFormat({
   day: "numeric",
   month: "short",
   year: "numeric",
@@ -38,7 +45,7 @@ const DATE_TIME = new Intl.DateTimeFormat("en-GB", {
   hourCycle: "h23",
 });
 
-const DAY = new Intl.DateTimeFormat("en-GB", {
+const day = lazyFormat({
   day: "numeric",
   month: "short",
   year: "numeric",
@@ -48,11 +55,11 @@ const DAY = new Intl.DateTimeFormat("en-GB", {
 /** Deterministic (UTC), so server HTML and hydration agree: "13 Nov 2026, 15:04 UTC". */
 export function formatObservedAt(value: string): string | null {
   const at = Date.parse(value);
-  return Number.isFinite(at) ? `${DATE_TIME.format(at)} UTC` : null;
+  return Number.isFinite(at) ? `${dateTime(at)} UTC` : null;
 }
 
 /** "13 Nov 2026" (UTC). */
 export function formatDay(value: string): string | null {
   const at = Date.parse(value);
-  return Number.isFinite(at) ? DAY.format(at) : null;
+  return Number.isFinite(at) ? day(at) : null;
 }

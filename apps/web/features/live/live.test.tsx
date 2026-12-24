@@ -9,7 +9,7 @@ import { LiveStatus } from "./components/LiveStatus";
 import { liveUrl } from "./connection";
 import { liveQuerySchema, type LivePatch } from "./schema";
 import { toPatch } from "./server/observations";
-import { useLive } from "./store";
+import { deliver, useLive } from "./store";
 
 const row = toMarketsView(snapshot()).rows[0]!;
 const patch = (raw: string, at = iso(1_000)): LivePatch => ({
@@ -91,6 +91,40 @@ describe("live figures", () => {
     push([]);
     act(() => void vi.advanceTimersByTime(28_000));
     expect(screen.getByText("Paused")).toBeTruthy();
+  });
+});
+
+describe("a large event", () => {
+  const many = (raw: string) =>
+    Array.from({ length: 25 }, (_, i) => ({
+      ...patch(raw),
+      mint: mint(i + 1),
+    }));
+  const event = (raw: string) => ({
+    at: iso(1_000),
+    patches: many(raw),
+    pulse: null,
+    listings: [],
+  });
+
+  it("is applied a few rows at a time until every row has it", () => {
+    act(() => deliver(event("1000000")));
+    expect(Object.keys(useLive.getState().patches)).toHaveLength(0);
+    act(() => vi.advanceTimersToNextTimer());
+    expect(Object.keys(useLive.getState().patches)).toHaveLength(10);
+    act(() => void vi.advanceTimersByTime(10));
+    expect(Object.keys(useLive.getState().patches)).toHaveLength(25);
+    expect(useLive.getState().at).toBe(iso(1_000));
+  });
+
+  it("never lets a waiting figure overwrite a newer event", () => {
+    act(() => {
+      deliver(event("1000000"));
+      deliver(event("2000000"));
+    });
+    act(() => void vi.advanceTimersByTime(10));
+    for (const { price } of Object.values(useLive.getState().patches))
+      expect(price?.raw).toBe("2000000");
   });
 });
 

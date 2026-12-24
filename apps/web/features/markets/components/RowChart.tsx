@@ -1,31 +1,22 @@
 "use client";
 
 import { Skeleton } from "@ovelo/ui";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useLiveRow } from "../../live/store";
+import { useLiveField } from "../../live/store";
 import { routes } from "../../shared/routes";
 import {
   endCandlesAtPrice,
   moveOf,
   tokenPlotPoints,
 } from "../../stock/components/chart-points";
+import { PricePlot } from "../../stock/components/PricePlot";
 import {
   MIN_CHART_CLOSES,
   tokenCandleSchema,
   type TokenCandle,
 } from "../chart-ranges";
 import type { MarketRow } from "../schema";
-
-/** The chart library loads with the first chart drawn, not with the page (first-load JS budget). */
-const PricePlot = dynamic(
-  () =>
-    import("../../stock/components/PricePlot").then((m) => ({
-      default: m.PricePlot,
-    })),
-  { ssr: false },
-);
 
 /** A row must stay in view this long before its chart loads, so scrolling past costs nothing. */
 const DWELL_MS = 250;
@@ -47,7 +38,8 @@ function nearView(node: HTMLElement): boolean {
  * while its row is on screen. It takes no pointer or focus: the thumbnail links to the stock page.
  */
 export function RowChart({ row }: { row: MarketRow }) {
-  const live = useLiveRow(row);
+  const price = useLiveField(row, "price");
+  const priceObservedAt = useLiveField(row, "priceObservedAt");
   const box = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [candles, setCandles] = useState<TokenCandle[] | null>(null);
@@ -117,9 +109,7 @@ export function RowChart({ row }: { row: MarketRow }) {
   }, [row.mint, visible]);
 
   const points = candles
-    ? tokenPlotPoints(
-        endCandlesAtPrice(candles, live.price, live.priceObservedAt),
-      )
+    ? tokenPlotPoints(endCandlesAtPrice(candles, price, priceObservedAt))
     : [];
   const ready = points.length >= MIN_CHART_CLOSES;
 
