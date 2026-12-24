@@ -53,7 +53,6 @@ export default function PlotCanvas({
   useEffect(() => {
     const node = host.current;
     if (!node) return;
-    const color = toneColor(node, tone);
     const created = createChart(node, {
       autoSize: true,
       layout: {
@@ -93,9 +92,6 @@ export default function PlotCanvas({
       },
     });
     const area = created.addSeries(AreaSeries, {
-      lineColor: color,
-      topColor: `${color}55`,
-      bottomColor: `${color}00`,
       lineWidth: compact ? 1 : 2,
       priceLineVisible: !compact,
       lastValueVisible: !compact,
@@ -108,6 +104,16 @@ export default function PlotCanvas({
       chart.current = null;
       series.current = null;
     };
+  }, [compact, daily, formatValue]);
+
+  // A new direction reuses the chart: building one costs far more than redrawing it.
+  useEffect(() => {
+    const color = host.current ? toneColor(host.current, tone) : "#a1a1a7";
+    series.current?.applyOptions({
+      lineColor: color,
+      topColor: `${color}55`,
+      bottomColor: `${color}00`,
+    });
   }, [compact, daily, formatValue, tone]);
 
   useEffect(() => {
@@ -117,7 +123,7 @@ export default function PlotCanvas({
     } catch {
       series.current?.setData([]);
     }
-  }, [points, compact, daily, formatValue, tone]);
+  }, [points, compact, daily, formatValue]);
 
   return <div ref={host} className="size-full" />;
 }

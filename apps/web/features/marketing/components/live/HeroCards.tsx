@@ -155,7 +155,7 @@ function TokenCard({
     >
       <TokenHead row={row} asOf={data.asOf} />
       <div className={styles.heroChart}>
-        <TvHeroChart key={row.mint} row={row} candles={charts[row.mint]} />
+        <TvHeroChart row={row} candles={charts[row.mint]} />
       </div>
       <TokenFigures row={row} />
       <div className={styles.picker}>

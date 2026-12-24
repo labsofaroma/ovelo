@@ -211,5 +211,5 @@
 }
 @utility bg-grain {
   background-image: var(--ovelo-grain);
-  background-size: 160px 160px;
+  background-size: 120px 120px;
 }

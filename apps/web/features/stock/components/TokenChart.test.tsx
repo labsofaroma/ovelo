@@ -7,7 +7,7 @@ import { TokenChart } from "./TokenChart";
 
 vi.mock("lightweight-charts", () => ({
   createChart: () => ({
-    addSeries: () => ({ setData: vi.fn() }),
+    addSeries: () => ({ applyOptions: vi.fn(), setData: vi.fn() }),
     timeScale: () => ({ fitContent: vi.fn() }),
     remove: vi.fn(),
   }),

@@ -118,20 +118,30 @@ export function useNow(ms: number): number | null {
 
 /**
  * Walks through `count` items until the visitor picks one, pauses it, or prefers less motion.
- * Hovering or focusing the area holds it.
+ * Hovering or focusing the area holds it, and so does scrolling it off screen.
  */
 export function useRotation(count: number, ms: number) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [held, setHeld] = useState(false);
+  const [area, setArea] = useState<HTMLElement | null>(null);
+  const [away, setAway] = useState(false);
   useEffect(() => {
-    if (!playing || held || count < 2) return;
+    if (!area || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) =>
+      setAway(entries.at(-1)?.isIntersecting === false),
+    );
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, [area]);
+  useEffect(() => {
+    if (!playing || held || away || count < 2) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => {
       if (!document.hidden) setIndex((i) => (i + 1) % count);
     }, ms);
     return () => clearInterval(timer);
-  }, [playing, held, count, ms]);
+  }, [playing, held, away, count, ms]);
   return {
     index: count ? index % count : 0,
     playing,
@@ -140,7 +150,9 @@ export function useRotation(count: number, ms: number) {
       setPlaying(false);
       setIndex(next);
     },
+    /** Spread on the rotating area. */
     hold: {
+      ref: setArea,
       onPointerEnter: () => setHeld(true),
       onPointerLeave: () => setHeld(false),
       onFocus: () => setHeld(true),

@@ -49,7 +49,6 @@ export default function TvCanvas({
   useEffect(() => {
     const node = host.current;
     if (!node) return;
-    const color = moveColor(node);
     const created = createChart(node, {
       autoSize: true,
       layout: {
@@ -88,9 +87,6 @@ export default function TvCanvas({
       },
     });
     const area = created.addSeries(AreaSeries, {
-      lineColor: color,
-      topColor: `${color}55`,
-      bottomColor: `${color}00`,
       lineWidth: compact ? 1 : 2,
       priceLineVisible: !compact,
       lastValueVisible: !compact,
@@ -103,13 +99,23 @@ export default function TvCanvas({
       chart.current = null;
       series.current = null;
     };
+  }, [compact]);
+
+  // Another token or direction reuses the chart: building one costs far more than redrawing it.
+  useEffect(() => {
+    const color = host.current ? moveColor(host.current) : "#a1a1a7";
+    series.current?.applyOptions({
+      lineColor: color,
+      topColor: `${color}55`,
+      bottomColor: `${color}00`,
+    });
   }, [compact, direction]);
 
   useEffect(() => {
     const data = seriesOf(points);
     series.current?.setData(data);
     if (data.length) chart.current?.timeScale().fitContent();
-  }, [points, direction, compact]);
+  }, [points, compact]);
 
   return <div ref={host} className="size-full" />;
 }
