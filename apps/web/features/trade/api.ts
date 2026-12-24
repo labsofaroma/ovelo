@@ -1,8 +1,10 @@
 import type { z } from "zod";
 import {
   quoteResponseSchema,
+  refreshResponseSchema,
   tradeRecordSchema,
   type QuoteRequestBody,
+  type RefreshRequestBody,
   type SubmitRequestBody,
 } from "./schema";
 import type { FlowError } from "./flow";
@@ -74,6 +76,11 @@ export const tradeApi = {
     call("/api/v1/trade/quote", quoteResponseSchema, {
       ...json(body),
       signal: AbortSignal.timeout(QUOTE_TIMEOUT_MS),
+    }),
+  refresh: (body: RefreshRequestBody) =>
+    call("/api/v1/trade/refresh", refreshResponseSchema, {
+      ...json(body),
+      signal: AbortSignal.timeout(30_000),
     }),
   submit: (body: SubmitRequestBody) =>
     call("/api/v1/trade/submit", tradeRecordSchema, json(body)),

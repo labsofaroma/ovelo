@@ -1,4 +1,5 @@
 import "server-only";
+import { transactionBlockhash } from "@/lib/sdk/baskets/lifetime";
 import { walletTransactionSignature } from "@/lib/sdk/baskets/mainnet";
 import { describeSimulationFailure } from "@/lib/sdk/core/errors";
 import type { TradeKeyring, TradePayload } from "@/server/auth/trade";
@@ -6,7 +7,7 @@ import { verifySignedTransactions } from "@/server/auth/trade-transactions";
 import { AppError, ERROR_CODES, mapError } from "@/server/errors";
 import { logger } from "@/server/logger";
 import { bundleStatus, sendJitoBundle, type JitoRpc } from "./bundle";
-import { tradeEvent } from "@/server/telemetry";
+import { rebroadcastPending, sendSigned } from "./submit-send";
 import type { QuotedTradeStore } from "./quoted-store";
 import { assertRewrittenTradeSettles } from "./rewrite-settlement";
 import {
@@ -15,7 +16,6 @@ import {
   type MainnetRpc,
   type SimulationResult,
 } from "./rpc";
-import { RpcUnavailable } from "./rpc-pool";
 import {
   receiptRows,
   type ReceiptWriter,
@@ -43,13 +43,6 @@ export type SubmitDeps = {
     addresses: readonly string[],
   ) => Promise<SimulationResult>;
 };
-
-const SEND_OPTIONS = {
-  encoding: "base64",
-  skipPreflight: false,
-  preflightCommitment: "confirmed",
-  maxRetries: 2,
-} as const;
 
 const publicError = (code: keyof typeof ERROR_CODES, message?: string) => ({
   code,
@@ -99,6 +92,7 @@ export async function submitTrade(
   if (mode === "bundle" && !deps.jito)
     throw new AppError("BUNDLE_UNAVAILABLE", { detail: "Jito not configured" });
   const signatures = await Promise.all(signed.map(walletTransactionSignature));
+  const blockhashes = await Promise.all(signed.map(transactionBlockhash));
   const now = new Date().toISOString();
   const record: TradeRecord = {
     id: payload.requestId,
@@ -109,6 +103,8 @@ export async function submitTrade(
     bundleId: null,
     status: "submitting",
     lastValidBlockHeight: payload.lastValidBlockHeight,
+    signedTransactions: signed,
+    blockhashes,
     receipt: payload.receipt,
     submittedAt: now,
     updatedAt: now,
@@ -163,40 +159,6 @@ export async function submitTrade(
   await deps.receipts.insertPending(receiptRows(record));
   const pending = await save(deps, record, { status: "pending" });
   return track(pending, deps, deps.confirmAttempts ?? 8);
-}
-
-/**
- * sendTransaction of the exact signed string. Only a failover-worthy transport failure moves the
- * same string to the other endpoint; a JSON-RPC refusal is final and propagates as RpcError.
- */
-async function sendSigned(
-  signedTransaction: string,
-  tradeId: string,
-  deps: SubmitDeps,
-): Promise<void> {
-  try {
-    await deps.rpc<string>("sendTransaction", [
-      signedTransaction,
-      SEND_OPTIONS,
-    ]);
-    return;
-  } catch (error) {
-    const other =
-      error instanceof RpcUnavailable && error.failover
-        ? deps.resend?.()
-        : null;
-    if (!other) throw error;
-    tradeEvent("submit.resend", { tradeId }, "warning");
-    try {
-      await other<string>("sendTransaction", [signedTransaction, SEND_OPTIONS]);
-    } catch (second) {
-      // The first send may have reached the cluster, so a refusal here proves nothing: unknown.
-      throw new AppError("UPSTREAM_UNAVAILABLE", {
-        detail: "re-send after an uncertain first send did not succeed",
-        cause: second,
-      });
-    }
-  }
 }
 
 async function preflightChecks(payload: TradePayload, deps: SubmitDeps) {
@@ -255,6 +217,7 @@ async function refresh(
     ).catch(() => ({ status: "unknown" as const, slot: null }));
     if (result.status === "confirmed")
       return confirm(record, deps, result.slot, rpc);
+    if (result.status === "pending") await rebroadcastPending(record, deps);
     return result.status === record.status
       ? record
       : save(deps, record, { status: result.status });
@@ -292,6 +255,8 @@ async function refresh(
       return record.status === "unknown"
         ? record
         : save(deps, record, { status: "unknown" });
+    // Still inside the validity window and not seen on chain: send the same bytes again.
+    if (state === null) await rebroadcastPending(record, deps);
   } catch {
     return record.status === "unknown"
       ? record
@@ -329,8 +294,23 @@ async function refresh(
  */
 export const EXPIRY_DECISION_WINDOW = 150;
 
-/** No status, and the chain (finalized) is just past the last valid height: it never lands. */
+/**
+ * No status, and the signed blockhash can no longer land. A wallet rewrite may carry a newer
+ * blockhash than the quote, so validity is read from the signed bytes when they were stored.
+ */
 async function expired(record: TradeRecord, rpc: MainnetRpc): Promise<boolean> {
+  if (record.blockhashes?.length) {
+    const live = await Promise.all(
+      record.blockhashes.map(async (blockhash) => {
+        const result = await rpc<{ value: boolean }>("isBlockhashValid", [
+          blockhash,
+          { commitment: "confirmed" },
+        ]);
+        return result.value;
+      }),
+    );
+    if (live.some(Boolean)) return false;
+  }
   const height = await rpc<number>("getBlockHeight", [
     { commitment: "finalized" },
   ]);

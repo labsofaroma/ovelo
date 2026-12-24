@@ -66,6 +66,23 @@ export const submitRequestSchema = z
   .strict();
 export type SubmitRequestBody = z.infer<typeof submitRequestSchema>;
 
+export const refreshRequestSchema = z
+  .object({
+    authorization: z.string().min(1).max(4096),
+  })
+  .strict();
+export type RefreshRequestBody = z.infer<typeof refreshRequestSchema>;
+
+export const refreshResponseSchema = z.object({
+  requestId: z.string(),
+  authorization: z.string(),
+  transactions: z.array(z.string()).min(1).max(5),
+  expiresAt: z.number().int(),
+  lastValidBlockHeight: z.number().int(),
+  transactionVersion: z.union([z.literal(0), z.literal(1)]),
+});
+export type RefreshResponse = z.infer<typeof refreshResponseSchema>;
+
 export const tradeIdSchema = z.uuid();
 
 const raw = z.string().regex(/^\d{1,20}$/);

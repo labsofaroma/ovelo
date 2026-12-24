@@ -35,6 +35,18 @@ export async function tradeOutcome(
     )
       return "confirmed";
     if (values.some((s) => s !== null)) return "open";
+    if (record.blockhashes?.length) {
+      const live = await Promise.all(
+        record.blockhashes.map(async (blockhash) => {
+          const result = await deps.rpc<{ value: boolean }>(
+            "isBlockhashValid",
+            [blockhash, { commitment: "confirmed" }],
+          );
+          return result.value;
+        }),
+      );
+      if (live.some(Boolean)) return "open";
+    }
     const height = await deps.rpc<number>("getBlockHeight", [
       { commitment: "finalized" },
     ]);

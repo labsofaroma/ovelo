@@ -215,32 +215,27 @@ it("duplicate intermediate ATA setup within a route is composed only once", asyn
   expect(run.calls.simulations).toBe(1);
 });
 
-for (const [name, impact] of [
-  ["a 92% price impact", "0.9209"],
-  ["just over the 5% limit", "0.0501"],
-  ["an unreported price impact", undefined],
-  ["an unreadable price impact", "n/a"],
+for (const [name, impact, shown] of [
+  ["a 92% price impact", "0.9209", "0.9209"],
+  ["a 9% price impact", "0.08885", "0.08885"],
+  ["an unreported price impact", undefined, null],
+  ["an unreadable price impact", "n/a", null],
 ] as const) {
-  it(`${name} is refused before simulation, even inside a basket`, async () => {
+  it(`${name} is quoted for the wallet to review, even inside a basket`, async () => {
     for (const basket of [false, true]) {
       const run = builder({
         basket,
         routeChange: (route) => void (route.priceImpactPct = impact),
       });
-      await expect(prepareQuote(run.request, run.deps)).rejects.toMatchObject({
-        code: "ROUTE_UNAVAILABLE",
-        publicMessage: expect.stringMatching(/price impact/),
-      });
-      expect(run.calls.simulations).toBe(0);
-      expect(run.calls.authorizedDebit).toBeNull();
+      const order = await prepareQuote(run.request, run.deps);
+      expect(order.quote.legs[0]!.priceImpactPct).toBe(shown);
+      expect(run.calls.simulations).toBeGreaterThan(0);
     }
   });
 }
 
-it("a 5% price impact is accepted, and venues that refund part of the input are not asked", async () => {
-  const run = builder({
-    routeChange: (route) => void (route.priceImpactPct = "0.05"),
-  });
+it("venues that refund part of the input are not asked", async () => {
+  const run = builder();
   const excluded: (string | null)[] = [];
   const order = await prepareQuote(run.request, {
     ...run.deps,
@@ -249,7 +244,7 @@ it("a 5% price impact is accepted, and venues that refund part of the input are 
       return run.deps.jupiterBuild(params);
     },
   });
-  expect(order.quote.legs[0]!.priceImpactPct).toBe("0.05");
+  expect(order.quote.legs[0]!.priceImpactPct).toBe("0.001");
   expect(excluded).toEqual(["Archer"]);
 });
 

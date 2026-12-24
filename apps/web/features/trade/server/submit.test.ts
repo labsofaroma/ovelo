@@ -67,6 +67,8 @@ function harness(
     calls.push(method);
     if (method === "getGenesisHash") return GENESIS_HASHES["mainnet-beta"] as T;
     if (method === "getBlockHeight") return (overrides.height ?? 50) as T;
+    if (method === "isBlockhashValid")
+      return { value: (overrides.height ?? 50) <= 100 } as T;
     if (method === "sendTransaction") return SIGNATURE as T;
     if (method === "getSignatureStatuses") {
       if (overrides.statuses) return overrides.statuses() as T;
@@ -216,6 +218,7 @@ describe("submitTrade", () => {
       if (method === "getGenesisHash")
         return GENESIS_HASHES["mainnet-beta"] as T;
       if (method === "getBlockHeight") return 50 as T;
+      if (method === "isBlockhashValid") return { value: true } as T;
       if (method === "getMultipleAccounts")
         return { value: [token(0n), wallet(1_000_000)] } as T;
       if (method === "sendTransaction") return SIGNATURE as T;
@@ -332,6 +335,23 @@ describe("submitTrade", () => {
     expect((await failing.receipts.listByWallet(taker, 10))[0]?.status).toBe(
       "failed",
     );
+  });
+
+  it("rebroadcasts the same signed bytes while a pending trade is still inside its blockhash", async () => {
+    const pending = harness({
+      statuses: () => ({ value: [null] }),
+    });
+    const { authorization, signed } = await order();
+    const record = await submitTrade(
+      { authorization, signedTransactions: signed },
+      pending.deps,
+    );
+    expect(record.status).toBe("pending");
+    expect(
+      pending.calls.filter((call) => call === "sendTransaction").length,
+    ).toBeGreaterThan(1);
+    const stored = await pending.store.get(record.id);
+    expect(stored?.signedTransactions).toEqual(signed);
   });
 
   it("getTrade tracks a pending trade to confirmation", async () => {
