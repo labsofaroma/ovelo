@@ -136,20 +136,21 @@ describe("execute_installment happy paths (devnet-mock)", () => {
   test("no path mints more than the oracle value of the funding pulled", async () => {
     // Random prices, confidences, amounts, weights and multipliers; every leg is checked exactly:
     // minted × price × multiplier ≤ amount_in (all scaled to integers), and equals the TS mirror.
-    let seed = 0x5eed;
-    const rand = (n: number) => (
-      (seed = (seed * 1_103_515_245 + 12_345) % 2 ** 31),
-      seed % n
-    );
+    // Integer math: on x64 a floating-point `%` returned NaN here after native LiteSVM calls.
+    let seed = 0x5eedn;
+    const rand = (n: bigint) => {
+      seed = (seed * 1_103_515_245n + 12_345n) % 2n ** 31n;
+      return seed % n;
+    };
     for (let round = 0; round < 6; round += 1) {
       const multipliers = [1, 1.0038023030588032, 1.0295541831890767].map(
         (m, i) => ((round + i) % 2 ? m : 1),
       );
       const w = await World.create({ stocks: 3, multipliers });
-      const amount = BigInt(1_000_000 + rand(400_000_000));
+      const amount = 1_000_000n + rand(400_000_000n);
       const weights = evenWeights(3);
       const plan = await w.createPlan({ amount, weights });
-      const prices = [0, 1, 2].map(() => BigInt(100_000 + rand(90_000_000)));
+      const prices = [0, 1, 2].map(() => 100_000n + rand(90_000_000n));
       const updates = await w.postPrices(w.stocks, { prices, conf: 1n });
       const r = await w.execute(plan, 0, 0b111, { prices: updates });
       expect(r.ok, r.logs.join("\n")).toBe(true);

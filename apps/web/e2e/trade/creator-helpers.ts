@@ -118,7 +118,7 @@ export async function sendToFork(signedBase64: string): Promise<string> {
 /** Build the creator basket in /basket/new from LEGS, in order. */
 export async function fillBuilder(page: Page, name: string, ticker: string) {
   await page.getByLabel("Basket name").fill(name);
-  await page.getByLabel("Ticker").fill(ticker);
+  await page.getByRole("textbox", { name: /^Ticker/ }).fill(ticker);
   const search = page.getByRole("searchbox");
   for (const leg of LEGS) {
     // Exact mint search: one result, never another issuer's same ticker.

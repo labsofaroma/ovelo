@@ -31,8 +31,8 @@ import { startJupiterStandIn, USDC, type RecordedBuild } from "./fork-mainnet";
 const WORK = path.join(CONTRACTS_ROOT, ".e2e-fork");
 export const PERIOD = 3_600n; // the default build's minimum
 export const PERIODS = Number(process.env.E2E_FORK_PERIODS ?? 3);
-const ISSUER = address("5aMNNLQJwAEeoemTEMkv5NVjqKwvvefRYCQ5Z67HFvEq");
-const FREEZE = address("JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs");
+const ISSUER = address("FKyWvdEc677LgDJj7aZaPuq2GAe2RCcdqmk3R2NcoxPC");
+const FREEZE = address("91XxqBuCppj6vL9zTqjB651Fb6GoNgv2NU4o7aAueZ8c");
 const NONE = "11111111111111111111111111111111" as Address;
 const four = (a: Address) => [a, NONE, NONE, NONE];
 const log = (m: string) => process.stdout.write(`[e2e:fork] ${m}\n`);

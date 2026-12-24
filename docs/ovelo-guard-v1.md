@@ -163,6 +163,8 @@ Run by `register_asset` and again at every execution.
 | ScaledUiAmount multiplier | 1 for AMD, AMZN, GLD, NOW, PLTR, TSLA (no dividends); above 1 for dividend payers, up to 1.0296 (CVX); 29 of 40 ≠ 1 |
 | Mint authority | `7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj` |
 
+**The issuer has rotated two of these keys since.** Read again at slot 485,311,408 (2026-12-24) on AAPLx, TSLAx and NVDAx: the freeze and pause authority is `91XxqBuCppj6vL9zTqjB651Fb6GoNgv2NU4o7aAueZ8c`, and the permanent delegate, confidential-transfer, transfer-hook and metadata authority is `FKyWvdEc677LgDJj7aZaPuq2GAe2RCcdqmk3R2NcoxPC`. A config that allow-lists only the old keys refuses these mints (`FreezeAuthorityNotAllowed`), as designed. Read all catalog mints and confirm the new keys with the issuer before setting a mainnet config.
+
 So one token is `multiplier` shares (a cumulative dividend factor), which is why the program divides by it. With the two issuer keys on the allow-lists, all six xStocks in the test fixtures register (`tests/litesvm/policy.test.ts`); with empty lists, all are refused. Mainnet registration is M12.
 
 ## Oracle feeds on devnet

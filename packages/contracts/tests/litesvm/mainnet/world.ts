@@ -55,8 +55,8 @@ const PINS = fixture("mainnet-programs.json") as {
 };
 export const USDC = address("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
 /** xStocks issuer keys (mainnet read, ovelo-guard-v1.md Token-2022 policy). */
-export const ISSUER = address("5aMNNLQJwAEeoemTEMkv5NVjqKwvvefRYCQ5Z67HFvEq");
-export const FREEZE = address("JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs");
+export const ISSUER = address("FKyWvdEc677LgDJj7aZaPuq2GAe2RCcdqmk3R2NcoxPC");
+export const FREEZE = address("91XxqBuCppj6vL9zTqjB651Fb6GoNgv2NU4o7aAueZ8c");
 export const HOUR = 3_600n;
 
 function pinnedMainnet(id: string): Uint8Array {
