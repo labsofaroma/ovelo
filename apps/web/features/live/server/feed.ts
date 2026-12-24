@@ -1,4 +1,5 @@
 import "server-only";
+import { quoteInProgress } from "@/lib/sdk/jupiter/quota";
 import { AppError } from "@/server/errors";
 import { logger } from "@/server/logger";
 import { pulseFromRows } from "../../markets/normalize";
@@ -19,14 +20,15 @@ import {
  * only while someone is watching. Viewers never cost provider requests; they only decide which
  * mints are asked about.
  *
- * It uses Jupiter's keyless host on purpose. The API key's quota (5 requests per 10 s on the free
- * tier) is what quotes and swaps run on, and a price ticker must never slow an order down. For
- * the same reason it stays out of lib/sdk/markets/http.ts, whose quota gate stalls the catalog
+ * It uses Jupiter's keyless host on purpose. The API key's quota is what quotes and swaps
+ * run on, and a price ticker must never slow an order down. A quote falls back to the keyless host
+ * when the key is spent, so the feed leaves room there and pauses while one is being built. For the
+ * same reason it stays out of lib/sdk/markets/http.ts, whose quota gate stalls the catalog
  * refresh.
  */
 const HOST = "https://lite-api.jup.ag";
-/** 4 requests per 10 s, one below the keyless allowance. */
-export const TICK_MS = 2_500;
+/** At most 3 requests per 10 s: two of the keyless allowance (5) stay free for quotes. */
+export const TICK_MS = 3_500;
 const MAX_BACKOFF_MS = 30_000;
 const REQUEST_TIMEOUT_MS = 6_000;
 /** Provider batch sizes. The first covers every listing with meaningful 24h volume. */
@@ -144,7 +146,7 @@ export class LiveFeed {
     this.timer = null;
     let delay = TICK_MS;
     try {
-      const view = this.deps.view();
+      const view = quoteInProgress() ? null : this.deps.view();
       if (view) {
         const started = this.deps.now();
         const wait = await this.poll(view);

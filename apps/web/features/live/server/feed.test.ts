@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { withQuotePriority } from "@/lib/sdk/jupiter/quota";
 import { asset, iso, mint, NOW, snapshot } from "../../test/fixtures";
 import { toMarketsView } from "../../markets/normalize";
 import type { LiveMessage } from "../schema";
@@ -197,6 +198,22 @@ describe("LiveFeed", () => {
     expect(urls).toHaveLength(2);
     await run(400);
     expect(urls).toHaveLength(3);
+    feed.closeAll();
+  });
+
+  it("asks nothing while a quote is being built", async () => {
+    const { feed, urls } = setup(empty);
+    let finish = () => {};
+    const quote = withQuotePriority(
+      () => new Promise<void>((resolve) => (finish = resolve)),
+    );
+    feed.subscribe(pulseQuery, "a", noop, noop);
+    await run(TICK_MS * 2);
+    expect(urls).toHaveLength(0);
+    finish();
+    await quote;
+    await run(TICK_MS);
+    expect(urls).toHaveLength(1);
     feed.closeAll();
   });
 

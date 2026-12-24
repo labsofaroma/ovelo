@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { quoteInProgress } from "@/lib/sdk/jupiter/quota";
 import { GENESIS_HASHES } from "@/server/rpc";
 import { signer } from "@/server/test/transactions";
 import { createJitoRpc, jitoEndpoint, prepareJitoTip } from "./bundle";
@@ -144,6 +145,48 @@ describe("Jupiter build", () => {
     const response = await fetchJupiterBuild(params);
     expect(response.ok).toBe(true);
     expect(hosts).toEqual(["api.jup.ag", "api.jup.ag"]);
+  });
+
+  it("with every host limited, waits for the next keyed window and then quotes", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubEnv("JUPITER_API_KEY", "k1");
+      const opens = Date.now() + 8_000;
+      vi.stubGlobal("fetch", async () => {
+        expect(quoteInProgress()).toBe(true);
+        return Date.now() < opens
+          ? json({}, 429, { "x-ratelimit-reset": String(opens / 1_000) })
+          : json({ ok: true });
+      });
+      // Two legs: the one still queued behind the 429 must not spend a request on it.
+      const builds = Promise.all([
+        fetchJupiterBuild(params),
+        fetchJupiterBuild(params),
+      ]);
+      await vi.advanceTimersByTimeAsync(12_000);
+      expect((await builds).every((response) => response.ok)).toBe(true);
+      expect(quoteInProgress()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("gives up with RATE_LIMITED when no window opens in time", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubEnv("JUPITER_API_KEY", "k1");
+      vi.stubGlobal("fetch", async () =>
+        json({}, 429, { "retry-after": "10" }),
+      );
+      const refused = expect(fetchJupiterBuild(params)).rejects.toMatchObject({
+        code: "RATE_LIMITED",
+      });
+      await vi.advanceTimersByTimeAsync(30_000);
+      await refused;
+      expect(quoteInProgress()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("keyless production is unavailable; a 429 becomes RATE_LIMITED; transport errors are upstream", async () => {
