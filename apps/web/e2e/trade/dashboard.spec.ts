@@ -24,13 +24,11 @@ for (const theme of THEMES)
       .getByRole("button", { name: "Sign to open your dashboard" })
       .click();
     await expect(page.getByText(/^Source: /)).toBeVisible();
-    const cards = page.locator("section", {
-      has: page.getByRole("heading", { level: 2 }),
+    // creator.spec.ts published two baskets; only this one was bought.
+    const bought = page.getByRole("region", {
+      name: "E2E creator basket E2EC",
+      exact: true,
     });
-    await expect(cards.first()).toBeVisible();
-    const bought = cards
-      .filter({ has: page.getByRole("row", { name: /All time/ }) })
-      .first();
     const allTime = bought.getByRole("row", { name: /All time/ });
     await expect(allTime.getByRole("cell").nth(0)).toHaveText("2");
     await expect(allTime.getByRole("cell").nth(3)).toHaveText("1 of 2");

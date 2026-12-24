@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { cn } from "@ovelo/ui";
 import type { Fixed } from "../../shared/fixed";
 import styles from "./live.module.css";
 
@@ -35,11 +36,14 @@ export function Tick({
     setLast({ text, value: value ?? null, move, count: last.count + 1 });
   }
   return (
-    // A new key restarts the animation when two changes follow each other.
+    // Two names for each animation: switching restarts it, and the figure's elements stay.
     <span
-      key={last.count}
       data-tick={last.move ?? undefined}
-      className={last.move ? styles[last.move] : undefined}
+      className={
+        last.move
+          ? cn(styles[last.move], last.count % 2 === 0 && styles.again)
+          : undefined
+      }
     >
       {children ?? text}
     </span>

@@ -184,10 +184,11 @@ test("the primary drops the answer to a send: the same bytes go to the fallback,
     mode("primary", "swallow-send"),
   );
   await mode("primary", "forward");
-  // One send to the primary, which forwarded it and lost the answer, then the SAME bytes to the
-  // fallback, again while pending (the record's signature is the signed bytes' signature, below).
+  // The primary forwarded the send and lost the answer, then the SAME bytes went to the fallback.
+  // The server's resend while pending may try both again; the record's signature is the signed
+  // bytes' signature, and there is one debit (below).
   const after = await sends();
-  expect(after.primary).toBe(sent.primary! + 1);
+  expect(after.primary).toBeGreaterThan(sent.primary!);
   expect(after.fallback).toBeGreaterThan(sent.fallback!);
   expect(record.status).toBe("confirmed");
   expect(record.signatures).toEqual([expectedSignature]);

@@ -9,7 +9,16 @@
   white-space: pre;
   animation: char-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+.char.again {
+  animation-name: char-in-again;
+}
 @keyframes char-in {
+  from {
+    transform: translateY(0.55em);
+    opacity: 0;
+  }
+}
+@keyframes char-in-again {
   from {
     transform: translateY(0.55em);
     opacity: 0;
@@ -824,6 +833,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .char,
+  .char.again,
   .plot,
   .endDot::after,
   .moves li {

@@ -360,9 +360,10 @@ test("archive with confirmation; an archived basket cannot be bought", async ({
   const dialog = page.getByRole("dialog", { name: `Archive ${NAME}?` });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Sign and archive" }).click();
-  await expect(page.getByText("Archived by its creator")).toBeVisible({
-    timeout: 30_000,
-  });
+  // By role: Next can stream a hidden copy of the text before it swaps the page in.
+  await expect(
+    page.getByRole("heading", { name: "Archived by its creator" }),
+  ).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("heading", { name: /^Buy / })).toHaveCount(0);
   const quote = await api(request, IP.guard, "POST", "/api/v1/trade/quote", {
     target: { kind: "basket", basketId },

@@ -70,9 +70,11 @@
      this token (a cycle makes both invalid and silently drops the font). The app owns font
      loading (fonts.css or next/font) and may override --ovelo-font-sans itself. */
   --ovelo-font-display:
-    Manrope, Inter, "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+    Manrope, "Manrope Fallback", Inter, "Avenir Next", "Segoe UI", Helvetica,
+    Arial, sans-serif;
   --ovelo-font-sans:
-    Inter, Manrope, "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+    Inter, "Inter Fallback", Manrope, "Avenir Next", "Segoe UI", Helvetica,
+    Arial, sans-serif;
   --ovelo-font-serif: Georgia, "Times New Roman", serif;
   --ovelo-text-micro: 0.6875rem; /* 11px */
   --ovelo-text-caption: 0.75rem; /* 12px */

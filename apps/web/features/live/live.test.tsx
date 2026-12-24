@@ -62,6 +62,17 @@ describe("live figures", () => {
     expect(container.querySelector('[data-tick="down"]')).toBeTruthy();
   });
 
+  it("restarts the tint of a second rise without replacing the figure's element", () => {
+    const { container } = render(<LivePrice row={row} empty="none" />);
+    const figure = container.querySelector("span")!;
+    push([patch("101500000")]);
+    const first = figure.className;
+    push([patch("101600000")]);
+    expect(container.querySelector('[data-tick="up"]')).toBe(figure);
+    expect(figure.textContent).toBe("$101.60");
+    expect(figure.className).not.toBe(first);
+  });
+
   it("never replaces a newer server price with an older event", () => {
     const { container } = render(<LivePrice row={row} empty="none" />);
     push([patch("1000000", iso(-1_000))]);

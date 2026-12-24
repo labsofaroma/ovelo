@@ -8,6 +8,15 @@
 .changed {
   animation: tick-changed 900ms ease-out;
 }
+.up.again {
+  animation-name: tick-up-again;
+}
+.down.again {
+  animation-name: tick-down-again;
+}
+.changed.again {
+  animation-name: tick-changed-again;
+}
 @keyframes tick-up {
   from {
     color: var(--ovelo-up);
@@ -19,6 +28,21 @@
   }
 }
 @keyframes tick-changed {
+  from {
+    opacity: 0.45;
+  }
+}
+@keyframes tick-up-again {
+  from {
+    color: var(--ovelo-up);
+  }
+}
+@keyframes tick-down-again {
+  from {
+    color: var(--ovelo-down);
+  }
+}
+@keyframes tick-changed-again {
   from {
     opacity: 0.45;
   }
@@ -35,6 +59,9 @@
   .up,
   .down,
   .changed,
+  .up.again,
+  .down.again,
+  .changed.again,
   .dot {
     animation: none;
   }
