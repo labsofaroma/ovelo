@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectLoaded } from "./helpers";
 
 /** No page scrolls sideways, and no card's content is wider than the card, on any screen. */
 const PAGES = [
@@ -17,7 +18,7 @@ for (const width of [320, 375, 768, 1440])
     await page.setViewportSize({ width, height: 800 });
     for (const path of PAGES) {
       await page.goto(path);
-      await expect(page.locator("h1")).toBeVisible();
+      await expectLoaded(page);
       const { scrolled, cards } = await page.evaluate(() => {
         window.scrollTo(500, 0);
         return {

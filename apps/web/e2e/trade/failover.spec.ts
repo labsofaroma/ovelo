@@ -158,11 +158,12 @@ test("the primary stops between quote and submit: the order confirms with the sa
     mode("primary", "down"),
   );
   await mode("primary", "forward");
-  // The primary was down for the whole submit: the one send went to the fallback.
-  expect(await sends()).toEqual({
-    primary: sent.primary,
-    fallback: sent.fallback! + 1,
-  });
+  // The primary was down for the whole submit: every send went to the fallback. The server sends
+  // the same signed bytes again while the order is pending, so there may be more than one; the
+  // single signature and the single debit below prove they were one order.
+  const after = await sends();
+  expect(after.primary).toBe(sent.primary);
+  expect(after.fallback).toBeGreaterThan(sent.fallback!);
   expect(record.status).toBe("confirmed");
   expect(record.signatures).toEqual([expectedSignature]);
   expect(await onChain(expectedSignature)).toMatchObject({ err: null });
@@ -183,12 +184,12 @@ test("the primary drops the answer to a send: the same bytes go to the fallback,
     mode("primary", "swallow-send"),
   );
   await mode("primary", "forward");
-  // Exactly one send to each: the primary forwarded it and lost the answer, then the SAME bytes
-  // went to the fallback (the record's signature is the signed bytes' signature, below).
-  expect(await sends()).toEqual({
-    primary: sent.primary! + 1,
-    fallback: sent.fallback! + 1,
-  });
+  // The primary forwarded the send and lost the answer, then the SAME bytes went to the fallback.
+  // The server's resend while pending may try both again; the record's signature is the signed
+  // bytes' signature, and there is one debit (below).
+  const after = await sends();
+  expect(after.primary).toBeGreaterThan(sent.primary!);
+  expect(after.fallback).toBeGreaterThan(sent.fallback!);
   expect(record.status).toBe("confirmed");
   expect(record.signatures).toEqual([expectedSignature]);
   expect(await onChain(expectedSignature)).toMatchObject({ err: null });

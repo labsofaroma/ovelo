@@ -15,7 +15,9 @@ import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import {
   createWriteStream,
+  existsSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -38,6 +40,24 @@ const DB = {
   url: "postgres://ovelo:ovelo-local-only@127.0.0.1:54329/ovelo",
   proxy: "127.0.0.1:54330",
 };
+/**
+ * /invest is hidden from the product (the private folder `_invest`). This build alone serves it:
+ * the folder has its public name only while `next build` runs, into this suite's own DIST.
+ */
+const SHELL = join(WEB, "app/(app)/(shell)");
+const HIDDEN_INVEST = join(SHELL, "_invest");
+const SERVED_INVEST = join(SHELL, "invest");
+let investServed = false;
+function serveInvest() {
+  if (!existsSync(HIDDEN_INVEST)) return; // already public again
+  renameSync(HIDDEN_INVEST, SERVED_INVEST);
+  investServed = true;
+}
+function hideInvest() {
+  if (!investServed) return;
+  renameSync(SERVED_INVEST, HIDDEN_INVEST);
+  investServed = false;
+}
 const children: ChildProcess[] = [];
 const log = (m: string) => process.stdout.write(`[e2e:invest] ${m}\n`);
 
@@ -166,7 +186,9 @@ async function main() {
       f,
       text: readFileSync(join(WEB, f), "utf8"),
     }));
+    serveInvest();
     const built = await wait("npx", ["next", "build"], buildEnv);
+    hideInvest();
     for (const { f, text } of tracked) writeFileSync(join(WEB, f), text);
     if (built !== 0) throw new Error("next build failed");
     if (
@@ -289,6 +311,7 @@ async function main() {
 }
 
 function teardown() {
+  hideInvest();
   for (const child of children.reverse()) child.kill("SIGTERM");
 }
 process.on("exit", teardown);

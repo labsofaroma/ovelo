@@ -8,9 +8,20 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # Never let `anchor build` create a program keypair: a missing or mismatched one is an error.
-node scripts/check-program-id.mjs
+# CI has no program keypair and never deploys: OVELO_BUILD_NO_KEYPAIR=1 (refused outside CI)
+# compiles for the checked-in program ID and deletes the throwaway keypair anchor writes.
+ANCHOR_FLAGS=(--arch v0)
+CHECK_FLAGS=()
+if [ "${OVELO_BUILD_NO_KEYPAIR:-}" = "1" ]; then
+  [ "${CI:-}" = "true" ] || { echo "OVELO_BUILD_NO_KEYPAIR is for CI only." >&2; exit 1; }
+  ANCHOR_FLAGS+=(--ignore-keys)
+  CHECK_FLAGS+=(--no-keypair)
+fi
+node scripts/check-program-id.mjs ${CHECK_FLAGS[@]+"${CHECK_FLAGS[@]}"}
+# Set only once the check above has proved that no real keypair was there.
+if [ "${#CHECK_FLAGS[@]}" -gt 0 ]; then trap 'rm -f target/deploy/ovelo_guard-keypair.json' EXIT; fi
 for variant in mainnet devnet-mock; do
-  if [ "$variant" = "mainnet" ]; then anchor build --arch v0; else anchor build --arch v0 -- --features devnet-mock; fi
+  if [ "$variant" = "mainnet" ]; then anchor build "${ANCHOR_FLAGS[@]}"; else anchor build "${ANCHOR_FLAGS[@]}" -- --features devnet-mock; fi
   mkdir -p "target/build/$variant"
   cp target/deploy/ovelo_guard.so target/idl/ovelo_guard.json "target/build/$variant/"
 done
@@ -18,5 +29,6 @@ cmp -s target/build/mainnet/ovelo_guard.json target/build/devnet-mock/ovelo_guar
   || { echo "The two builds produced different IDLs; the generated client must serve both." >&2; exit 1; }
 # Leave the devnet-mock binary in target/deploy (what localnet and devnet run).
 cp target/build/devnet-mock/ovelo_guard.so target/deploy/ovelo_guard.so
-node scripts/check-program-id.mjs --require-idl
+if [ "${#CHECK_FLAGS[@]}" -gt 0 ]; then rm -f target/deploy/ovelo_guard-keypair.json; fi
+node scripts/check-program-id.mjs --require-idl ${CHECK_FLAGS[@]+"${CHECK_FLAGS[@]}"}
 node scripts/check-build.mjs

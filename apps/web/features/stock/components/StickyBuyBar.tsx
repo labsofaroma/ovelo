@@ -6,7 +6,8 @@ import { useEffect, useState, type ReactNode } from "react";
 /**
  * Floating "Buy" bar (redesign StickyBuyBar). Shown only after hydration and while the #trade
  * card is off screen; its button scrolls to the card and focuses the amount field. It carries
- * no figure of its own: the detail line is passed in with its source.
+ * no figure of its own: the detail line is passed in with its source. Its landmark is named apart
+ * from the ticket, which is the region called "Buy X".
  */
 export function StickyBuyBar({
   label,
@@ -47,7 +48,10 @@ export function StickyBuyBar({
   };
 
   return (
-    <StickyActionBar label={label} className="max-sm:rounded-panel">
+    <StickyActionBar
+      label={`${label} shortcut`}
+      className="max-sm:rounded-panel"
+    >
       <div className="flex min-w-0 flex-col">
         <span className="truncate font-display text-small font-medium text-ink">
           {label}

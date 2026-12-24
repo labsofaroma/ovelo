@@ -2,9 +2,9 @@
   "comment": "SHA-256 pins of mainnet program binaries for the LiteSVM Jupiter suite (ProgramData ELF, read-only). `pnpm test:fixtures:mainnet` re-downloads and verifies them; an upstream redeploy fails the fetch until the routes are re-recorded and reviewed.",
   "source": "https://api.mainnet-beta.solana.com",
   "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
-  "slot": 469359673,
-  "blockTime": 1794666133,
-  "readAt": "2026-11-14T14:22:16.979Z",
+  "slot": 485311408,
+  "blockTime": 1798096495,
+  "readAt": "2026-12-24T07:14:59.910Z",
   "programs": {
     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA": {
       "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
@@ -23,9 +23,9 @@
     "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4": {
       "programId": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
       "programData": "4Ec7ZxZS6Sbdg5UGSLHbAnM7GQHp2eFd4KYWRexAipQT",
-      "lastDeploySlot": "468023491",
-      "bytes": 2892224,
-      "sha256": "aab7dc4985e5bee9afe431b60fa71e411b9624d2898062ef49e5f19cb336b3d6"
+      "lastDeploySlot": "484256245",
+      "bytes": 2189792,
+      "sha256": "167d078a49f20942f044a6113bd15cafe564a6ec3a677b1dc0762eee7b483e21"
     },
     "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc": {
       "programId": "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc",

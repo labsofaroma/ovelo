@@ -1,7 +1,6 @@
 "use client";
 
 import { use } from "react";
-import { useLive, withPatch } from "../../../live/store";
 import {
   formatBps,
   formatUnitsText,
@@ -13,9 +12,16 @@ import { formatDay } from "../../../shared/freshness";
 import { summarize } from "../../../stock/chart";
 import { sharePlotPoints } from "../../../stock/components/chart-points";
 import { PricePlot } from "../../../stock/components/PricePlot";
-import { basketChange, type LandingResearch } from "../../live";
+import { type LandingResearch } from "../../live";
 import type { MarketPromise } from "./HeroCards";
-import { directionOf, Logo, Percent, Price, useRotation } from "./parts";
+import {
+  directionOf,
+  Logo,
+  Percent,
+  Price,
+  useRotation,
+  useBasketChange,
+} from "./parts";
 import styles from "./live.module.css";
 
 /** The "Stock research" picture: a year of real daily closes and its technicals. */
@@ -119,24 +125,22 @@ const LEGS_SHOWN = 4;
 export function BasketPreview({ market }: { market: MarketPromise }) {
   const data = use(market);
   const { index, hold } = useRotation(data?.baskets.length ?? 0, 9_000);
-  const patches = useLive((state) => state.patches);
   const basket = data?.baskets[index];
+  const change = useBasketChange(basket, data?.rows ?? []);
   if (!data || !basket)
     return (
       <div className={styles.preview}>
         <p className={styles.empty}>Baskets are unavailable right now</p>
       </div>
     );
-  const rows = new Map(
-    data.rows.map((row) => [row.mint, withPatch(row, patches[row.mint])]),
-  );
+  const rows = new Map(data.rows.map((row) => [row.mint, row]));
   const legs = [...basket.members].sort((a, b) => b.weightBps - a.weightBps);
   const top = legs[0]!.weightBps;
   return (
     <div className={styles.preview} {...hold}>
       <div className={styles.previewHead}>
         <strong>{basket.name}</strong>
-        <Percent value={basketChange(basket, rows)} />
+        <Percent value={change} />
       </div>
       <span className={styles.note}>
         {legs.length} tokens · 24h change at the published weights

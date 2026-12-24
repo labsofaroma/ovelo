@@ -77,11 +77,13 @@ test("builder is dynamic: nonce CSP header, nonced scripts, and the island hydra
 test("builder: pick assets, weights reach 100%, preview renders, draft survives a reload, publishing asks for a wallet first", async ({
   page,
 }) => {
-  await useTheme(page, "light");
+  await useTheme(page, "dark");
   await page.goto("/basket/new");
   await page.getByLabel("Basket name").fill("Smoke basket");
-  await page.getByLabel("Ticker").fill("smoke");
-  await expect(page.getByLabel("Ticker")).toHaveValue("SMOKE");
+  await page.getByRole("textbox", { name: /^Ticker/ }).fill("smoke");
+  await expect(page.getByRole("textbox", { name: /^Ticker/ })).toHaveValue(
+    "SMOKE",
+  );
 
   const options = page.locator('button[aria-pressed="false"]:not([disabled])');
   await options.nth(0).click();

@@ -58,8 +58,20 @@ jobs:
         run: |
           set -a; . ./.env.example; set +a
           export OVELO_SITE_URL=https://www.example.com
-          # Phase H: measure the build as a self-host production deployment (server/platform.ts),
-          # so robots allows indexing; production rules need the caps (the beta defaults).
-          export OVELO_PLATFORM=selfhost OVELO_DEPLOY_ENV=production
+          # Measure the build the way the site runs (server/platform.ts): self-host, beta, behind
+          # Cloudflare. Beta and production share robots and the production rules; beta may use the
+          # placeholder terms. Lighthouse plays the edge with a secret made for this run.
+          export OVELO_PLATFORM=selfhost OVELO_DEPLOY_ENV=beta OVELO_ALLOW_PLACEHOLDER_TERMS=true
           export OVELO_MAX_TRADE_USDC_RAW=50000000 OVELO_MAX_DAILY_USDC_RAW=200000000
-          npx --yes @lhci/cli@0.14.0 autorun --config=lighthouserc.json
+          export OVELO_PROXY_MODE=cloudflare OVELO_ORIGIN_SECRET="$(openssl rand -hex 32)"
+          jq --arg secret "$OVELO_ORIGIN_SECRET" \
+            '.ci.collect.settings.extraHeaders = ({"x-ovelo-origin": $secret, "cf-ipcountry": "DE"} | tojson)' \
+            lighthouserc.json > "$RUNNER_TEMP/lighthouserc.json"
+          npx --yes @lhci/cli@0.14.0 autorun --config="$RUNNER_TEMP/lighthouserc.json"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: apps/web/.lighthouseci-reports
+          include-hidden-files: true
+          if-no-files-found: ignore

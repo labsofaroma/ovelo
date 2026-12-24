@@ -6,7 +6,7 @@ import { RowChart } from "./RowChart";
 
 vi.mock("lightweight-charts", () => ({
   createChart: () => ({
-    addSeries: () => ({ setData: vi.fn() }),
+    addSeries: () => ({ applyOptions: vi.fn(), setData: vi.fn() }),
     timeScale: () => ({ fitContent: vi.fn() }),
     remove: vi.fn(),
   }),
@@ -22,11 +22,15 @@ const candles = Array.from({ length: 4 }, (_, i) => ({
 let scroll: (isIntersecting: boolean) => void;
 
 beforeEach(() => {
+  // The row and the chart in it each watch the viewport.
+  const observers: ((entries: { isIntersecting: boolean }[]) => void)[] = [];
+  scroll = (isIntersecting) =>
+    act(() => observers.forEach((notify) => notify([{ isIntersecting }])));
   vi.stubGlobal(
     "IntersectionObserver",
     class {
       constructor(notify: (entries: { isIntersecting: boolean }[]) => void) {
-        scroll = (isIntersecting) => act(() => notify([{ isIntersecting }]));
+        observers.push(notify);
       }
       observe() {}
       disconnect() {}

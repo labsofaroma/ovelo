@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import {
+  clickConnect,
   expectNoAxeViolations,
   expectPageBasics,
   THEMES,
@@ -30,10 +31,7 @@ for (const theme of THEMES)
         page.getByRole("heading", { name: "1. A Solana wallet" }),
       ).toBeVisible();
       await expectNoAxeViolations(page);
-      await page
-        .getByRole("button", { name: "Connect wallet" })
-        .first()
-        .click();
+      await clickConnect(page);
       await expect(
         page.getByText(
           /^This wallet has .* SOL, .* USDC and .* USDT on Solana mainnet\.$/,
@@ -48,7 +46,7 @@ test("time to first basket buy, from /get-started to confirmed", async ({
   await installTestWallet(page);
   const started = Date.now();
   await page.goto("/get-started");
-  await page.getByRole("button", { name: "Connect wallet" }).first().click();
+  await clickConnect(page);
   await expect(page.getByText(/^This wallet has /)).toBeVisible();
   const open = page.getByRole("link", { name: "Open the trade ticket" });
   await expect(open).toBeVisible();
@@ -60,7 +58,7 @@ test("time to first basket buy, from /get-started to confirmed", async ({
     has: page.getByRole("heading", { name: /^Buy / }),
   });
   const connect = page.getByRole("button", { name: "Connect wallet" });
-  if (await connect.isVisible().catch(() => false)) await connect.click();
+  if (await connect.isVisible().catch(() => false)) await clickConnect(page);
   await ticket.getByLabel(/Amount/).fill("2");
   await ticket.getByRole("button", { name: "Get quote" }).click();
   await ticket.getByRole("button", { name: "Sign and buy on mainnet" }).click();

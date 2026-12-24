@@ -1,6 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { e2eWallet, USDC } from "../fork/accounts";
-import { expectNoAxeViolations, THEMES, useTheme } from "../helpers";
+import {
+  clickConnect,
+  expectNoAxeViolations,
+  THEMES,
+  useTheme,
+} from "../helpers";
 import { installTestWallet, signAll } from "./wallet";
 import { clientIp } from "../local-start";
 
@@ -20,7 +25,7 @@ async function buy(page: Page, path: string, amount: string) {
   await expect(
     ticket.getByText("Mainnet · spot purchase").first(),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Connect wallet" }).click();
+  await clickConnect(page);
   await expect(
     page.getByRole("button", { name: /Wallet connected$/ }),
   ).toBeVisible();
@@ -68,7 +73,7 @@ test("portfolio lists the fork holdings, the confirmed orders and P&L from their
 }) => {
   await installTestWallet(page);
   await page.goto("/portfolio");
-  await page.getByRole("button", { name: "Connect wallet" }).first().click();
+  await clickConnect(page);
   await expect(page.getByRole("heading", { name: "Holdings" })).toBeVisible();
   // M11: P&L from Ovelo receipts and the confirmed transactions' exact fills, average cost.
   await expect(
@@ -177,7 +182,7 @@ for (const theme of THEMES) {
     const ticket = page.locator("section", {
       has: page.getByRole("heading", { name: /^Buy / }),
     });
-    await page.getByRole("button", { name: "Connect wallet" }).click();
+    await clickConnect(page);
     // The recorded stock order (e2e/fork/run.ts records a route for 1 USDC).
     await ticket.getByLabel(/Amount/).fill("1");
     await ticket.getByRole("button", { name: "Get quote" }).click();

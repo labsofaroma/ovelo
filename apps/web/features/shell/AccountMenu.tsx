@@ -28,7 +28,8 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={shell.account.open}
+        // The wide button is named by its own visible text (WCAG 2.5.3, label in name).
+        aria-label={compact ? shell.account.open : undefined}
         className={cn(
           "flex min-h-12 cursor-pointer items-center gap-3 rounded-full border border-line bg-raised-2 text-left focus-ring hover:border-border-strong",
           compact ? "size-11 justify-center p-0" : "w-full px-2 pr-3",

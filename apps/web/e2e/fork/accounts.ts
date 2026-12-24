@@ -37,19 +37,30 @@ export type RpcAccount = {
   data: [string, string];
 } | null;
 
+/** Read-only calls, so a dropped connection, a rate limit or a 5xx is simply asked again. */
 export async function rpc<T>(
   url: string,
   method: string,
   params: unknown[] = [],
 ): Promise<T> {
+  let last = "";
   for (let attempt = 0; attempt < 5; attempt++) {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-    });
-    if (response.status === 429) {
-      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+    if (attempt > 0)
+      await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      });
+    } catch (error) {
+      // The public RPC drops idle sockets ("other side closed").
+      last = (error as Error).message;
+      continue;
+    }
+    if (response.status === 429 || response.status >= 500) {
+      last = `HTTP ${response.status}`;
       continue;
     }
     const body = (await response.json()) as {
@@ -60,7 +71,7 @@ export async function rpc<T>(
       throw new Error(`${method}: ${body.error.message ?? "rpc error"}`);
     return body.result as T;
   }
-  throw new Error(`${method}: rate limited`);
+  throw new Error(`${method}: no answer after 5 attempts (${last})`);
 }
 
 export async function multipleAccounts(

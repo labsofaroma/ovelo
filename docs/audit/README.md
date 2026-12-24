@@ -90,6 +90,6 @@ cargo llvm-cov -p ovelo_guard --summary-only # host coverage (cargo-llvm-cov)
 | LiteSVM | 85 cases: 62 (M6/M7, devnet-mock), 6 mainnet happy paths, 12 mainnet refusals, 4 Subscriptions semantics, 1 devnet routed refusal | `tests/litesvm/**` |
 | Mainnet fork | create → 3 periods (3 execute transactions each) → close + revoke | `scripts/e2e-fork.ts` |
 
-The mainnet LiteSVM cases use the **real** Jupiter v6, Orca Whirlpool, Token and Token-2022 binaries from mainnet, plus real Whirlpool pools and xStocks mints. These were recorded read-only at mainnet slot 469,359,673 (`scripts/record-jupiter-mainnet.ts`). Adversarial routes are tampered with *after* the client builder, so each refusal is the program's own.
+The mainnet LiteSVM cases use the **real** Jupiter v6, Orca Whirlpool, Token and Token-2022 binaries from mainnet, plus real Whirlpool pools and xStocks mints. These were recorded read-only at mainnet slot 485,311,408 (`scripts/record-jupiter-mainnet.ts`). Adversarial routes are tampered with *after* the client builder, so each refusal is the program's own.
 
 A recording is valid until an upstream program redeploys. `pnpm test:fixtures:mainnet` then fails on the SHA-256 until the routes are re-recorded (`pnpm fixtures:jupiter`) and reviewed.

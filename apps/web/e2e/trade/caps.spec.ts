@@ -1,3 +1,4 @@
+import { clickConnect } from "../helpers";
 import { expect, test, type Page } from "@playwright/test";
 import { e2eWallet } from "../fork/accounts";
 import { installTestWallet } from "./wallet";
@@ -44,7 +45,7 @@ test("the review shows the beta limits from the server", async ({ page }) => {
   await installTestWallet(page);
   await page.goto(`/stock/${STOCK}`);
   const ticket = ticketOf(page);
-  await page.getByRole("button", { name: "Connect wallet" }).click();
+  await clickConnect(page);
   await expect(
     page.getByRole("button", { name: /Wallet connected$/ }),
   ).toBeVisible();

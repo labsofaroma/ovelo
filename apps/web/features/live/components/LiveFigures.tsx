@@ -8,7 +8,7 @@ import {
   formatPercent,
   formatUsd,
 } from "../../shared/fixed";
-import { useLiveRow } from "../store";
+import { useLiveField } from "../store";
 import { Tick } from "./Tick";
 
 /** The token price, or `empty` when none was observed. */
@@ -19,12 +19,12 @@ export function LivePrice({
   row: MarketRow;
   empty: React.ReactNode;
 }) {
-  const { price } = useLiveRow(row);
+  const price = useLiveField(row, "price");
   return price ? <Tick text={formatUsd(price)} value={price} /> : empty;
 }
 
 export function LiveChange({ row }: { row: MarketRow }) {
-  const { change24h } = useLiveRow(row);
+  const change24h = useLiveField(row, "change24h");
   return (
     <Tick text={change24h ? formatPercent(change24h) : ""}>
       <Change percent={changeProp(change24h)} percentDigits={2} />
@@ -40,7 +40,7 @@ export function LiveCompact({
   row: MarketRow;
   field: "volume24h" | "marketCap" | "liquidity";
 }) {
-  const value = useLiveRow(row)[field];
+  const value = useLiveField(row, field);
   return value ? (
     <Tick text={formatCompactUsd(value)} value={value} />
   ) : (

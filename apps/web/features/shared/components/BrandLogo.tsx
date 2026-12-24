@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { cn } from "@ovelo/ui";
 import { BRANDS, brandsIn, type BrandId } from "../brands";
 
@@ -16,12 +15,15 @@ export function BrandLogo({
   className?: string;
 }) {
   return (
-    <Image
+    // Tiny local files, served as they are: next/image would only add its script.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
       src={BRANDS[brand].src}
       alt=""
       width={size}
       height={size}
-      unoptimized
+      loading="lazy"
+      decoding="async"
       data-brand={brand}
       className={cn("inline-block shrink-0 rounded-[22%]", className)}
     />

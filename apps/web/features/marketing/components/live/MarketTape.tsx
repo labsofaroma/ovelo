@@ -45,8 +45,8 @@ function TapeItems({
           >
             <Logo row={row} className="size-6! rounded-full!" />
             <strong>{row.symbol}</strong>
-            <Price row={row} />
-            <Change row={row} />
+            <Price row={row} still />
+            <Change row={row} still />
           </Link>
         </li>
       ))}

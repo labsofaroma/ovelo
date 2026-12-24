@@ -1,19 +1,19 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
-export type Theme = "light" | "dark";
-export const THEMES: readonly Theme[] = ["light", "dark"];
+/** Ovelo is dark only (packages/ui/src/theme/init.ts). */
+export type Theme = "dark";
+export const THEMES: readonly Theme[] = ["dark"];
 
-/** Set the saved theme before any script runs, exactly as a returning visitor would have it. */
+/** The app's theme, with reduced motion so moving content is still while it is audited. */
 export async function useTheme(page: Page, theme: Theme): Promise<void> {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-  await page.addInitScript((value) => {
-    try {
-      window.localStorage.setItem("ovelo-theme", value);
-    } catch {
-      // ignore
-    }
-  }, theme);
+}
+
+/** The page's own title is in, and the streamed loading title is gone. */
+export async function expectLoaded(page: Page): Promise<void> {
+  await expect(page.locator("h1", { hasText: /^Loading/ })).toHaveCount(0);
+  await expect(page.locator("h1")).toHaveCount(1);
 }
 
 /** WCAG 2.0/2.1/2.2 A + AA and best practice, on the whole page. No rule is disabled. */
@@ -41,7 +41,23 @@ export async function expectPageBasics(
   page: Page,
   theme: Theme,
 ): Promise<void> {
-  await expect(page.locator("h1")).toHaveCount(1);
+  await expectLoaded(page);
   await expect(page.locator("main")).toHaveCount(1);
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+}
+
+/**
+ * Clicks Connect wallet until the click counts: the button is in the server's HTML, and a click
+ * before React attaches to it does nothing. Ends when the wallet control shows its answer.
+ */
+export async function clickConnect(page: Page): Promise<void> {
+  const connect = page.getByRole("button", { name: "Connect wallet" }).first();
+  const answered = page
+    .getByRole("button", { name: /Wallet connected$|^Wrong network/ })
+    .first();
+  await connect.waitFor();
+  await expect(async () => {
+    if (await connect.isVisible()) await connect.click({ timeout: 2_000 });
+    await expect(answered).toBeVisible({ timeout: 2_000 });
+  }).toPass();
 }

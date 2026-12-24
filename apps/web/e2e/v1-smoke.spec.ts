@@ -62,6 +62,17 @@ for (const theme of THEMES) {
   }
 }
 
+test("a visitor whose browser saved the old light theme still gets dark", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.addInitScript(() =>
+    window.localStorage.setItem("ovelo-theme", "light"),
+  );
+  await page.goto("/privacy");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
 test("every price on markets carries a source and a time", async ({ page }) => {
   await page.goto("/markets?priced=1");
   await expect(
@@ -118,6 +129,7 @@ test("watchlist: star on markets, row appears on the watchlist page", async ({
 });
 
 test("unknown stock is a 404 with a helpful page", async ({ page }) => {
+  await useTheme(page, "dark");
   const response = await page.goto("/stock/NOTAREALSYMBOLx");
   expect(response?.status()).toBe(404);
   await expect(
@@ -127,6 +139,7 @@ test("unknown stock is a 404 with a helpful page", async ({ page }) => {
 });
 
 test("unknown basket is a 404 with a helpful page", async ({ page }) => {
+  await useTheme(page, "dark");
   const response = await page.goto("/basket/not-a-basket");
   expect(response?.status()).toBe(404);
   await expect(

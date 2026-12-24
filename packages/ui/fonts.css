@@ -17,3 +17,24 @@
   font-display: swap;
   src: url("/fonts/inter-latin.woff2") format("woff2");
 }
+/*
+ * Arial scaled to each font's own widths and line metrics (the numbers next/font uses), so text
+ * wraps the same before and after the font arrives and nothing below it moves. Liberation Sans is
+ * Arial's metric twin on Linux.
+ */
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 103.19%;
+  ascent-override: 103.31%;
+  descent-override: 29.07%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}

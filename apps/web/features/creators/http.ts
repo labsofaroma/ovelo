@@ -1,6 +1,9 @@
 import "server-only";
 import type { Redis } from "@upstash/redis";
-import { getMarkets } from "@/features/markets/server";
+import { after } from "next/server";
+import { getMarkets, lastMarketsView } from "@/features/markets/server";
+import { STALE_AFTER_MS } from "@/features/shared/freshness";
+import type { MarketRow } from "@/features/markets/schema";
 import type { ChallengeStore } from "@/server/auth/creator";
 import { getDb } from "@/server/db/client";
 import { tryGetEnv } from "@/server/env";
@@ -36,7 +39,29 @@ export function redisChallengeStore(redis: Redis): ChallengeStore {
   };
 }
 
+const registryOf = (rows: readonly MarketRow[]): AssetRegistry =>
+  new Map(
+    rows
+      .filter((row) => row.verified && !row.tradingHalted)
+      .map((row) => [row.mint, { symbol: row.symbol }]),
+  );
+
+/**
+ * A snapshot refresh can take most of a minute, and Next holds the response open until it ends:
+ * the basket was saved while its creator still read "Publishing". A snapshot the app would not
+ * label stale answers now and the refresh follows; a purchase checks every asset again.
+ */
 async function marketRegistry(): Promise<AssetRegistry> {
+  const last = lastMarketsView();
+  if (
+    last &&
+    Date.now() - Date.parse(last.view.asOf) <= STALE_AFTER_MS.snapshot
+  ) {
+    after(() => {
+      void getMarkets();
+    });
+    return registryOf(last.view.rows);
+  }
   const markets = await getMarkets();
   if (markets.state === "unavailable")
     throw new AppError("UPSTREAM_UNAVAILABLE", {
@@ -44,11 +69,7 @@ async function marketRegistry(): Promise<AssetRegistry> {
         "The asset list is unavailable right now, so the basket cannot be checked. Try again shortly.",
       detail: "registry: markets unavailable",
     });
-  return new Map(
-    markets.data.rows
-      .filter((row) => row.verified && !row.tradingHalted)
-      .map((row) => [row.mint, { symbol: row.symbol }]),
-  );
+  return registryOf(markets.data.rows);
 }
 
 /**

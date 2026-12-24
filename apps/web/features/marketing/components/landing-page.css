@@ -663,8 +663,8 @@
 }
 
 .lp {
-  --lp-font-display: Manrope;
-  --lp-font-body: Inter;
+  --lp-font-display: Manrope, "Manrope Fallback";
+  --lp-font-body: Inter, "Inter Fallback";
 }
 
 .lp a {

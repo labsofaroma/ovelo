@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { expectNoAxeViolations, THEMES, useTheme } from "../helpers";
+import {
+  clickConnect,
+  expectNoAxeViolations,
+  THEMES,
+  useTheme,
+} from "../helpers";
 import { installTestWallet } from "./wallet";
 
 /**
@@ -14,18 +19,16 @@ for (const theme of THEMES)
     await useTheme(page, theme);
     await installTestWallet(page);
     await page.goto("/creators/dashboard");
-    await page.getByRole("button", { name: "Connect wallet" }).first().click();
+    await clickConnect(page);
     await page
       .getByRole("button", { name: "Sign to open your dashboard" })
       .click();
     await expect(page.getByText(/^Source: /)).toBeVisible();
-    const cards = page.locator("section", {
-      has: page.getByRole("heading", { level: 2 }),
+    // creator.spec.ts published two baskets; only this one was bought.
+    const bought = page.getByRole("region", {
+      name: "E2E creator basket E2EC",
+      exact: true,
     });
-    await expect(cards.first()).toBeVisible();
-    const bought = cards
-      .filter({ has: page.getByRole("row", { name: /All time/ }) })
-      .first();
     const allTime = bought.getByRole("row", { name: /All time/ });
     await expect(allTime.getByRole("cell").nth(0)).toHaveText("2");
     await expect(allTime.getByRole("cell").nth(3)).toHaveText("1 of 2");

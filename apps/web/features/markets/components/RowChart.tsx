@@ -3,7 +3,7 @@
 import { Skeleton } from "@ovelo/ui";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useLiveRow } from "../../live/store";
+import { useLiveField } from "../../live/store";
 import { routes } from "../../shared/routes";
 import {
   endCandlesAtPrice,
@@ -38,7 +38,8 @@ function nearView(node: HTMLElement): boolean {
  * while its row is on screen. It takes no pointer or focus: the thumbnail links to the stock page.
  */
 export function RowChart({ row }: { row: MarketRow }) {
-  const live = useLiveRow(row);
+  const price = useLiveField(row, "price");
+  const priceObservedAt = useLiveField(row, "priceObservedAt");
   const box = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [candles, setCandles] = useState<TokenCandle[] | null>(null);
@@ -108,9 +109,7 @@ export function RowChart({ row }: { row: MarketRow }) {
   }, [row.mint, visible]);
 
   const points = candles
-    ? tokenPlotPoints(
-        endCandlesAtPrice(candles, live.price, live.priceObservedAt),
-      )
+    ? tokenPlotPoints(endCandlesAtPrice(candles, price, priceObservedAt))
     : [];
   const ready = points.length >= MIN_CHART_CLOSES;
 

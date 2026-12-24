@@ -23,10 +23,10 @@ if [ "${1:-}" = "--docker" ]; then
     echo "Image $IMAGE is not present. Pull it (owner step), record its digest in $RECORD, re-run." >&2
     exit 1
   }
-  solana-verify build --library-name ovelo_guard --arch v0 --base-image "$IMAGE" .
-  mkdir -p target/build/verifiable
-  cp target/deploy/ovelo_guard.so target/build/verifiable/ovelo_guard.so
-  HASH=$(solana-verify get-executable-hash target/build/verifiable/ovelo_guard.so | tail -1)
+  # An absolute path: solana-verify 0.5.2 deletes "." from the manifest path ("Cargotoml").
+  solana-verify build --library-name ovelo_guard --arch v0 --base-image "$IMAGE" "$PWD"
+  # On Linux the container writes target/ as root, so the binary is read where it was built.
+  HASH=$(solana-verify get-executable-hash target/deploy/ovelo_guard.so | tail -1)
   echo "docker executable hash: $HASH (image $IMAGE)"
   EXPECTED=$(field "r.docker && r.docker.executableHash")
   if [ -n "$EXPECTED" ] && [ "$EXPECTED" != "$HASH" ]; then

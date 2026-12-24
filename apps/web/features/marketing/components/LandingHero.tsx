@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { LandingHeader } from "./LandingHeader";
 import {
@@ -9,6 +8,7 @@ import {
 } from "./live/HeroCards";
 import styles from "./live/live.module.css";
 import { ProductHuntBadge } from "./ProductHuntBadge";
+import { LandingLink as Link } from "./client";
 
 /** The hero: glow, stars, headline, and live cards of the most traded tokens and a basket. */
 export function LandingHero({

@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { use } from "react";
+import { memo, use } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { LiveStatus } from "../../../live/components/LiveStatus";
-import { useLive, useLiveRow, withPatch } from "../../../live/store";
+import { useLive, useLiveField, withPatch } from "../../../live/store";
 import type { MarketRow, Pulse } from "../../../markets/schema";
 import { usSession } from "../../../markets/session";
 import {
@@ -117,27 +118,31 @@ function BoardRows({
   rows: readonly MarketRow[];
   charts: LandingCharts;
 }) {
-  const patches = useLive((state) => state.patches);
   const listings = useLive((state) => state.listings);
   // The stream's own movers too: a partial snapshot may have had no price for them.
   const all = new Map(
     [...Object.values(listings), ...rows].map((row) => [row.mint, row]),
   );
-  return mostTraded(
-    [...all.values()].map((row) => withPatch(row, patches[row.mint])),
-  ).map((row) => (
-    <BoardRow key={row.mint} row={row} candles={charts[row.mint]} />
+  const order = useLive(
+    useShallow((state) =>
+      mostTraded(
+        [...all.values()].map((row) => withPatch(row, state.patches[row.mint])),
+      ).map((row) => row.mint),
+    ),
+  );
+  return order.map((mint) => (
+    <BoardRow key={mint} row={all.get(mint)!} candles={charts[mint]} />
   ));
 }
 
-function BoardRow({
+const BoardRow = memo(function BoardRow({
   row,
   candles,
 }: {
   row: MarketRow;
   candles: LandingCharts[string] | undefined;
 }) {
-  const { volume24h } = useLiveRow(row);
+  const volume24h = useLiveField(row, "volume24h");
   return (
     <li className={styles.boardRow}>
       <Link href={routes.stock(row.symbol)}>
@@ -161,7 +166,7 @@ function BoardRow({
       </span>
     </li>
   );
-}
+});
 
 const DAY_MINUTES = 24 * 60;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -264,10 +269,13 @@ const GAPS_SHOWN = 5;
 const GAP_SCALE = 1;
 
 function GapPanel({ rows }: { rows: readonly MarketRow[] }) {
-  const patches = useLive((state) => state.patches);
-  const listed = rows
-    .filter((row) => shareGap(withPatch(row, patches[row.mint])))
-    .slice(0, GAPS_SHOWN);
+  const listed = useLive(
+    useShallow((state) =>
+      rows
+        .filter((row) => shareGap(withPatch(row, state.patches[row.mint])))
+        .slice(0, GAPS_SHOWN),
+    ),
+  );
   return (
     <div className={`${styles.panel} ${styles.half}`}>
       <div className={styles.panelHead}>
@@ -291,9 +299,9 @@ function GapPanel({ rows }: { rows: readonly MarketRow[] }) {
 }
 
 function GapRow({ row }: { row: MarketRow }) {
-  const live = useLiveRow(row);
-  const gap = shareGap(live);
-  const share = live.reference;
+  const price = useLiveField(row, "price");
+  const share = useLiveField(row, "reference");
+  const gap = shareGap({ price, reference: share });
   if (!gap || !share) return null;
   const percent = Number(gap.raw) / 10 ** gap.decimals;
   const at = Math.min(Math.max(percent / GAP_SCALE, -1), 1) * 50 + 50;

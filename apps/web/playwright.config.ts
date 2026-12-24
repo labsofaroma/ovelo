@@ -13,7 +13,11 @@ import { defineConfig, devices } from "@playwright/test";
 import { LOCAL_START } from "./e2e/local-start";
 import { OUTAGE_PORT, PORT } from "./e2e/ports";
 // Phase H: a local `next start` declares itself (server/platform.ts) unless the caller says more.
-const appEnv = { ...LOCAL_START, ...process.env } as Record<string, string>;
+// Blank values do not count: a sourced .env.example exports OVELO_PLATFORM= as an empty string.
+const given = Object.fromEntries(
+  Object.entries(process.env).filter(([, value]) => value),
+);
+const appEnv = { ...LOCAL_START, ...given } as Record<string, string>;
 
 export default defineConfig({
   testDir: "./e2e",
