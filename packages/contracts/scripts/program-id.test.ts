@@ -111,7 +111,12 @@ exit 0`,
   return { root, log, programId: id };
 }
 
-function run(f: Fixture, script: string, expected = f.programId) {
+function run(
+  f: Fixture,
+  script: string,
+  expected = f.programId,
+  extraEnv: Record<string, string> = {},
+) {
   // deploy-devnet.sh pins the real program ID; point it at the fixture's ID.
   const file = path.join(f.root, "scripts", script);
   fs.writeFileSync(
@@ -125,6 +130,8 @@ function run(f: Fixture, script: string, expected = f.programId) {
       ...process.env,
       PATH: `${path.join(f.root, "bin")}:${process.env.PATH}`,
       OVELO_DEPLOYER: path.join(f.root, "deployer.json"),
+      OVELO_BUILD_NO_KEYPAIR: "",
+      ...extraEnv,
     },
   });
   const calls = fs.existsSync(f.log) ? fs.readFileSync(f.log, "utf8") : "";
@@ -235,6 +242,44 @@ test("build.sh refuses a stray keypair and builds with the right one", async () 
   expect(ok.status).toBe(0);
   expect(ok.calls.match(/anchor build/g)).toHaveLength(2);
   expect(ok.stdout).toContain(`OK: program ID ${good.programId}`);
+});
+
+test("CI builds without a keypair and leaves none behind", async () => {
+  const f = await fixture({ keypair: "missing" });
+  const r = run(f, "build.sh", undefined, {
+    CI: "true",
+    OVELO_BUILD_NO_KEYPAIR: "1",
+  });
+  expect(r.stderr).toBe("");
+  expect(r.status).toBe(0);
+  expect(r.calls.match(/anchor build .*--ignore-keys/g)).toHaveLength(2);
+  expect(
+    fs.existsSync(path.join(f.root, "target/deploy/ovelo_guard-keypair.json")),
+  ).toBe(false);
+});
+
+test("the keypair-free build is refused outside CI, with a keypair, and for a wrong ID", async () => {
+  const ci = { CI: "true", OVELO_BUILD_NO_KEYPAIR: "1" };
+  const local = await fixture({ keypair: "missing" });
+  const outside = run(local, "build.sh", undefined, { ...ci, CI: "" });
+  expect(outside.status).not.toBe(0);
+  expect(outside.calls).not.toMatch(/anchor/);
+
+  const real = await fixture();
+  const kept = run(real, "build.sh", undefined, ci);
+  expect(kept.status).not.toBe(0);
+  expect(kept.calls).not.toMatch(/anchor/);
+  expect(
+    fs.existsSync(
+      path.join(real.root, "target/deploy/ovelo_guard-keypair.json"),
+    ),
+  ).toBe(true);
+
+  const wrong = await fixture({ keypair: "missing", declareId: EXPECTED });
+  const mismatch = run(wrong, "build.sh", undefined, ci);
+  expect(mismatch.status).not.toBe(0);
+  expect(mismatch.stderr).toMatch(/program IDs disagree/);
+  expect(mismatch.calls).not.toMatch(/anchor/);
 });
 
 test("the check never prints secret key bytes", async () => {

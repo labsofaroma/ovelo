@@ -4,7 +4,8 @@
 //   every `ovelo_guard = "…"` in Anchor.toml, the built IDLs, and `--expect` if given.
 // A missing keypair is an error: `anchor build` would silently create a NEW one (new program ID).
 // Only the public key is derived and printed; the secret bytes never leave this process.
-//   node scripts/check-program-id.mjs [--root DIR] [--require-idl] [--expect PUBKEY]
+// `--no-keypair` (build.sh in CI only) checks the other sources and refuses if a keypair exists.
+//   node scripts/check-program-id.mjs [--root DIR] [--require-idl] [--expect PUBKEY] [--no-keypair]
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +21,7 @@ const root = path.resolve(
 );
 const requireIdl = argv.includes("--require-idl");
 const expect = valueOf("--expect");
+const noKeypair = argv.includes("--no-keypair");
 
 const KEYPAIR = "target/deploy/ovelo_guard-keypair.json";
 const LIB = "programs/ovelo_guard/src/lib.rs";
@@ -82,13 +84,17 @@ function keypairPubkey(file) {
 }
 
 const keypairFile = path.join(root, KEYPAIR);
-if (!fs.existsSync(keypairFile))
+if (noKeypair && fs.existsSync(keypairFile))
+  fail(`${KEYPAIR} exists; build with it, without OVELO_BUILD_NO_KEYPAIR.`);
+if (!noKeypair && !fs.existsSync(keypairFile))
   fail(
     `${KEYPAIR} is missing. Refusing to continue: \`anchor build\` would generate a NEW program keypair ` +
       `(a different program ID). Restore the real one from your backup (docs/M6-DEVNET-DEPLOY.md §1) and retry.`,
   );
 
-const sources = [["program keypair", keypairPubkey(keypairFile)]];
+const sources = noKeypair
+  ? []
+  : [["program keypair", keypairPubkey(keypairFile)]];
 
 const lib = fs.readFileSync(path.join(root, LIB), "utf8");
 const declared = [

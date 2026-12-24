@@ -1,6 +1,7 @@
 "use client";
 
 import { Skeleton } from "@ovelo/ui";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLiveRow } from "../../live/store";
@@ -10,13 +11,21 @@ import {
   moveOf,
   tokenPlotPoints,
 } from "../../stock/components/chart-points";
-import { PricePlot } from "../../stock/components/PricePlot";
 import {
   MIN_CHART_CLOSES,
   tokenCandleSchema,
   type TokenCandle,
 } from "../chart-ranges";
 import type { MarketRow } from "../schema";
+
+/** The chart library loads with the first chart drawn, not with the page (first-load JS budget). */
+const PricePlot = dynamic(
+  () =>
+    import("../../stock/components/PricePlot").then((m) => ({
+      default: m.PricePlot,
+    })),
+  { ssr: false },
+);
 
 /** A row must stay in view this long before its chart loads, so scrolling past costs nothing. */
 const DWELL_MS = 250;

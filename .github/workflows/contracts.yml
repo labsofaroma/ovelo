@@ -75,6 +75,8 @@ jobs:
         run: pnpm --filter @ovelo/contracts test:clippy
 
       - name: anchor build, both variants, SBPF v0, no minting code in the default build
+        env:
+          OVELO_BUILD_NO_KEYPAIR: "1" # the program keypair is never on GitHub
         run: pnpm --filter @ovelo/contracts build
 
       - name: IDL and generated client match the Rust program (AGENTS.md rule 6)
@@ -160,6 +162,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: anchor build, both variants, SBPF v0
+        env:
+          OVELO_BUILD_NO_KEYPAIR: "1" # the program keypair is never on GitHub
         run: pnpm --filter @ovelo/contracts build
 
       - name: e2e:fork (3 one-hour periods, then close + revoke)
