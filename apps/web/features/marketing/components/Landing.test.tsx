@@ -9,6 +9,7 @@ import type { LandingCharts, LandingMarket } from "../live";
 import { landingCharts, landingMarket } from "../test-fixtures";
 import { recordTrail, useTrail } from "../trail";
 import { Landing } from "./Landing";
+import { PRODUCT_HUNT_REVIEW_URL } from "./ProductHuntBadge";
 
 // The header search opens results through the app router, which a unit test does not mount.
 vi.mock("next/navigation", () => ({
@@ -66,15 +67,31 @@ describe("Landing links and button texts", () => {
     expect(texts).toContain("Launch app");
     expect(texts).not.toContain("Open markets");
     for (const link of links) {
-      expect(link.textContent?.trim()).not.toBe("");
+      const name =
+        link.textContent?.trim() ||
+        link.querySelector("img")?.getAttribute("alt");
+      expect(name).toBeTruthy();
       const href = link.getAttribute("href") ?? "";
       expect(
         internal.has(href) ||
           href === "https://www.tradingview.com/" ||
+          href === PRODUCT_HUNT_REVIEW_URL ||
           /^\/(stock|basket)\/[\w-]+$/.test(href),
         href,
       ).toBe(true);
     }
+  });
+});
+
+describe("Landing Product Hunt badge", () => {
+  it("opens the review page in a new tab", async () => {
+    await renderLanding();
+    const badge = screen.getByRole("link", {
+      name: /Leave a review on Product Hunt/,
+    });
+    expect(badge.getAttribute("href")).toBe(PRODUCT_HUNT_REVIEW_URL);
+    expect(badge.getAttribute("target")).toBe("_blank");
+    expect(badge.getAttribute("rel")).toContain("noopener");
   });
 });
 
