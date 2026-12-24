@@ -8,6 +8,7 @@ import {
   type MarketPromise,
 } from "./live/HeroCards";
 import styles from "./live/live.module.css";
+import { ProductHuntBadge } from "./ProductHuntBadge";
 
 /** The hero: glow, stars, headline, and live cards of the most traded tokens and a basket. */
 export function LandingHero({
@@ -67,6 +68,7 @@ export function LandingHero({
           </svg>
         </Link>
       </div>
+      <ProductHuntBadge />
       {/* Invest hidden: recurring is off the frontend until mainnet recurring ships (see _invest).
           A side card used to read: Recurring plan · Devnet test-token demo · Weekly. */}
       <Suspense

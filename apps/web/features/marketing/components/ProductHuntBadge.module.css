@@ -1,0 +1,33 @@
+/* Bottom right of the first screen, inside the hero so it scrolls away with it. */
+.badge {
+  position: absolute;
+  right: 31px;
+  top: 680px;
+  z-index: 10;
+  display: block;
+  border-radius: 10px;
+  transition: translate 160ms ease;
+}
+.badge img {
+  display: block;
+}
+.badge:hover {
+  translate: 0 -2px;
+}
+.badge:focus-visible {
+  outline: 2px solid #ff6154;
+  outline-offset: 3px;
+}
+/* Phones have no free corner: its own row under the hero cards (they end at 1342px). */
+@media (max-width: 720px) {
+  .badge {
+    top: 1366px;
+    right: auto;
+    left: calc(50% - 125px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge {
+    transition: none;
+  }
+}
