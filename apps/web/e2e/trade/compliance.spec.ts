@@ -1,6 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { e2eWallet } from "../fork/accounts";
-import { expectNoAxeViolations, THEMES, useTheme } from "../helpers";
+import {
+  clickConnect,
+  expectNoAxeViolations,
+  THEMES,
+  useTheme,
+} from "../helpers";
 import { installTestWallet } from "./wallet";
 import { clientIp, edgeHeaders } from "../local-start";
 
@@ -39,7 +44,7 @@ async function openConnected(page: Page) {
   await installTestWallet(page);
   await page.goto(`/stock/${STOCK}`);
   const ticket = ticketOf(page);
-  await page.getByRole("button", { name: "Connect wallet" }).click();
+  await clickConnect(page);
   await expect(
     page.getByRole("button", { name: /Wallet connected$/ }),
   ).toBeVisible();

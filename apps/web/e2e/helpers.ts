@@ -45,3 +45,19 @@ export async function expectPageBasics(
   await expect(page.locator("main")).toHaveCount(1);
   await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 }
+
+/**
+ * Clicks Connect wallet until the click counts: the button is in the server's HTML, and a click
+ * before React attaches to it does nothing. Ends when the wallet control shows its answer.
+ */
+export async function clickConnect(page: Page): Promise<void> {
+  const connect = page.getByRole("button", { name: "Connect wallet" }).first();
+  const answered = page
+    .getByRole("button", { name: /Wallet connected$|^Wrong network/ })
+    .first();
+  await connect.waitFor();
+  await expect(async () => {
+    if (await connect.isVisible()) await connect.click({ timeout: 2_000 });
+    await expect(answered).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+}

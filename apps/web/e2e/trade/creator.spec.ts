@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { e2eWallet, USDC } from "../fork/accounts";
 // Aliased: the name `useTheme` reads as a React hook to eslint; it is a Playwright helper.
 import {
+  clickConnect,
   expectNoAxeViolations,
   THEMES,
   type Theme,
@@ -69,7 +70,7 @@ test("admin CLI invite → connect → redeem → build → sign → publish", a
   });
 
   const publish = page.getByRole("region", { name: "Publish" });
-  await page.getByRole("button", { name: "Connect wallet" }).click();
+  await clickConnect(page);
   await expect(publish.getByText("Redeem your creator invite")).toBeVisible();
   await publish.getByLabel("Invite code").fill(inviteCode);
   await publish.getByLabel("Display name").fill("E2E Creator");
@@ -110,7 +111,7 @@ test("a second basket is published in dark mode (one signature: already a creato
     fullPage: true,
   });
   const publish = page.getByRole("region", { name: "Publish" });
-  await page.getByRole("button", { name: "Connect wallet" }).click();
+  await clickConnect(page);
   await publish.getByRole("button", { name: "Sign and publish" }).click();
   await expect(
     publish.getByText(/Confirm the basket in your wallet/),
@@ -160,7 +161,7 @@ test("buy through the trade ticket on the creator basket page, confirmed on the 
   const ticket = page.locator("section", {
     has: page.getByRole("heading", { name: /^Buy / }),
   });
-  await page.getByRole("button", { name: "Connect wallet" }).click();
+  await clickConnect(page);
   await ticket.getByLabel(/Amount/).fill("2");
   await ticket.getByRole("button", { name: "Get quote" }).click();
   const review = ticket.getByRole("region", {
@@ -354,7 +355,7 @@ test("archive with confirmation; an archived basket cannot be bought", async ({
 }) => {
   await installTestWallet(page);
   await open(page, `/basket/${basketId}`);
-  await page.getByRole("button", { name: "Connect wallet" }).first().click();
+  await clickConnect(page);
   await page.getByRole("button", { name: "Archive basket" }).click();
   const dialog = page.getByRole("dialog", { name: `Archive ${NAME}?` });
   await expect(dialog).toBeVisible();

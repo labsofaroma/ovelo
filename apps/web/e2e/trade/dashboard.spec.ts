@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { expectNoAxeViolations, THEMES, useTheme } from "../helpers";
+import {
+  clickConnect,
+  expectNoAxeViolations,
+  THEMES,
+  useTheme,
+} from "../helpers";
 import { installTestWallet } from "./wallet";
 
 /**
@@ -14,7 +19,7 @@ for (const theme of THEMES)
     await useTheme(page, theme);
     await installTestWallet(page);
     await page.goto("/creators/dashboard");
-    await page.getByRole("button", { name: "Connect wallet" }).first().click();
+    await clickConnect(page);
     await page
       .getByRole("button", { name: "Sign to open your dashboard" })
       .click();

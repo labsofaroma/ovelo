@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { useTheme } from "./helpers";
+import { expectLoaded, useTheme } from "./helpers";
 
 /** The navbar search and the guided tour, on a desktop and a phone screen. */
 const SCREENS = [
@@ -72,7 +72,7 @@ for (const { name, viewport } of SCREENS) {
         });
         await options.first().click();
         await page.waitForURL(/\/stock\//);
-        await expect(page.locator("h1")).toBeVisible();
+        await expectLoaded(page);
       });
 
     test("the landing's Guide link runs the whole tour", async ({ page }) => {
