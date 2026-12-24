@@ -1,3 +1,4 @@
+import { QUOTE_RESERVE, quoteInProgress } from "../jupiter/quota";
 import type { MarketOptions } from "./types";
 
 export const CATALOG_TTL_MS = 10 * 60_000;
@@ -28,8 +29,10 @@ async function waitForRateLimit(
 /**
  * Process-wide Jupiter quota gate. Jupiter reports its window on every response
  * (`x-ratelimit-remaining`, `x-ratelimit-reset` in epoch seconds). When the window is spent,
- * every caller in the process (markets refresh, stock pages, quotes) waits for the reset instead
- * of spending requests on 429s. Kept on globalThis so separate route bundles share it.
+ * every caller in the process (markets refresh, stock pages) waits for the reset instead of
+ * spending requests on 429s. On the keyed host the window counts as spent while QUOTE_RESERVE
+ * requests are left: those belong to buy quotes (../jupiter/quota.ts). Kept on globalThis so
+ * separate route bundles share it.
  */
 type JupiterGate = { until: number };
 const GATE_KEY = "__oveloJupiterGate";
@@ -43,12 +46,17 @@ const isJupiter = (url: string): boolean =>
 async function waitForJupiterWindow(signal?: AbortSignal): Promise<void> {
   const delay = jupiterGate().until - Date.now();
   if (delay > 0) await waitForRateLimit(Math.min(delay, 15_000), signal);
+  // Bounded, so a run of quotes slows a refresh but cannot stop it.
+  const giveUp = Date.now() + 15_000;
+  while (quoteInProgress() && Date.now() < giveUp)
+    await waitForRateLimit(250, signal);
 }
 
-function noteJupiterWindow(response: Response): void {
+function noteJupiterWindow(response: Response, keyed: boolean): void {
   const remaining = Number(response.headers.get("x-ratelimit-remaining"));
   const reset = Number(response.headers.get("x-ratelimit-reset"));
-  const spent = response.status === 429 || remaining === 0;
+  const spent =
+    response.status === 429 || remaining <= (keyed ? QUOTE_RESERVE : 0);
   if (spent && Number.isFinite(reset) && reset > 0) {
     const gate = jupiterGate();
     gate.until = Math.max(gate.until, reset * 1000 + 100);
@@ -89,19 +97,20 @@ export async function request(
   if (url.startsWith("https://api.jup.ag/") && jupiterApiKey)
     headers["x-api-key"] = jupiterApiKey;
   const jupiter = isJupiter(url);
+  const keyed = "x-api-key" in headers;
   if (jupiter) await waitForJupiterWindow(options.signal);
   let response = await (options.fetcher ?? fetch)(url, {
     headers,
     signal: requestSignal(options),
     cache: "no-store",
   });
-  if (jupiter) noteJupiterWindow(response);
+  if (jupiter) noteJupiterWindow(response, keyed);
   // The keyed host and the keyless host have separate windows. A spent key should not stall a
   // catalog refresh (or a quote waiting on one) while the public host can still answer.
   if (
     response.status === 429 &&
-    url.startsWith("https://api.jup.ag/") &&
-    jupiterApiKey
+    keyed &&
+    !quoteInProgress()
   ) {
     const lite = await (options.fetcher ?? fetch)(
       url.replace("https://api.jup.ag/", "https://lite-api.jup.ag/"),
@@ -142,7 +151,7 @@ export async function request(
       signal: requestSignal(options),
       cache: "no-store",
     });
-    if (jupiter) noteJupiterWindow(response);
+    if (jupiter) noteJupiterWindow(response, keyed);
   }
   if (!response.ok) throw new MarketHttpError(response.status);
   return response.json() as Promise<unknown>;
