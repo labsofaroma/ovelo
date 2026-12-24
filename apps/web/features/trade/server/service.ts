@@ -10,8 +10,9 @@ import type { MarketsView } from "@/features/markets/schema";
 import { AppError, mapError } from "@/server/errors";
 import { tradeEvent } from "@/server/telemetry";
 import type { QuoteRequestBody, SubmitRequestBody } from "../schema";
-import { creatorDb, quoteDeps, submitDeps } from "./deps";
+import { creatorDb, quoteDeps, refreshDeps, submitDeps } from "./deps";
 import { prepareQuote, type PreparedQuote } from "./quote";
+import { refreshQuoteLifetime } from "./refresh";
 import type { TradeRecord } from "./store";
 import { getTrade, submitTrade } from "./submit";
 import { resolveTarget } from "./target";
@@ -94,6 +95,10 @@ export async function quoteTrade(
     tradeEvent("quote.refused", { code: mapError(error).body.code }, "warning");
     throw error;
   }
+}
+
+export async function refreshSignedQuote(authorization: unknown) {
+  return refreshQuoteLifetime(authorization, refreshDeps());
 }
 
 export async function submitSignedTrade(

@@ -66,6 +66,7 @@ type Chain = { landed: boolean; height: number };
 /** A node's answers when it behaves: block height, statuses from the shared chain, a signature. */
 const answer = (chain: Chain) => (method: string) => {
   if (method === "getBlockHeight") return chain.height;
+  if (method === "isBlockhashValid") return { value: chain.height <= 100 };
   if (method === "sendTransaction") {
     chain.landed = true;
     return "1".repeat(88);

@@ -9,7 +9,12 @@ import {
   type FlowError,
 } from "./flow";
 import { useFunnelEvents } from "../onboarding/useFunnelEvents";
-import { useQuoteMutation, useSubmitMutation, useTradeStatus } from "./queries";
+import {
+  useQuoteMutation,
+  useRefreshMutation,
+  useSubmitMutation,
+  useTradeStatus,
+} from "./queries";
 import type { QuoteRequestBody } from "./schema";
 
 /**
@@ -55,6 +60,7 @@ export function useTradeFlow(target: TradeTarget) {
   const [state, dispatch] = useReducer(flowReducer, initialFlow);
   const signer = useSigner();
   const quoteMutation = useQuoteMutation();
+  const refreshMutation = useRefreshMutation();
   const submitMutation = useSubmitMutation();
 
   // Recovery after refresh.
@@ -135,14 +141,21 @@ export function useTradeFlow(target: TradeTarget) {
     try {
       if (!signer)
         throw { code: "WALLET_REQUIRED", message: "Reconnect your wallet." };
+      // Fresh blockhash immediately before the wallet popup. The user still only approves.
+      const ready = {
+        ...quote,
+        ...(await refreshMutation.mutateAsync({
+          authorization: quote.authorization,
+        })),
+      };
       const signed = await signer.signTransactions(
-        quote.transactions,
-        quote.transactionVersion,
+        ready.transactions,
+        ready.transactionVersion,
       );
       dispatch({ type: "SIGNED" });
-      session()?.setItem(PENDING_TRADE_KEY, quote.requestId);
+      session()?.setItem(PENDING_TRADE_KEY, ready.requestId);
       const record = await submitMutation.mutateAsync({
-        authorization: quote.authorization,
+        authorization: ready.authorization,
         signedTransactions: signed,
       });
       dispatch({ type: "SUBMITTED", record });
@@ -154,7 +167,7 @@ export function useTradeFlow(target: TradeTarget) {
         session()?.removeItem(PENDING_TRADE_KEY);
       dispatch({ type: "FAIL", error: flowError });
     }
-  }, [signer, state, submitMutation]);
+  }, [refreshMutation, signer, state, submitMutation]);
 
   const cancel = useCallback(() => dispatch({ type: "CANCEL" }), []);
   return { state, quote, sign, cancel, signerConnected: Boolean(signer) };

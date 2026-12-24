@@ -148,6 +148,15 @@ export function quoteDeps(): QuoteDeps {
   };
 }
 
+export function refreshDeps() {
+  const rpc = mainnetPool().pinned();
+  return {
+    keyring: keyringFromEnv(),
+    rpc,
+    quotes: quotedTrades(),
+  };
+}
+
 export function submitDeps(): SubmitDeps {
   const jitoUrl = jitoEndpoint();
   const { store, receipts } = stores();

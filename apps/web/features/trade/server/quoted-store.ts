@@ -23,6 +23,8 @@ export type QuotedTrade = {
   walletDebit: string;
   legs: QuotedLeg[];
   expiresAt: number;
+  /** Unsigned reviewed transactions. Refresh replaces only their blockhash before signing. */
+  transactions?: string[];
 };
 
 export interface QuotedTradeStore {
