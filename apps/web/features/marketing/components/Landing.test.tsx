@@ -215,12 +215,12 @@ describe("Landing footer", () => {
     for (const name of [
       "LinkedIn",
       "Stake",
-      "Buy $OVELO",
+      "Buy token",
       "Buy on Pump.fun",
       "DexScreener",
     ])
       expect(view.queryByRole("link", { name })).toBeNull();
-    expect(view.getByText(/\$OVELO CA/).textContent).toMatch(/not launched/);
+    expect(view.getByText(/Token CA/).textContent).toMatch(/not launched/);
     expect(view.getByText("LinkedIn").textContent).toBe("LinkedIn Soon");
     expect(view.getByText("Litepaper").textContent).toBe("Litepaper");
     expect(view.getByText("Pitch deck").textContent).toBe("Pitch deck");

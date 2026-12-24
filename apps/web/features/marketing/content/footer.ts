@@ -18,9 +18,9 @@ const litepaper: FooterItem = { label: "Litepaper", href: "/litepaper.pdf" };
 const pitchDeck: FooterItem = { label: "Pitch deck", href: "/pitch-deck.pdf" };
 const dexScreener: FooterItem = { label: "DexScreener" };
 
-/** $OVELO has not launched. Set `address` to the real mint, and only then, to show it. */
+/** The token has not launched. Set `address` to the real mint, and only then, to show it. */
 export const footerToken: { symbol: string; address?: string } = {
-  symbol: "$OVELO",
+  symbol: "Token",
 };
 
 export const footerSocials = [x, telegram, discord, github, linkedin];
@@ -33,7 +33,7 @@ export const footerColumns: { title: string; items: FooterItem[] }[] = [
       { label: "Baskets", href: routes.baskets },
       { label: "Portfolio", href: routes.portfolio },
       { label: "Stake" },
-      { label: "Buy $OVELO" },
+      { label: "Buy token" },
       { label: "Chart" },
       { label: "Blog" },
       { label: "Docs", href: `${REPOSITORY}#readme` },

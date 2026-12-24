@@ -37,11 +37,8 @@ Self-custody interface for tokenized stocks on Solana. Research a company, buy a
 | 19 | [Repo layout](#19-repo-layout) |
 | 20 | [Security notes](#20-security-notes) |
 | 21 | [License](#21-license) |
-| 22 | [Previous hackathon wins](#22-previous-hackathon-wins) |
-| 23 | [Previous grants taken](#23-previous-grants-taken) |
-| 24 | [Public tweet links](#24-public-tweet-links-mentioned-by-reputable-accounts) |
-| 25 | [Token flywheel](#25-token-flywheel) |
-| 26 | [Token details](#26-token-details) |
+| 22 | [Token flywheel](#22-token-flywheel) |
+| 23 | [Token details](#23-token-details) |
 
 ## 1. What this is and who it's for
 
@@ -343,7 +340,7 @@ Published addresses:
 | --- | --- |
 | Website | [https://ovelo.fun](https://ovelo.fun) |
 | Source | [https://github.com/labsofaroma/ovelo](https://github.com/labsofaroma/ovelo) |
-| `$OVELO` mint | Not launched. No mint address is published. |
+| Token mint | Not launched. No mint address is published. |
 | Treasury or fee wallet | None published. |
 | Ovelo Guard program ID | `FYrrfhrysaGUwCNyTggqyKmTWqpg3vph8gzmSWt7QtTU`. Fixed by the program keypair. Not deployed yet. |
 
@@ -548,7 +545,7 @@ The pitch deck compares categories, not named products:
 - Creators publish baskets and share them as Blinks.
 - The ambassador program is live on Discord. Content posting on X is the main rule. Ambassadors apply on Discord. The site has no application form and stores no answers.
 - The north-star metric until mainnet recurring ships is weekly wallets that complete a basket buy. After that, it is weekly active wallets with at least one active recurring plan.
-- `$OVELO` is planned to launch on Solana through pump.fun in default mode: Mayhem Mode off, the standard bonding curve. The token has not launched. No mint, chart, or buy link is published until that launch.
+- The token is planned to launch on Solana through pump.fun in default mode: Mayhem Mode off, the standard bonding curve. The token has not launched. No mint, chart, or buy link is published until that launch.
 
 ## 14. Business model
 
@@ -556,7 +553,7 @@ The pitch deck compares categories, not named products:
 | --- | --- |
 | Platform fee | `1%`. Collection is off. Production boot refuses a non-zero encoded fee |
 | Creator fee share | Off. No payout exists |
-| `$OVELO` | Not launched |
+| Token | Not launched |
 | Per-trade cap | `$50`, when `OVELO_MAX_TRADE_USDC_RAW` is unset outside production |
 | Daily cap | `$200` per wallet per UTC day, when `OVELO_MAX_DAILY_USDC_RAW` is unset outside production |
 
@@ -584,7 +581,7 @@ flowchart LR
   Now["Now: markets, research, spot and basket buys"]
   Guard["Next, when funded: Guard audit and mainnet"]
   Later["After launch: status page, bounty, RPC failover, mobile"]
-  Token["Planned: OVELO on pump.fun default mode"]
+  Token["Planned: token on pump.fun default mode"]
   Now --> Guard --> Later
   Now --> Token
 ```
@@ -594,7 +591,7 @@ flowchart LR
 | Now | Mainnet markets, research, spot and basket buys, portfolio and P&L, notifications, creator dashboard, guided onboarding |
 | Next, when funded | External audit of Ovelo Guard, multisig admin, mainnet deploy, recurring USDC plans |
 | After launch | Public status page, bug bounty, paid RPC failover, mobile app |
-| Token | Launch `$OVELO` on pump.fun in default mode, then publish the mint and the flywheel in this README |
+| Token | Launch the token on pump.fun in default mode, then publish the mint and the flywheel in this README |
 
 No date is set for mainnet recurring or for the token launch. Engineering milestones: [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -758,7 +755,7 @@ This repository is licensed under the [MIT License](LICENSE). Copyright Aroma La
 
 ## 22. Token flywheel
 
-Add after the token launch. `$OVELO` has not launched, so no flywheel is published.
+Add after the token launch. The token has not launched, so no flywheel is published.
 
 ## 23. Token details
 
@@ -766,7 +763,7 @@ Add after the token launch.
 
 | Field | Value |
 | --- | --- |
-| Name | `$OVELO` is the symbol reserved in the site footer |
+| Name | Unpublished until launch |
 | Chain | Solana |
 | Launch venue | pump.fun |
 | Launch mode | Default mode, Mayhem Mode off |
@@ -785,4 +782,4 @@ flowchart LR
 
 ## Disclaimer
 
-Ovelo is software, not a broker, exchange, or investment adviser. Tokenized stocks carry market, liquidity, issuer, and network risk. Nothing here is investment advice. A `$OVELO` token, once launched, is separate from the stock tokens a user buys in the app.
+Ovelo is software, not a broker, exchange, or investment adviser. Tokenized stocks carry market, liquidity, issuer, and network risk. Nothing here is investment advice. A future token, once launched, is separate from the stock tokens a user buys in the app.

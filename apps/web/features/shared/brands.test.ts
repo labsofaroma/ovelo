@@ -29,7 +29,7 @@ describe("brands", () => {
     ]);
     expect(brandsIn("Solana mainnet RPC balances")).toEqual(["solana"]);
     expect(brandsIn("Buy on Pump.fun")).toEqual(["pumpfun"]);
-    for (const text of ["Buy $OVELO", "Other issuer", "NVDAx", "", null])
+    for (const text of ["Buy token", "Other issuer", "NVDAx", "", null])
       expect(brandsIn(text)).toEqual([]);
   });
 

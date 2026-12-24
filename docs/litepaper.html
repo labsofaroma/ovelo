@@ -20,6 +20,7 @@
         --lime: #d5f478;
       }
       * { box-sizing: border-box; }
+      @page { size: 595.92pt 842.88pt; margin: 0; }
       html, body { margin: 0; background: var(--bg); color: var(--ink); }
       body {
         font-family: Manrope, "Segoe UI", sans-serif;
@@ -89,7 +90,7 @@
 
       <h2>01 · Abstract</h2>
       <p>Ovelo lets a person research tokenized stocks on Solana, then buy a single name or a themed basket. Purchases are routed through Jupiter. The stock tokens go into the user’s own wallet. Ovelo never holds user funds or keys. The server prepares and checks each transaction. The user’s wallet signs it.</p>
-      <p>$OVELO has not launched. A Solana launch on pump.fun in default mode is planned. No mint, chart, or buy link is published.</p>
+      <p>The token has not launched. A Solana launch on pump.fun in default mode is planned. No mint, chart, or buy link is published.</p>
 
       <h2>02 · The problem</h2>
       <table>
@@ -332,7 +333,7 @@ sequenceDiagram
         <tbody>
           <tr><td>Platform fee</td><td>1%. Collection is off. Production boot refuses a non-zero encoded fee.</td></tr>
           <tr><td>Creator fee share</td><td>Off. No payout exists.</td></tr>
-          <tr><td>$OVELO</td><td>Not launched. No mint is published.</td></tr>
+          <tr><td>Token</td><td>Not launched. No mint is published.</td></tr>
           <tr><td>Beta caps</td><td>$50 per purchase and $200 per wallet per UTC day, in the beta configuration.</td></tr>
         </tbody>
       </table>
@@ -344,7 +345,7 @@ sequenceDiagram
 flowchart LR
   Now["Now: markets, research, spot and basket buys"]
   Guard["Next, when funded: Guard audit and mainnet"]
-  Token["Planned: OVELO on pump.fun default mode"]
+  Token["Planned: token on pump.fun default mode"]
   Later["After launch: status, bounty, failover, mobile"]
   Now --> Guard --> Later
   Now --> Token
@@ -356,7 +357,7 @@ flowchart LR
         <tbody>
           <tr><td>Now</td><td>Markets, research, spot and basket buys, portfolio and P&amp;L, notifications, creator dashboard, guided onboarding.</td></tr>
           <tr><td>Next, when funded</td><td>External audit of Ovelo Guard, multisig admin, mainnet deploy, recurring USDC plans.</td></tr>
-          <tr><td>Token</td><td>Launch $OVELO on Solana through pump.fun in default mode, Mayhem Mode off. Publish the mint only after launch.</td></tr>
+          <tr><td>Token</td><td>Launch the token on Solana through pump.fun in default mode, Mayhem Mode off. Publish the mint only after launch.</td></tr>
           <tr><td>After launch</td><td>Public status page, bug bounty, paid RPC failover, mobile app.</td></tr>
         </tbody>
       </table>
@@ -375,7 +376,7 @@ flowchart LR
           <tr><td>Oracle and liquidity</td><td>Share feeds update in US market hours. Thin liquidity can make a swap fail its price floor.</td></tr>
           <tr><td>Availability</td><td>Tokenized stocks are not offered to US persons or in some other jurisdictions. Ovelo blocks trading in restricted locations.</td></tr>
           <tr><td>Beta</td><td>Trade caps are in place. Mainnet recurring is not offered.</td></tr>
-          <tr><td>Token launch</td><td>A future $OVELO coin, if launched, carries its own market risk and is not a claim on the app’s stock tokens.</td></tr>
+          <tr><td>Token launch</td><td>A future token, if launched, carries its own market risk and is not a claim on the app’s stock tokens.</td></tr>
         </tbody>
       </table>
       <p>Ovelo is software, not a broker, exchange, or investment adviser. Nothing in this paper is investment advice.</p>

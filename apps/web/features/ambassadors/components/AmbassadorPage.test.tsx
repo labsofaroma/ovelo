@@ -15,7 +15,7 @@ describe("AmbassadorPage", () => {
     ).toBeTruthy();
     expect(document.body.textContent).toMatch(/platform fee is 1%/);
     expect(document.body.textContent).toMatch(/not collecting it now/);
-    expect(document.body.textContent).toMatch(/\$OVELO has not launched/);
+    expect(document.body.textContent).toMatch(/The token has not launched/);
     expect(document.body.textContent).toMatch(
       /ambassador program is live on Discord/,
     );

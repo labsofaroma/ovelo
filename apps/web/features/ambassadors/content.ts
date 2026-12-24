@@ -55,7 +55,7 @@ export const ambassadorCopy = {
     },
     {
       label: "Token",
-      body: "$OVELO has not launched. Holding the token is not a requirement, and there is no official mint to promote.",
+      body: "The token has not launched. Holding the token is not a requirement, and there is no official mint to promote.",
     },
     {
       label: "Roster",
@@ -261,7 +261,7 @@ export const ambassadorCopy = {
     },
     {
       q: "Is there a program pool?",
-      a: `Yes. The ambassador program pool is $10,000 for every 2 months. ${platformFeeCopy.publishedAndOff} Creator fee share is off, and $OVELO has not launched.`,
+      a: `Yes. The ambassador program pool is $10,000 for every 2 months. ${platformFeeCopy.publishedAndOff} Creator fee share is off, and the token has not launched.`,
     },
     {
       q: "Is this an affiliate program?",
