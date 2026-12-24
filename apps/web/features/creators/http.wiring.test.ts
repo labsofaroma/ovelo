@@ -21,7 +21,7 @@ vi.mock("@/features/markets/server", () => ({
   lastMarketsView: mocks.lastMarketsView,
 }));
 vi.mock("next/server", async (original) => ({
-  ...(await original<typeof import("next/server")>()),
+  ...(await original<Record<string, unknown>>()),
   after: mocks.after,
 }));
 vi.mock("@/server/redis", () => ({ requireRedis: mocks.requireRedis }));
