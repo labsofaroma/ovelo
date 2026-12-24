@@ -55,8 +55,10 @@ for (const theme of THEMES)
     await useTheme(page, theme);
     await page.goto("/settings");
     await expectPageBasics(page, theme);
-    for (const mode of ["Mainnet spot purchase", "Devnet recurring test"])
-      await expect(page.getByText(mode, { exact: true })).toBeVisible();
+    // The recurring mode is hidden with /invest (app/(app)/(shell)/_invest).
+    await expect(
+      page.getByText("Mainnet spot purchase", { exact: true }),
+    ).toBeVisible();
     await expect(page.getByText(/No wallet connected/)).toBeVisible();
     await expectNoAxeViolations(page);
   });

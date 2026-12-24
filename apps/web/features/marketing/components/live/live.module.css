@@ -27,6 +27,11 @@
   line-height: 18px;
   color: #a1a1a7;
 }
+.note a,
+.source a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .empty {
   display: grid;
   place-items: center;

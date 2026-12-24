@@ -4,6 +4,7 @@ import { e2eWallet, USDC } from "../fork/accounts";
 import {
   expectNoAxeViolations,
   THEMES,
+  type Theme,
   useTheme as applyTheme,
 } from "../helpers";
 import {
@@ -39,11 +40,7 @@ const IP = {
 let basketId = "";
 let inviteCode = "";
 
-async function open(
-  page: Page,
-  path: string,
-  theme: "light" | "dark" = "light",
-) {
+async function open(page: Page, path: string, theme: Theme = "dark") {
   await applyTheme(page, theme);
   await page.setExtraHTTPHeaders({ ...edgeHeaders("DE"), ...clientIp(IP.ui) });
   await page.goto(path);
@@ -62,12 +59,12 @@ test("admin CLI invite → connect → redeem → build → sign → publish", a
   await installTestWallet(page, { messageDelayMs: 1_500 });
   await open(page, "/basket/new");
   await page.screenshot({
-    path: `${SHOTS}/builder-empty-light.png`,
+    path: `${SHOTS}/builder-empty.png`,
     fullPage: true,
   });
   await fillBuilder(page, NAME, "E2EC");
   await page.screenshot({
-    path: `${SHOTS}/builder-filled-light.png`,
+    path: `${SHOTS}/builder-filled.png`,
     fullPage: true,
   });
 
@@ -83,7 +80,7 @@ test("admin CLI invite → connect → redeem → build → sign → publish", a
     publish.getByText(/Confirm the (invite|basket) in your wallet/),
   ).toBeVisible();
   await page.screenshot({
-    path: `${SHOTS}/builder-publishing-light.png`,
+    path: `${SHOTS}/builder-publishing.png`,
     fullPage: true,
   });
   await expect(

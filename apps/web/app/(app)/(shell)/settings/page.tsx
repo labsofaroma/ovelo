@@ -67,22 +67,22 @@ export default function SettingsPage() {
         </Section>
 
         <Section id="modes" title="What each mode does">
-          <dl className="flex flex-col">
+          <ul className="flex flex-col">
             {modes.map((mode) => (
-              <div
+              <li
                 key={mode.kind}
                 className="flex flex-col gap-3 border-t border-line py-5 first:border-t-0 first:pt-0 last:pb-0 md:flex-row md:items-center md:justify-between md:gap-8"
               >
                 <div className="flex min-w-0 flex-col gap-1">
-                  <dt className="text-small font-semibold text-ink">
+                  <p className="text-small font-semibold text-ink">
                     {mode.title}
-                  </dt>
-                  <dd className="text-small text-muted">{mode.body}</dd>
+                  </p>
+                  <p className="text-small text-muted">{mode.body}</p>
                 </div>
                 <NetworkBadge kind={mode.kind} className="shrink-0" />
-              </div>
+              </li>
             ))}
-          </dl>
+          </ul>
         </Section>
 
         <Section id="notifications" title="Notifications">

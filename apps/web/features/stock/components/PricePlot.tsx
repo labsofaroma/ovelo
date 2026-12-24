@@ -129,7 +129,8 @@ export function PricePlot({
       ref={host}
       className="size-full"
       data-tv-chart={compact ? "spark" : daily ? "share" : "token"}
-      role="img"
+      // The full chart holds TradingView's attribution link, which an `img` may not contain.
+      role={compact ? "img" : "figure"}
       aria-label={label}
     />
   );

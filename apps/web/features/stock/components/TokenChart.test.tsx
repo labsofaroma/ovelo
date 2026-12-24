@@ -30,7 +30,9 @@ describe("TokenChart", () => {
   it("draws the Jupiter closes with TradingView and frames no provider", () => {
     render(<TokenChart row={row} candles={candles} />);
     expect(
-      screen.getByRole("img", { name: `${row.symbol} 1D price, TradingView` }),
+      screen.getByRole("figure", {
+        name: `${row.symbol} 1D price, TradingView`,
+      }),
     ).toBeTruthy();
     expect(document.querySelector("iframe")).toBeNull();
     expect(
@@ -51,7 +53,7 @@ describe("TokenChart", () => {
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
     expect(
-      await screen.findByRole("img", {
+      await screen.findByRole("figure", {
         name: `${row.symbol} 1W price, TradingView`,
       }),
     ).toBeTruthy();

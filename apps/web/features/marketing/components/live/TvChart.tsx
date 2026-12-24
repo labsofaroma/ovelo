@@ -127,7 +127,8 @@ export function TvChart({
       className={compact ? styles.sparkFrame : styles.heroFrame}
       data-direction={direction}
       data-tv-chart={compact ? "spark" : "hero"}
-      role="img"
+      // The full chart holds TradingView's attribution link, which an `img` may not contain.
+      role={compact ? "img" : "figure"}
       aria-label={label}
     />
   );
