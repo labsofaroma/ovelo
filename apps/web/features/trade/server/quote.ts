@@ -15,6 +15,7 @@ import { composeExecution, type ComposeDeps } from "./build";
 import { feeSummary } from "./fees";
 import { buildLegs, verifyIntermediateMints } from "./legs";
 import { fetchLegRoute, type Route } from "./route";
+import type { QuotedTrade } from "./quoted-store";
 import type { MainnetRpc, RpcAccount, SimulationResult } from "./rpc";
 import { maximumDebit, tokenBalance, verifySettlement } from "./settlement";
 
@@ -58,21 +59,7 @@ export type QuoteDeps = ComposeDeps & {
     lastValidBlockHeight: number;
     receipt: TradeReceipt;
   }) => Promise<{ requestId: string; authorization: string }>;
-  rememberQuote?: (quote: {
-    requestId: string;
-    taker: string;
-    inputMint: string;
-    inputAccount: string | null;
-    inAmount: string;
-    walletDebit: string;
-    legs: {
-      mint: string;
-      minimumAmount: string;
-      tx: number;
-      destination: string;
-    }[];
-    expiresAt: number;
-  }) => Promise<void>;
+  rememberQuote?: (quote: QuotedTrade) => Promise<void>;
   now: () => number;
 };
 
@@ -118,6 +105,15 @@ export type PreparedQuote = {
 const TOKEN_PROGRAMS = [TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].map(
   (program) => program.toBase58(),
 );
+
+/** Jupiter's ratio when it is a real number; otherwise the review screen says it was not reported. */
+function reportedImpact(
+  value: string | number | null | undefined,
+): string | null {
+  if (value === undefined || value === null || value === "") return null;
+  const impact = Number(value);
+  return Number.isFinite(impact) ? String(value) : null;
+}
 
 function fundingSymbol(mint: string): string {
   if (mint === USDC) return "USDC";
@@ -316,10 +312,7 @@ export async function prepareQuote(
       outAmount: route?.outAmount ?? allocation.amount.toString(),
       minimumAmount:
         route?.otherAmountThreshold ?? allocation.amount.toString(),
-      priceImpactPct:
-        route?.priceImpactPct === undefined || route.priceImpactPct === null
-          ? null
-          : String(route.priceImpactPct),
+      priceImpactPct: reportedImpact(route?.priceImpactPct),
       hops: Array.isArray(route?.routePlan) ? route.routePlan.length : null,
       tx: Math.max(0, txOf(i)),
     };
@@ -370,6 +363,7 @@ export async function prepareQuote(
       destination: leg.destination,
     })),
     expiresAt,
+    transactions,
   });
   return {
     requestId,

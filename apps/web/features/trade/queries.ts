@@ -17,6 +17,13 @@ export function useQuoteMutation() {
   });
 }
 
+export function useRefreshMutation() {
+  return useMutation({
+    mutationFn: (body: { authorization: string }) => tradeApi.refresh(body),
+    retry: false,
+  });
+}
+
 export function useSubmitMutation() {
   return useMutation({
     mutationFn: (body: SubmitRequestBody) => tradeApi.submit(body),

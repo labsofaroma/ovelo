@@ -86,6 +86,7 @@ describe("surfaceAllowed", () => {
 describe("gatedSurface: every trading entry point", () => {
   it.each([
     ["/api/v1/trade/quote", "trade"],
+    ["/api/v1/trade/refresh", "trade"],
     ["/api/v1/trade/submit", "trade"],
     ["/api/v1/actions/baskets/sol-core", "trade"],
     ["/api/v1/actions/baskets/8b2e1c4a-6f0d-4c1e-9a3b-2d5f7e9c1a20", "trade"],

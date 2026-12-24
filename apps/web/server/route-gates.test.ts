@@ -38,6 +38,13 @@ const APIS: Record<string, Api> = {
     beta: "quote",
     handler: ["assertTradingOpen", "assertTradeAccess", "checkQuoteCaps"],
   },
+  "/api/v1/trade/refresh": {
+    sample: "/api/v1/trade/refresh",
+    methods: { POST: "trade" },
+    geo: "trade",
+    beta: "submit",
+    handler: ["assertTradingOpen", "assertTradeAccess"],
+  },
   "/api/v1/trade/submit": {
     sample: "/api/v1/trade/submit",
     methods: { POST: "trade" },
@@ -331,10 +338,8 @@ describe("browse=block (restricted visitor)", () => {
 });
 
 /**
- * Phase H Step 2, the origin-lock column. In cloudflare proxy mode EVERY route in the tables
- * above, for every method it serves, is refused without the edge secret (403 ORIGIN_REFUSED)
- * and passes the lock with it. There are no exemptions: the Docker liveness probe sends the
- * secret too (deploy/healthcheck.mjs).
+ * Origin lock: every route and method needs the edge secret. No exemptions, including the
+ * Docker liveness probe (deploy/healthcheck.mjs).
  */
 const ORIGIN_LOCK_EXEMPT: readonly string[] = [];
 

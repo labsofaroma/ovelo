@@ -70,7 +70,7 @@ const GATED: readonly {
   pattern: RegExp;
   surface: Exclude<Surface, "browse">;
 }[] = [
-  { pattern: /^\/api\/v1\/trade\/(quote|submit)$/, surface: "trade" },
+  { pattern: /^\/api\/v1\/trade\/(quote|refresh|submit)$/, surface: "trade" },
   // The Action POST that builds a transaction. Its `/confirm` callback only records a receipt
   // for a transaction already sent, so it stays open (a receipt is never lost to the gate).
   { pattern: /^\/api\/v1\/actions\/baskets\/[^/]+$/, surface: "trade" },

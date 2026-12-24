@@ -49,6 +49,7 @@ describe("beta gate config (W2)", () => {
 
 const GATED = [
   ["/api/v1/trade/quote", "quote"],
+  ["/api/v1/trade/refresh", "submit"],
   ["/api/v1/trade/submit", "submit"],
   ["/api/v1/actions/baskets/sol-core", "action"],
   ["/api/v1/actions/baskets/8b2e1c4a-6f0d-4c1e-9a3b-2d5f7e9c1a20", "action"],

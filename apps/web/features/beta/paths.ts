@@ -15,6 +15,7 @@ export type BetaEntry = "quote" | "submit" | "action" | "prototype";
 
 const ENTRIES: readonly { pattern: RegExp; entry: BetaEntry }[] = [
   { pattern: /^\/api\/v1\/trade\/quote$/, entry: "quote" },
+  { pattern: /^\/api\/v1\/trade\/refresh$/, entry: "submit" },
   { pattern: /^\/api\/v1\/trade\/submit$/, entry: "submit" },
   { pattern: /^\/api\/v1\/actions\/baskets\/[^/]+$/, entry: "action" },
   { pattern: /^\/api\/actions\//, entry: "prototype" },

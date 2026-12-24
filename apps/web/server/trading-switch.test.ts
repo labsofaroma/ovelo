@@ -48,6 +48,7 @@ describe("middleware with OVELO_TRADING=off", () => {
 
   it.each([
     "/api/v1/trade/quote",
+    "/api/v1/trade/refresh",
     "/api/v1/trade/submit",
     "/api/v1/actions/baskets/sol-core",
   ])("%s → 503 TRADING_UNAVAILABLE", async (path) => {
@@ -77,6 +78,7 @@ describe("middleware with OVELO_TRADING=off", () => {
 describe("each trading route re-checks it (a matcher change cannot open trading)", () => {
   it.each([
     ["quote", () => import("@/app/api/v1/trade/quote/route")],
+    ["refresh", () => import("@/app/api/v1/trade/refresh/route")],
     ["submit", () => import("@/app/api/v1/trade/submit/route")],
   ] as const)("%s", async (_name, load) => {
     vi.stubEnv("OVELO_TRADING", "off");

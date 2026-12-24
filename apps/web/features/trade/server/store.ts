@@ -24,6 +24,10 @@ export type TradeRecord = {
   bundleId: string | null;
   status: TradeStatus;
   lastValidBlockHeight: number;
+  /** Signed bytes kept so a pending trade can be sent again until it lands or expires. */
+  signedTransactions?: string[];
+  /** Blockhashes of the signed transactions, including a wallet rewrite. */
+  blockhashes?: string[];
   receipt: TradeReceipt;
   submittedAt: string;
   updatedAt: string;
