@@ -27,8 +27,9 @@
   line-height: 18px;
   color: #a1a1a7;
 }
-.note a,
-.source a {
+/* [href] outweighs landing-page.css's `.lp a` whichever stylesheet loads first. */
+.note a[href],
+.source a[href] {
   text-decoration: underline;
   text-underline-offset: 2px;
 }

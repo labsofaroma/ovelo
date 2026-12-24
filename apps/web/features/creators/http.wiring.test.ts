@@ -10,11 +10,20 @@ import { AppError } from "@/server/errors";
  */
 const mocks = vi.hoisted(() => ({
   getMarkets: vi.fn(),
+  lastMarketsView: vi.fn((): unknown => null),
+  after: vi.fn((task: () => void) => task()),
   requireRedis: vi.fn(),
   localStores: vi.fn(() => false),
   getDb: vi.fn(() => ({ marker: "db" })),
 }));
-vi.mock("@/features/markets/server", () => ({ getMarkets: mocks.getMarkets }));
+vi.mock("@/features/markets/server", () => ({
+  getMarkets: mocks.getMarkets,
+  lastMarketsView: mocks.lastMarketsView,
+}));
+vi.mock("next/server", async (original) => ({
+  ...(await original<typeof import("next/server")>()),
+  after: mocks.after,
+}));
 vi.mock("@/server/redis", () => ({ requireRedis: mocks.requireRedis }));
 vi.mock("@/features/trade/server/local", () => ({
   localStores: mocks.localStores,
@@ -100,6 +109,36 @@ describe("creatorDeps defaults", () => {
       ["M1", { symbol: "AAPLx" }],
       ["M4", { symbol: "SPYx" }],
     ]);
+  });
+
+  it("answers from a recent snapshot without waiting for the refresh", async () => {
+    mocks.lastMarketsView.mockReturnValueOnce({
+      view: {
+        asOf: new Date().toISOString(),
+        rows: [row("a", "AAPLx"), row("h", "HALTx", true, true)],
+      },
+      readAt: Date.now(),
+    });
+    mocks.getMarkets.mockReturnValueOnce(new Promise(() => {}));
+    const registry = await http.creatorDeps().registry();
+    expect([...registry.keys()]).toEqual(["a"]);
+    expect(mocks.getMarkets).toHaveBeenCalledOnce();
+  });
+
+  it("waits for the refresh when the last snapshot is stale", async () => {
+    mocks.lastMarketsView.mockReturnValueOnce({
+      view: {
+        asOf: new Date(Date.now() - 16 * 60_000).toISOString(),
+        rows: [row("old", "OLDx")],
+      },
+      readAt: Date.now(),
+    });
+    mocks.getMarkets.mockResolvedValueOnce({
+      state: "ok",
+      data: { rows: [row("new", "NEWx")] },
+    });
+    const registry = await http.creatorDeps().registry();
+    expect([...registry.keys()]).toEqual(["new"]);
   });
 
   it("refuses with UPSTREAM_UNAVAILABLE when the market snapshot is unavailable", async () => {
