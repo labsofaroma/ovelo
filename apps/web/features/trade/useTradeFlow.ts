@@ -138,6 +138,7 @@ export function useTradeFlow(target: TradeTarget) {
     const now = Date.now();
     dispatch({ type: "SIGN", now });
     if (now >= quote.expiresAt) return;
+    let submittedId: string | null = null;
     try {
       if (!signer)
         throw { code: "WALLET_REQUIRED", message: "Reconnect your wallet." };
@@ -154,6 +155,7 @@ export function useTradeFlow(target: TradeTarget) {
       );
       dispatch({ type: "SIGNED" });
       session()?.setItem(PENDING_TRADE_KEY, ready.requestId);
+      submittedId = ready.requestId;
       const record = await submitMutation.mutateAsync({
         authorization: ready.authorization,
         signedTransactions: signed,
@@ -163,9 +165,13 @@ export function useTradeFlow(target: TradeTarget) {
       const flowError = toError(error);
       // The id is stored before submit so a lost response can still be tracked. A refusal
       // that never created a trade must not come back after refresh as a pending order.
-      if (!SUBMIT_UNSENT.has(flowError.code))
-        session()?.removeItem(PENDING_TRADE_KEY);
-      dispatch({ type: "FAIL", error: flowError });
+      const lost = SUBMIT_UNSENT.has(flowError.code);
+      if (!lost) session()?.removeItem(PENDING_TRADE_KEY);
+      dispatch(
+        lost && submittedId
+          ? { type: "SUBMIT_LOST", tradeId: submittedId }
+          : { type: "FAIL", error: flowError },
+      );
     }
   }, [refreshMutation, signer, state, submitMutation]);
 
