@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
+import { OVELO_TOKEN } from "@ovelo/ui";
 import { routes } from "../routes";
 import { pageContainer } from "../styles";
 import { PrivacyChoicesButton } from "./PrivacyChoicesButton";
@@ -29,8 +30,24 @@ export function SiteFooter() {
               your own wallet.
             </p>
           </div>
+          <div className="flex flex-col gap-1 border-t border-line pt-4 font-mono text-caption leading-body text-muted">
+            <p className="break-all">
+              {OVELO_TOKEN.ticker} CA: {OVELO_TOKEN.mint}
+            </p>
+            <p className="break-all">Pair: {OVELO_TOKEN.pair}</p>
+          </div>
           <nav aria-label="Footer" className="border-t border-line pt-3">
             <ul className="-mx-3 flex flex-wrap items-center">
+              <li>
+                <a
+                  className={link}
+                  href={OVELO_TOKEN.pumpfun}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {OVELO_TOKEN.ticker} on Pump.fun
+                </a>
+              </li>
               <li>
                 <Link className={link} href={routes.privacy}>
                   Privacy policy

@@ -18,7 +18,10 @@ Ovelo never holds user funds or keys. The server prepares and checks each transa
 | --- | --- | --- | --- |
 | ![Solana](../apps/web/public/images/integrations/solana.webp) Solana mainnet | The user's own wallet | ![Jupiter](../apps/web/public/images/integrations/jupiter.png) Jupiter | Beta at [ovelo.fun](https://ovelo.fun) |
 
-`$OVELO` has not launched. A Solana launch on pump.fun in default mode is planned. No mint, chart, or buy link is published.
+`$OVELOSFUN` is live on Solana through [pump.fun](https://pump.fun/coin/GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump).
+
+- CA: `GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump`
+- Pair: `2x2zphRTvvFr9UmFFuBx6dxwPeLkqV41K2ompyxn4C4V`
 
 ## 02 · The problem
 
@@ -234,7 +237,7 @@ Supply exists: tokenized equities on Solana. Rails exist: Jupiter, Pyth, and sta
 | --- | --- |
 | Platform fee | 1%. Collection is off. Production boot refuses a non-zero encoded fee |
 | Creator fee share | Off. No payout exists |
-| `$OVELO` | Not launched. No mint is published |
+| `$OVELOSFUN` | Live on pump.fun. Mint `GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump` |
 | Beta caps | $50 per purchase and $200 per wallet per UTC day, in the beta configuration |
 
 The pitch deck describes the model: a 1% fee on spot and basket buys, a fee on each Guard installment, and a creator share of fees on baskets they bring in. Collection is off now.
@@ -245,20 +248,20 @@ The pitch deck describes the model: a 1% fee on spot and basket buys, a fee on e
 flowchart LR
   Now["Now: markets, research, spot and basket buys"]
   Guard["Next, when funded: Guard audit and mainnet"]
-  Token["Planned: OVELO on pump.fun default mode"]
+  Token["Live: OVELOSFUN on pump.fun"]
   Later["After launch: status page, bounty, RPC failover, mobile"]
   Now --> Guard --> Later
-  Now --> Token
+  Token --> Now
 ```
 
 | Phase | What |
 | --- | --- |
 | Now | Markets, research, spot and basket buys, portfolio and P&L, notifications, creator dashboard, guided onboarding |
 | Next, when funded | External audit of Ovelo Guard, multisig admin, mainnet deploy, recurring USDC plans |
-| Token | Launch `$OVELO` on Solana through ![pump.fun](../apps/web/public/images/integrations/pumpfun.webp) pump.fun in default mode, Mayhem Mode off. Publish the mint only after launch |
+| Token | `$OVELOSFUN` is live on Solana through ![pump.fun](../apps/web/public/images/integrations/pumpfun.webp) pump.fun |
 | After launch | Public status page, bug bounty, paid RPC failover, mobile app |
 
-No date is set for mainnet recurring or for the token launch. A pump.fun coin, if launched, is separate from the stock tokens a user buys in the app.
+No date is set for mainnet recurring. The pump.fun token is separate from the stock tokens a user buys in the app.
 
 ## 12 · Risks
 
@@ -270,7 +273,7 @@ No date is set for mainnet recurring or for the token launch. A pump.fun coin, i
 | Oracle and liquidity | Share feeds update in US market hours. Thin liquidity can make a swap fail its price floor |
 | Availability | Tokenized stocks are not offered to US persons or in some other jurisdictions. Ovelo blocks trading in restricted locations |
 | Beta | Trade caps are in place. Mainnet recurring is not offered |
-| Token launch | A future `$OVELO` coin, if launched, carries its own market risk and is not a claim on the app's stock tokens |
+| Token | `$OVELOSFUN` carries its own market risk and is not a claim on the app's stock tokens |
 
 Ovelo is software, not a broker, exchange, or investment adviser. Nothing in this paper is investment advice.
 

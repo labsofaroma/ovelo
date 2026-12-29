@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { Brand } from "@ovelo/ui";
+import { Brand, OVELO_TOKEN } from "@ovelo/ui";
 import { PrivacyChoicesButton } from "../../shared/components/PrivacyChoicesButton";
 import { routes } from "../../shared/routes";
 import {
   footerColumns,
   footerShortcuts,
   footerSocials,
-  footerToken,
   type FooterItem,
 } from "../content/footer";
 import styles from "./LandingFooter.module.css";
@@ -98,9 +97,9 @@ export function LandingFooter() {
           <div>
             <p className={styles.copyright}>© 2026 Ovelo</p>
             <p className={styles.token}>
-              {footerToken.symbol} CA{" "}
-              {footerToken.address ?? "not launched yet, no official address"}
+              {OVELO_TOKEN.ticker} CA: {OVELO_TOKEN.mint}
             </p>
+            <p className={styles.token}>Pair: {OVELO_TOKEN.pair}</p>
             <p className={styles.risk}>
               Tokenized stocks carry market, liquidity, issuer and network risk.
               Nothing here is investment advice.

@@ -1,4 +1,4 @@
-import { OVELO_PUBLIC } from "@ovelo/ui";
+import { OVELO_PUBLIC, OVELO_TOKEN } from "@ovelo/ui";
 import { platformFeeCopy } from "../shared/platform-fee";
 import { routes } from "../shared/routes";
 
@@ -55,7 +55,7 @@ export const ambassadorCopy = {
     },
     {
       label: "Token",
-      body: "$OVELO has not launched. Holding the token is not a requirement, and there is no official mint to promote.",
+      body: `${OVELO_TOKEN.ticker} is live on pump.fun. The only official mint is ${OVELO_TOKEN.mint}. Holding the token is not a requirement.`,
     },
     {
       label: "Roster",
@@ -261,7 +261,7 @@ export const ambassadorCopy = {
     },
     {
       q: "Is there a program pool?",
-      a: `Yes. The ambassador program pool is $10,000 for every 2 months. ${platformFeeCopy.publishedAndOff} Creator fee share is off, and $OVELO has not launched.`,
+      a: `Yes. The ambassador program pool is $10,000 for every 2 months. ${platformFeeCopy.publishedAndOff} Creator fee share is off.`,
     },
     {
       q: "Is this an affiliate program?",

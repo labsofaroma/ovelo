@@ -19,6 +19,14 @@ The platform fee is 1%. Ovelo is not collecting it now.
 - [Pitch deck](/pitch-deck.pdf)
 - [Brand kit](/brand-kit.zip)
 
+## Token
+
+- Ticker: $OVELOSFUN (Solana)
+- Contract address (CA): GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump
+- Pair: 2x2zphRTvvFr9UmFFuBx6dxwPeLkqV41K2ompyxn4C4V
+- [Pump.fun](https://pump.fun/coin/GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump)
+- The token is separate from the stock tokens a user buys in the app.
+
 ## Legal
 
 - [Terms](/terms)

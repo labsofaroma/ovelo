@@ -173,6 +173,8 @@ describe("Landing footer", () => {
       "https://t.me/ovelofun",
       "https://discord.gg/XsC6dzZ8EC",
       "https://www.youtube.com/watch?v=38mGVvZKGE0",
+      "https://pump.fun/coin/GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump",
+      "https://dexscreener.com/solana/2x2zphRTvvFr9UmFFuBx6dxwPeLkqV41K2ompyxn4C4V",
     ];
     for (const link of (await footer()).getAllByRole("link")) {
       const href = link.getAttribute("href") ?? "";
@@ -212,15 +214,22 @@ describe("Landing footer", () => {
     expect(
       view.getByRole("link", { name: "Brand kit" }).getAttribute("href"),
     ).toBe("/brand-kit.zip");
-    for (const name of [
-      "LinkedIn",
-      "Stake",
-      "Buy $OVELO",
-      "Buy on Pump.fun",
-      "DexScreener",
-    ])
+    for (const name of ["LinkedIn", "Stake"])
       expect(view.queryByRole("link", { name })).toBeNull();
-    expect(view.getByText(/\$OVELO CA/).textContent).toMatch(/not launched/);
+    for (const name of ["Buy $OVELOSFUN", "Buy on Pump.fun"])
+      expect(view.getByRole("link", { name }).getAttribute("href")).toBe(
+        "https://pump.fun/coin/GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump",
+      );
+    for (const name of ["Chart", "DexScreener"])
+      expect(view.getByRole("link", { name }).getAttribute("href")).toBe(
+        "https://dexscreener.com/solana/2x2zphRTvvFr9UmFFuBx6dxwPeLkqV41K2ompyxn4C4V",
+      );
+    expect(view.getByText(/\$OVELOSFUN CA/).textContent).toBe(
+      "$OVELOSFUN CA: GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump",
+    );
+    expect(view.getByText(/^Pair:/).textContent).toBe(
+      "Pair: 2x2zphRTvvFr9UmFFuBx6dxwPeLkqV41K2ompyxn4C4V",
+    );
     expect(view.getByText("LinkedIn").textContent).toBe("LinkedIn Soon");
     expect(view.getByText("Litepaper").textContent).toBe("Litepaper");
     expect(view.getByText("Pitch deck").textContent).toBe("Pitch deck");
