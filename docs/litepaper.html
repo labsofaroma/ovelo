@@ -89,7 +89,7 @@
 
       <h2>01 · Abstract</h2>
       <p>Ovelo lets a person research tokenized stocks on Solana, then buy a single name or a themed basket. Purchases are routed through Jupiter. The stock tokens go into the user’s own wallet. Ovelo never holds user funds or keys. The server prepares and checks each transaction. The user’s wallet signs it.</p>
-      <p>$OVELO has not launched. A Solana launch on pump.fun in default mode is planned. No mint, chart, or buy link is published.</p>
+      <p>$OVELOSFUN is live on Solana through <a href="https://pump.fun/coin/GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump">pump.fun</a>.<br />CA: GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump<br />Pair: 2x2zphRTvvFr9UmFFuBx6dxwPeLkqV41K2ompyxn4C4V</p>
 
       <h2>02 · The problem</h2>
       <table>
@@ -332,7 +332,7 @@ sequenceDiagram
         <tbody>
           <tr><td>Platform fee</td><td>1%. Collection is off. Production boot refuses a non-zero encoded fee.</td></tr>
           <tr><td>Creator fee share</td><td>Off. No payout exists.</td></tr>
-          <tr><td>$OVELO</td><td>Not launched. No mint is published.</td></tr>
+          <tr><td>$OVELOSFUN</td><td>Live on pump.fun. Mint GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump</td></tr>
           <tr><td>Beta caps</td><td>$50 per purchase and $200 per wallet per UTC day, in the beta configuration.</td></tr>
         </tbody>
       </table>
@@ -344,26 +344,26 @@ sequenceDiagram
 flowchart LR
   Now["Now: markets, research, spot and basket buys"]
   Guard["Next, when funded: Guard audit and mainnet"]
-  Token["Planned: OVELO on pump.fun default mode"]
+  Token["Live: OVELOSFUN on pump.fun"]
   Later["After launch: status, bounty, failover, mobile"]
   Now --> Guard --> Later
-  Now --> Token
+  Token --> Now
         </pre>
-        <figcaption>Figure 6. No date is set for mainnet recurring or for the token launch.</figcaption>
+        <figcaption>Figure 6. No date is set for mainnet recurring.</figcaption>
       </figure>
       <table>
         <thead><tr><th>Phase</th><th>What</th></tr></thead>
         <tbody>
           <tr><td>Now</td><td>Markets, research, spot and basket buys, portfolio and P&amp;L, notifications, creator dashboard, guided onboarding.</td></tr>
           <tr><td>Next, when funded</td><td>External audit of Ovelo Guard, multisig admin, mainnet deploy, recurring USDC plans.</td></tr>
-          <tr><td>Token</td><td>Launch $OVELO on Solana through pump.fun in default mode, Mayhem Mode off. Publish the mint only after launch.</td></tr>
+          <tr><td>Token</td><td>$OVELOSFUN is live on Solana through pump.fun.</td></tr>
           <tr><td>After launch</td><td>Public status page, bug bounty, paid RPC failover, mobile app.</td></tr>
         </tbody>
       </table>
       <div class="logos">
-        <span class="logo"><img src="../apps/web/public/images/integrations/pumpfun.webp" alt="" /> pump.fun, planned launch venue</span>
+        <span class="logo"><img src="../apps/web/public/images/integrations/pumpfun.webp" alt="" /> pump.fun, launch venue</span>
       </div>
-      <p class="note">A pump.fun coin, if launched, is separate from the stock tokens a user buys in the app.</p>
+      <p class="note">The pump.fun token is separate from the stock tokens a user buys in the app.</p>
 
       <h2>12 · Risks</h2>
       <table>
@@ -375,7 +375,7 @@ flowchart LR
           <tr><td>Oracle and liquidity</td><td>Share feeds update in US market hours. Thin liquidity can make a swap fail its price floor.</td></tr>
           <tr><td>Availability</td><td>Tokenized stocks are not offered to US persons or in some other jurisdictions. Ovelo blocks trading in restricted locations.</td></tr>
           <tr><td>Beta</td><td>Trade caps are in place. Mainnet recurring is not offered.</td></tr>
-          <tr><td>Token launch</td><td>A future $OVELO coin, if launched, carries its own market risk and is not a claim on the app’s stock tokens.</td></tr>
+          <tr><td>Token</td><td>$OVELOSFUN carries its own market risk and is not a claim on the app’s stock tokens.</td></tr>
         </tbody>
       </table>
       <p>Ovelo is software, not a broker, exchange, or investment adviser. Nothing in this paper is investment advice.</p>
