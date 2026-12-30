@@ -37,6 +37,7 @@ export type FlowEvent =
   | { type: "SIGN"; now: number }
   | { type: "SIGNED" }
   | { type: "SUBMITTED"; record: TradeRecordView }
+  | { type: "SUBMIT_LOST"; tradeId: string }
   | { type: "STATUS"; record: TradeRecordView }
   | { type: "RECOVER"; tradeId: string }
   | { type: "FAIL"; error: FlowError }
@@ -84,6 +85,12 @@ export function flowReducer(state: FlowState, event: FlowEvent): FlowState {
         : state;
     case "SUBMITTED":
       return state.step === "submitting" ? settle(event.record) : state;
+    case "SUBMIT_LOST":
+      // The signed trade was sent to the server but no usable answer came back. It may still
+      // land, so ask for its status instead of offering a new order.
+      return state.step === "submitting"
+        ? { step: "confirming", tradeId: event.tradeId, record: null }
+        : state;
     case "STATUS":
       return state.step === "confirming" && state.tradeId === event.record.id
         ? settle(event.record)

@@ -98,6 +98,30 @@ describe("trade flow", () => {
     ).toBe(confirming);
   });
 
+  it("a lost submit reply keeps tracking the trade and never reopens the ticket", () => {
+    const submitting = run([
+      { type: "QUOTE" },
+      { type: "QUOTED", quote: live() },
+      { type: "SIGN", now: NOW },
+      { type: "SIGNED" },
+    ]);
+    // The refresh before signing issues a new id, so the event carries it.
+    const lost = flowReducer(submitting, {
+      type: "SUBMIT_LOST",
+      tradeId: "r2",
+    });
+    expect(lost).toEqual({ step: "confirming", tradeId: "r2", record: null });
+    expect(flowReducer(lost, { type: "QUOTE" })).toBe(lost);
+    expect(flowReducer(lost, { type: "CANCEL" })).toBe(lost);
+    expect(
+      flowReducer(lost, { type: "STATUS", record: record("confirmed", "r2") }),
+    ).toMatchObject({ step: "done", outcome: "confirmed" });
+    const review = run([{ type: "QUOTE" }, { type: "QUOTED", quote: live() }]);
+    expect(flowReducer(review, { type: "SUBMIT_LOST", tradeId: "r2" })).toBe(
+      review,
+    );
+  });
+
   it("recovers an in-flight trade after a refresh, and ignores other trades' status", () => {
     const recovering = flowReducer(initialFlow, {
       type: "RECOVER",
