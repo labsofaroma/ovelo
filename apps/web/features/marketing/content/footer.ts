@@ -1,4 +1,4 @@
-import { OVELO_PUBLIC, OVELO_TOKEN } from "@ovelo/ui";
+import { OVELO_PUBLIC } from "@ovelo/ui";
 import { routes } from "../../shared/routes";
 
 /**
@@ -16,10 +16,6 @@ const linkedin: FooterItem = { label: "LinkedIn" };
 const github: FooterItem = { label: "GitHub", href: REPOSITORY };
 const litepaper: FooterItem = { label: "Litepaper", href: "/litepaper.pdf" };
 const pitchDeck: FooterItem = { label: "Pitch deck", href: "/pitch-deck.pdf" };
-const dexScreener: FooterItem = {
-  label: "DexScreener",
-  href: OVELO_TOKEN.dexscreener,
-};
 
 export const footerSocials = [x, telegram, discord, github, linkedin];
 
@@ -31,8 +27,6 @@ export const footerColumns: { title: string; items: FooterItem[] }[] = [
       { label: "Baskets", href: routes.baskets },
       { label: "Portfolio", href: routes.portfolio },
       { label: "Stake" },
-      { label: `Buy ${OVELO_TOKEN.ticker}`, href: OVELO_TOKEN.pumpfun },
-      { label: "Chart", href: OVELO_TOKEN.dexscreener },
       { label: "Blog" },
       { label: "Docs", href: `${REPOSITORY}#readme` },
     ],
@@ -43,7 +37,6 @@ export const footerColumns: { title: string; items: FooterItem[] }[] = [
       litepaper,
       pitchDeck,
       { label: "Brand kit", href: "/brand-kit.zip" },
-      dexScreener,
       { label: "llms.txt", href: "/llms.txt" },
       { label: "Demo video", href: OVELO_PUBLIC.demo },
       { label: "Get started", href: routes.getStarted },
@@ -65,8 +58,4 @@ export const footerColumns: { title: string; items: FooterItem[] }[] = [
       { label: "Risk disclosure", href: `${routes.terms}#risks` },
     ],
   },
-];
-
-export const footerShortcuts: FooterItem[] = [
-  { label: "Buy on Pump.fun", href: OVELO_TOKEN.pumpfun },
 ];

@@ -15,9 +15,7 @@ describe("AmbassadorPage", () => {
     ).toBeTruthy();
     expect(document.body.textContent).toMatch(/platform fee is 1%/);
     expect(document.body.textContent).toMatch(/not collecting it now/);
-    expect(document.body.textContent).toMatch(
-      /\$OVELOSFUN is live on pump\.fun/,
-    );
+    expect(document.body.textContent).not.toMatch(/official mint|pump\.fun/i);
     expect(document.body.textContent).toMatch(
       /ambassador program is live on Discord/,
     );

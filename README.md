@@ -10,9 +10,6 @@ Self-custody interface for tokenized stocks on Solana. Research a company, buy a
 - Discord: [https://discord.gg/XsC6dzZ8EC](https://discord.gg/XsC6dzZ8EC)
 - Litepaper: [apps/web/public/litepaper.pdf](apps/web/public/litepaper.pdf) · source with diagrams: [docs/litepaper.md](docs/litepaper.md)
 - Pitch deck: [apps/web/public/pitch-deck.pdf](apps/web/public/pitch-deck.pdf) · source: [docs/pitch-deck/pitch-deck.html](docs/pitch-deck/pitch-deck.html)
-- Token: `$OVELOSFUN` on [Pump.fun](https://pump.fun/coin/GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump)
-  - CA: `GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump`
-  - Pair: `2x2zphRTvvFr9UmFFuBx6dxwPeLkqV41K2ompyxn4C4V`
 - Brand kit: [apps/web/public/brand-kit.zip](apps/web/public/brand-kit.zip)
 
 ## Contents
@@ -40,8 +37,6 @@ Self-custody interface for tokenized stocks on Solana. Research a company, buy a
 | 19 | [Repo layout](#19-repo-layout) |
 | 20 | [Security notes](#20-security-notes) |
 | 21 | [License](#21-license) |
-| 22 | [Token flywheel](#22-token-flywheel) |
-| 23 | [Token details](#23-token-details) |
 
 ## 1. What this is and who it's for
 
@@ -343,8 +338,6 @@ Published addresses:
 | --- | --- |
 | Website | [https://ovelo.fun](https://ovelo.fun) |
 | Source | [https://github.com/labsofaroma/ovelo](https://github.com/labsofaroma/ovelo) |
-| `$OVELOSFUN` mint (CA) | `GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump` |
-| `$OVELOSFUN` pair | `2x2zphRTvvFr9UmFFuBx6dxwPeLkqV41K2ompyxn4C4V` |
 | Treasury or fee wallet | None published. |
 | Ovelo Guard program ID | `FYrrfhrysaGUwCNyTggqyKmTWqpg3vph8gzmSWt7QtTU`. Fixed by the program keypair. Not deployed yet. |
 
@@ -549,7 +542,6 @@ The pitch deck compares categories, not named products:
 - Creators publish baskets and share them as Blinks.
 - The ambassador program is live on Discord. Content posting on X is the main rule. Ambassadors apply on Discord. The site has no application form and stores no answers.
 - The north-star metric until mainnet recurring ships is weekly wallets that complete a basket buy. After that, it is weekly active wallets with at least one active recurring plan.
-- `$OVELOSFUN` is live on Solana through [pump.fun](https://pump.fun/coin/GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump). See [Token details](#23-token-details).
 
 ## 14. Business model
 
@@ -557,7 +549,6 @@ The pitch deck compares categories, not named products:
 | --- | --- |
 | Platform fee | `1%`. Collection is off. Production boot refuses a non-zero encoded fee |
 | Creator fee share | Off. No payout exists |
-| `$OVELOSFUN` | Live on [pump.fun](https://pump.fun/coin/GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump) |
 | Per-trade cap | `$50`, when `OVELO_MAX_TRADE_USDC_RAW` is unset outside production |
 | Daily cap | `$200` per wallet per UTC day, when `OVELO_MAX_DAILY_USDC_RAW` is unset outside production |
 
@@ -585,9 +576,7 @@ flowchart LR
   Now["Now: markets, research, spot and basket buys"]
   Guard["Next, when funded: Guard audit and mainnet"]
   Later["After launch: status page, bounty, RPC failover, mobile"]
-  Token["Live: OVELOSFUN on pump.fun"]
   Now --> Guard --> Later
-  Token --> Now
 ```
 
 | Phase | What |
@@ -595,7 +584,6 @@ flowchart LR
 | Now | Mainnet markets, research, spot and basket buys, portfolio and P&L, notifications, creator dashboard, guided onboarding |
 | Next, when funded | External audit of Ovelo Guard, multisig admin, mainnet deploy, recurring USDC plans |
 | After launch | Public status page, bug bounty, paid RPC failover, mobile app |
-| Token | `$OVELOSFUN` is live on pump.fun. Its mint and pair are in [Token details](#23-token-details) |
 
 No date is set for mainnet recurring. Engineering milestones: [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -757,34 +745,6 @@ flowchart TD
 
 This repository is licensed under the [MIT License](LICENSE). Copyright Aroma Labs.
 
-## 22. Token flywheel
-
-No flywheel is published.
-
-## 23. Token details
-
-| Field | Value |
-| --- | --- |
-| Name | Ovelo |
-| Ticker | `$OVELOSFUN` |
-| Chain | Solana |
-| Launch venue | [pump.fun](https://pump.fun/coin/GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump) |
-| Mint (CA) | `GEyk6ShYDGV75A67rFtKzR6oofHv4ZPdmHKtwZHfpump` |
-| Pair | `2x2zphRTvvFr9UmFFuBx6dxwPeLkqV41K2ompyxn4C4V` |
-| Chart | [DexScreener](https://dexscreener.com/solana/2x2zphRTvvFr9UmFFuBx6dxwPeLkqV41K2ompyxn4C4V) |
-| Token program | Token-2022, 6 decimals |
-| Supply | 1,000,000,000 at launch. Mint and freeze authority are revoked |
-
-pump.fun's standard launch uses a bonding curve and graduates to PumpSwap when the curve completes. See [pump.fun bonding curve](https://pump.fun/docs/bonding-curve) and [how to create a coin](https://pump.fun/docs/create-coin). Check the mint address before you buy: other tokens can copy the name.
-
-```mermaid
-flowchart LR
-  Launch["OVELOSFUN on pump.fun"]
-  Curve["Bonding curve"]
-  Graduate["Graduates to PumpSwap when the curve completes"]
-  Launch --> Curve --> Graduate
-```
-
 ## Disclaimer
 
-Ovelo is software, not a broker, exchange, or investment adviser. Tokenized stocks carry market, liquidity, issuer, and network risk. Nothing here is investment advice. The `$OVELOSFUN` token is separate from the stock tokens a user buys in the app.
+Ovelo is software, not a broker, exchange, or investment adviser. Tokenized stocks carry market, liquidity, issuer, and network risk. Nothing here is investment advice.
