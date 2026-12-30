@@ -19,6 +19,7 @@ import {
   type ClusterConfig,
 } from "../cluster";
 import { REOWN_FEATURED_WALLET_IDS, reownProjectId } from "../reown";
+import { keepDesktopOnPage } from "./reown-desktop";
 import {
   messageSignerFor,
   signWithProvider,
@@ -41,6 +42,7 @@ function ensureAppKit(rpcUrl: string): AppKit {
   if (modal) return modal;
   const projectId = reownProjectId();
   if (!projectId) throw new Error("Reown project ID is not configured.");
+  keepDesktopOnPage();
   const origin = window.location.origin;
   modal = createAppKit({
     adapters: [new SolanaAdapter()],
