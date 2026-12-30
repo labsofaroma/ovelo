@@ -1,7 +1,7 @@
 import { cn } from "../../lib/cn";
-import { OVELO_PUBLIC, OVELO_TOKEN } from "./public";
+import { OVELO_PUBLIC } from "./public";
 
-export { OVELO_PUBLIC, OVELO_TOKEN };
+export { OVELO_PUBLIC };
 
 export interface SocialLink {
   href: string;

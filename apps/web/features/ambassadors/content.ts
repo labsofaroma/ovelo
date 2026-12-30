@@ -1,4 +1,4 @@
-import { OVELO_PUBLIC, OVELO_TOKEN } from "@ovelo/ui";
+import { OVELO_PUBLIC } from "@ovelo/ui";
 import { platformFeeCopy } from "../shared/platform-fee";
 import { routes } from "../shared/routes";
 
@@ -52,10 +52,6 @@ export const ambassadorCopy = {
     {
       label: "Fees",
       body: `${platformFeeCopy.publishedAndOff} Creator fee share is off.`,
-    },
-    {
-      label: "Token",
-      body: `${OVELO_TOKEN.ticker} is live on pump.fun. The only official mint is ${OVELO_TOKEN.mint}. Holding the token is not a requirement.`,
     },
     {
       label: "Roster",

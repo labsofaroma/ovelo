@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { Brand, OVELO_TOKEN } from "@ovelo/ui";
+import { Brand } from "@ovelo/ui";
 import { PrivacyChoicesButton } from "../../shared/components/PrivacyChoicesButton";
 import { routes } from "../../shared/routes";
 import {
   footerColumns,
-  footerShortcuts,
   footerSocials,
   type FooterItem,
 } from "../content/footer";
@@ -96,25 +95,12 @@ export function LandingFooter() {
         <div className={styles.bottom}>
           <div>
             <p className={styles.copyright}>© 2026 Ovelo</p>
-            <p className={styles.token}>
-              {OVELO_TOKEN.ticker} CA: {OVELO_TOKEN.mint}
-            </p>
-            <p className={styles.token}>Pair: {OVELO_TOKEN.pair}</p>
             <p className={styles.risk}>
               Tokenized stocks carry market, liquidity, issuer and network risk.
               Nothing here is investment advice.
             </p>
           </div>
-          <ul className={styles.shortcuts}>
-            {footerShortcuts.map((item) => (
-              <li key={item.label}>
-                <Item item={item} />
-              </li>
-            ))}
-            <li>
-              <PrivacyChoicesButton className={styles.link} />
-            </li>
-          </ul>
+          <PrivacyChoicesButton className={styles.link} />
         </div>
       </div>
     </footer>

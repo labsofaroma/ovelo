@@ -134,27 +134,11 @@
   line-height: 20px;
   color: #a7a7aa;
 }
-.token {
-  margin: 6px 0 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  line-height: 18px;
-  overflow-wrap: anywhere;
-  color: #8f8f93;
-}
 .risk {
   margin: 6px 0 0;
   font-size: 12px;
   line-height: 18px;
   color: #8a8a8d;
-}
-.shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 @media (max-width: 1040px) {
   .top {
